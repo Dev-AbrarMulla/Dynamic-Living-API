@@ -152,21 +152,25 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `tests/` | 106 tests (see [Tests](#13-tests)) |
 
 ## 7. Getting started
-Requires Python 3.10+.
+Requires Python 3.10+ and Git. No API key is needed to run the tests or the demo.
 
 **Windows (PowerShell)**
 ```powershell
+git clone https://github.com/Dev-AbrarMulla/Dynamic-Living-API.git
+cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q
+python -m pytest -q                   # 106 passed
 .\scripts\start_demo.ps1 -Fresh       # opens the demo provider (:9000) and the proxy (:8000)
 ```
-`start_demo.ps1` uses the rule engine by default; `-Engine gemini` uses Gemini with `$env:GEMINI_API_KEY` from the
-current window. The demo admin token is `dev`.
+VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
+default; `-Engine gemini` uses Gemini with `$env:GEMINI_API_KEY` from the current window. The demo admin token is
+`dev`. Check `http://localhost:8000/health/live` returns `{"ok":true}`.
 
 **macOS / Linux**
 ```bash
+git clone https://github.com/Dev-AbrarMulla/Dynamic-Living-API.git && cd Dynamic-Living-API
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest -q
@@ -174,11 +178,18 @@ uvicorn upstream.mock_maps:app --port 9000 &
 HEALER_ADMIN_TOKEN=dev HEALER_ALLOW_HTTP=1 HEALER_ALLOW_PRIVATE=1 uvicorn healer.proxy:app --port 8000 &   # local only
 ```
 
-**Try it**
+**Try it** (Windows, in a second terminal with the venv active)
+```powershell
+python client\careem.py                                    # works
+Invoke-RestMethod -Method Post http://localhost:9000/admin/drift -ContentType application/json -Body '{"mode":"rename"}'
+python client\careem.py                                    # still works: healed through the proxy
+Invoke-RestMethod http://localhost:8000/admin/events -Headers @{Authorization = "Bearer dev"}
+```
+macOS / Linux:
 ```bash
-python client/careem.py                                    # works
+python client/careem.py
 curl -X POST localhost:9000/admin/drift -H "content-type: application/json" -d '{"mode":"rename"}'
-python client/careem.py                                    # still works: healed through the proxy
+python client/careem.py
 curl -H "Authorization: Bearer dev" localhost:8000/admin/events
 ```
 Drift modes: `none rename nest type unit combo remove ambiguous decoy silent_unit auth outage`
@@ -211,6 +222,14 @@ python -m eval.corpus_eval --suite all                      # 178 cases over rea
 python -m eval.corpus_eval --suite realworld                # labelled real-world API changes
 python -m eval.corpus_eval --suite all --engine gemini --tag my-run
 ```
+For a Gemini run, set the key and pace the calls for the free tier first (PowerShell):
+```powershell
+$env:GEMINI_API_KEY = "<your key>"      # never commit it; .env is git-ignored
+$env:HEALER_LLM_MIN_INTERVAL = "4"      # about 15 calls per minute
+```
+A full 178-case run makes roughly 300 model calls, so it can use up a free daily quota; rate limits are waited
+out, not counted as refusals.
+
 The runner starts a scenario provider and the proxy as separate processes, runs every case through the proxy and
 without it, prints one line per case, and writes `eval/results_<suite>_<engine>[_<tag>].json`. Each row records
 the outcome, the engine used and *why* a fix was accepted or refused (sample votes, agreement, confidences).
@@ -306,6 +325,9 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_dataset.py`, `test_realworld.py` | dataset pipeline, labelling tool, real-world case loading |
 | `test_demo_support.py` | CORS opt-in, demo drift modes |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
+
+A `StarletteDeprecationWarning` about `httpx` may appear in the summary. It comes from the FastAPI/Starlette test
+client, not from this project, and does not affect the results.
 
 CI (`.github/workflows/tests.yml`) runs the tests and the 178-case evaluation on every push.
 
