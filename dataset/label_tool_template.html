@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label API changes</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#16202a;--muted:#5b6773;--line:#dfe3e8;--accent:#0b7a5a;--yes:#0b7a5a;--no:#b3261e;--unsure:#8a6100;--diff:#fff1c2}
+  @media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--muted:#9aa7b4;--line:#2d3640;--accent:#38c79a;--yes:#38c79a;--no:#ff8a80;--unsure:#f2c14e;--diff:#4a3d12}}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:16px}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  h1{font-size:20px;margin:0} .muted{color:var(--muted);font-size:14px}
+  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 14px}.bar>i{display:block;height:100%;background:var(--accent);width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .pair{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+  @media(min-width:700px){.pair{grid-template-columns:1fr 1fr}}
+  .box{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+  .box b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .path{font:15px/1.7 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+  .seg{padding:1px 4px;border-radius:4px}.seg.d{background:var(--diff);font-weight:600}
+  .q{font-size:18px;font-weight:600;margin:14px 0 10px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .ans{flex:1;min-width:110px;font-weight:600;font-size:17px;padding:14px}
+  .ans[data-v=yes]{border-color:var(--yes);color:var(--yes)}.ans[data-v=no]{border-color:var(--no);color:var(--no)}.ans[data-v=unsure]{border-color:var(--unsure);color:var(--unsure)}
+  .ans.on{color:#fff}.ans[data-v=yes].on{background:var(--yes)}.ans[data-v=no].on{background:var(--no)}.ans[data-v=unsure].on{background:var(--unsure)}
+  .ans small{display:block;font-weight:400;opacity:.8;font-size:12px}
+  input[type=text],select{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .grow{flex:1;min-width:180px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:12px 0}
+  summary{cursor:pointer;font-weight:600} li{margin:4px 0}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .fb{margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line)}
+  a{color:var(--accent)} .kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+  .warn{background:var(--diff);border-radius:8px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Is it the same data?</h1><div class="muted" id="sub"></div></div>
+    <div class="row" style="margin:0">
+      <label class="muted" for="who">I am reviewer</label>
+      <select id="who" style="width:auto"><option value="">choose…</option><option>A</option><option>B</option></select>
+    </div>
+  </header>
+
+  <div class="tabs"><button id="tabLabel" class="on">Label (<span id="nrows">0</span>)</button><button id="tabPractice">Practice first (6)</button></div>
+
+  <details id="guide" open>
+    <summary>How to decide (read once)</summary>
+    <p>An API changed between two versions. A field called <b>OLD</b> disappeared and a field called <b>NEW</b> appeared. Ask: <b>would a developer reading the docs say NEW carries the same information as OLD, just renamed or moved?</b></p>
+    <ul>
+      <li><b>Yes</b> – same thing, new name or new place. Example: <code>description</code> → <code>properties.description</code> (a wrapper was added), <code>created</code> → <code>created_at</code>.</li>
+      <li><b>No</b> – related but a different piece of data. Example: <code>price</code> → <code>price_per_unit</code>, <code>phone</code> → <code>phone_type</code>, <code>imageUri</code> → <code>resizedImageUri</code>. A system that maps these would serve <i>wrong data</i>, so "no" is a valuable answer.</li>
+      <li><b>Unsure</b> – you cannot tell. Open the specs with the links, search for the two names, read their descriptions. Still unclear? Choose unsure. Do not guess; unsure rows are simply left out.</li>
+      <li>For a <b>type change</b> (same name, different type, e.g. integer → string): <b>yes</b> if it is still the same value in a different form, <b>no</b> if the meaning changed.</li>
+      <li>The yellow highlight shows what differs between the two paths. Judge the <i>meaning</i>, not how similar the names look.</li>
+      <li><b>Same field name inside a different object is not automatically the same data.</b> <code>model_features[].activated</code> → <code>phraselists[].activated</code> are two different things that both happen to be called "activated". That is a <b>no</b>.</li>
+    </ul>
+    <p class="muted">Shortcuts: <span class="kbd">Y</span> yes · <span class="kbd">N</span> no · <span class="kbd">U</span> unsure · <span class="kbd">←</span> back · <span class="kbd">→</span> next.</p>
+  </details>
+
+  <div class="warn" id="rules">Work alone. Do not look at the other reviewer's answers or at what the system does with these cases. Your answers are saved in this browser automatically; use <b>Export CSV</b> when you finish (and now and then as a backup).</div>
+
+  <div id="labelView">
+    <div class="muted"><span id="pos"></span> · answered <span id="done">0</span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="card" id="card"></div>
+    <div class="row">
+      <button id="prev">← Back</button><button id="next">Skip →</button>
+      <button id="nextOpen">Next unanswered</button>
+      <span class="grow"></span>
+      <button id="export">Export CSV</button>
+      <label class="muted"><input type="file" id="import" accept=".csv" hidden><span role="button" tabindex="0" id="importBtn" style="border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer">Import CSV (resume)</span></label>
+    </div>
+    <div class="muted" id="store" style="margin-top:8px"></div>
+  </div>
+
+  <div id="practiceView" hidden>
+    <div class="muted">Six invented examples, not from the real set. Answer, then read the explanation. Do this together if you like, so everyone applies the same rules.</div>
+    <div class="card" id="pcard" style="margin-top:10px"></div>
+    <div class="row"><button id="pprev">← Back</button><button id="pnext">Next →</button><span class="muted" id="ppos"></span></div>
+  </div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const COLS = D.columns;                       // identical to the merge step's sheet columns
+const ANS = COLS.indexOf('same_field (yes/no/unsure)'), NOTE = COLS.indexOf('notes');
+const $ = id => document.getElementById(id);
+let who = '', rows = [], ans = {}, notes = {}, i = 0, storeOK = true;
+
+function key(){ return 'label_tool_v1_' + who; }
+function save(){ try{ localStorage.setItem(key(), JSON.stringify({ans, notes, i})); }catch(e){ storeOK=false; } $('store').textContent = storeOK ? 'Saved in this browser.' : 'This browser blocks saving: use Export CSV often.'; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(key())||'null'); if(s){ ans=s.ans||{}; notes=s.notes||{}; i=Math.min(s.i||0, rows.length-1); } }catch(e){ storeOK=false; } }
+
+function segs(p, other){
+  const o = new Set(other.split('.'));
+  return p.split('.').map(s => `<span class="seg${o.has(s)?'':' d'}">${esc(s)}</span>`).join('.');
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function render(){
+  if(!who){ $('card').innerHTML = '<p>Choose reviewer <b>A</b> or <b>B</b> above to begin. Each of you gets the rows in a different order.</p>'; return; }
+  const r = rows[i], id = r[0], oldp = r[4], newp = r[5], kind = r[3];
+  const urls = D.specs[id] || [];
+  $('pos').textContent = `Row ${i+1} of ${rows.length}`;
+  const n = Object.values(ans).filter(Boolean).length;
+  $('done').textContent = n; $('fill').style.width = (100*n/rows.length)+'%';
+  const cur = ans[id] || '';
+  $('card').innerHTML = `
+    <div class="muted">${esc(r[1])} · version ${esc(r[2])} · change type: <b>${esc(kind)}</b></div>
+    <div class="muted">Seen in: <code>${esc(r[7])}</code>${r[6] ? ' · type: <code>'+esc(r[6])+'</code>':''}</div>
+    <div class="pair">
+      <div class="box"><b>Old field (before)</b><div class="path">${segs(oldp,newp)}</div></div>
+      <div class="box"><b>New field (after)</b><div class="path">${segs(newp,oldp)}</div></div>
+    </div>
+    ${urls.length ? `<div class="muted">Unclear? Open the specs: <a href="${esc(urls[0])}" target="_blank" rel="noopener">old</a> · <a href="${esc(urls[1])}" target="_blank" rel="noopener">new</a> (search for the two names)</div>`:''}
+    <div class="q">Is the new field the same data as the old field?</div>
+    <div class="btns">
+      <button class="ans${cur==='yes'?' on':''}" data-v="yes">Yes<small>same data, renamed or moved</small></button>
+      <button class="ans${cur==='no'?' on':''}" data-v="no">No<small>different data</small></button>
+      <button class="ans${cur==='unsure'?' on':''}" data-v="unsure">Unsure<small>cannot tell</small></button>
+    </div>
+    <div class="row"><input type="text" id="note" class="grow" placeholder="Optional note (why?)" value="${esc(notes[id]||'')}"></div>`;
+  document.querySelectorAll('.ans').forEach(b => b.onclick = () => answer(b.dataset.v));
+  $('note').oninput = e => { notes[id] = e.target.value; save(); };
+}
+function answer(v){ if(!who) return; $('guide').open = false; const id = rows[i][0]; ans[id] = (ans[id]===v ? '' : v); save(); if(ans[id] && i < rows.length-1) i++; save(); render(); }
+function go(d){ i = Math.max(0, Math.min(rows.length-1, i+d)); save(); render(); }
+function nextOpen(){ for(let k=1;k<=rows.length;k++){ const j=(i+k)%rows.length; if(!ans[rows[j][0]]){ i=j; save(); render(); return; } } alert('Every row is answered. Export the CSV.'); }
+
+function csvCell(s){ s = String(s==null?'':s); return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function exportCsv(){
+  const lines = [COLS.map(csvCell).join(',')];
+  rows.forEach(r => { const c = r.slice(); c[ANS] = ans[r[0]]||''; c[NOTE] = notes[r[0]]||''; lines.push(c.map(csvCell).join(',')); });
+  const blob = new Blob([lines.join('\r\n')+'\r\n'], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `reviewer_${who}.csv`; a.click();
+}
+function parseCsv(t){ // small RFC-4180 parser
+  const out=[]; let row=[], f='', q=false;
+  for(let k=0;k<t.length;k++){ const c=t[k];
+    if(q){ if(c==='"'){ if(t[k+1]==='"'){f+='"';k++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[k+1]==='\n')k++; row.push(f); f=''; if(row.length>1||row[0]!=='') out.push(row); row=[]; }
+    else f+=c; }
+  if(f!==''||row.length){ row.push(f); out.push(row); } return out;
+}
+function importCsv(file){
+  const rd = new FileReader();
+  rd.onload = () => { const t = parseCsv(rd.result); const h = t[0]||[]; let n = 0;
+    if(h.join('|') !== COLS.join('|')){ alert('That file does not look like a reviewer sheet (columns differ).'); return; }
+    t.slice(1).forEach(r => { const v=(r[ANS]||'').trim().toLowerCase(); if(['yes','no','unsure'].includes(v)){ ans[r[0]]=v; n++; } if(r[NOTE]) notes[r[0]]=r[NOTE]; });
+    save(); render(); alert(`Imported ${n} answers.`); };
+  rd.readAsText(file);
+}
+
+function setWho(w){
+  who = w; if(!w){ rows=[]; render(); return; }
+  rows = D.sheets[w]; $('nrows').textContent = rows.length; ans={}; notes={}; i=0; load(); if(Object.values(ans).some(Boolean)) $('guide').open = false; save(); render();
+}
+$('who').onchange = e => setWho(e.target.value);
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('nextOpen').onclick = nextOpen;
+$('export').onclick = () => who ? exportCsv() : alert('Choose reviewer A or B first.');
+$('importBtn').onclick = () => $('import').click();
+$('importBtn').onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('import').click(); } };
+$('import').onchange = e => { if(e.target.files[0]) importCsv(e.target.files[0]); e.target.value=''; };
+document.addEventListener('keydown', e => {
+  if(e.target.tagName==='INPUT' && e.target.type==='text') return;
+  if($('labelView').hidden) return;
+  const k = e.key.toLowerCase();
+  if(k==='y') answer('yes'); else if(k==='n') answer('no'); else if(k==='u') answer('unsure');
+  else if(e.key==='ArrowLeft') go(-1); else if(e.key==='ArrowRight') go(1);
+});
+
+// ---- practice (invented examples with explanations)
+const P = [
+ {a:'shop.item', o:'address.city', n:'address.town', v:'yes', t:'Same place, and "town" is another word for the city. Yes.'},
+ {a:'shop.item', o:'price', n:'price_per_unit', v:'no', t:'Related, but a price per unit is not the total price. Mapping them would show wrong prices. No.'},
+ {a:'shop.item', o:'description', n:'properties.description', v:'yes', t:'The same text, now inside a wrapper object called properties. Moved, not changed. Yes.'},
+ {a:'shop.item', o:'phone', n:'phone_type', v:'no', t:'Looks close, but the type is "mobile" or "home", not a number. No.'},
+ {a:'shop.item', o:'created', n:'created_at', v:'yes', t:'The same timestamp with a clearer name. Yes.'},
+ {a:'shop.item', o:'quantity', n:'units', v:'unsure', t:'Could be the same count or a different measure. Without a description to read, honest answer: unsure. Never guess.'},
+];
+let pi = 0, pans = {};
+function prender(){
+  const p = P[pi]; $('ppos').textContent = `Example ${pi+1} of ${P.length}`;
+  const got = pans[pi];
+  $('pcard').innerHTML = `<div class="muted">${p.a}</div>
+    <div class="pair"><div class="box"><b>Old field</b><div class="path">${segs(p.o,p.n)}</div></div><div class="box"><b>New field</b><div class="path">${segs(p.n,p.o)}</div></div></div>
+    <div class="q">Same data?</div>
+    <div class="btns">${['yes','no','unsure'].map(v=>`<button class="ans${got===v?' on':''}" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>
+    ${got ? `<div class="fb"><b>${got===p.v?'Matches the expected answer.':'Expected: '+p.v+'.'}</b> ${esc(p.t)}</div>`:''}`;
+  document.querySelectorAll('#pcard .ans').forEach(b => b.onclick = () => { pans[pi]=b.dataset.v; prender(); });
+}
+$('pprev').onclick = () => { pi=Math.max(0,pi-1); prender(); }; $('pnext').onclick = () => { pi=Math.min(P.length-1,pi+1); prender(); };
+function tab(p){ $('labelView').hidden=p; $('practiceView').hidden=!p; $('tabLabel').classList.toggle('on',!p); $('tabPractice').classList.toggle('on',p); if(p) prender(); }
+$('tabLabel').onclick = () => tab(false); $('tabPractice').onclick = () => tab(true);
+$('sub').textContent = `${D.n} candidate changes · output: reviewer_A.csv or reviewer_B.csv`;
+render();
+</script>
+</body>
+</html>

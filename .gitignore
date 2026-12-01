@@ -1,0 +1,10 @@
+healer.db
+__pycache__/
+.pytest_cache/
+patches/
+.env
+*.pyc
+living-api.zip
+.venv/
+venv/
+demo.db

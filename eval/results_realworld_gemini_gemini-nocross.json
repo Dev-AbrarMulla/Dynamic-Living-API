@@ -1,0 +1,1428 @@
+{
+  "summary": {
+    "cases": 47,
+    "as expected": "27/47",
+    "recovered (repairable)": "19/36",
+    "baseline: client worked on repairable drift": "0/36",
+    "incorrect data served or written": 4,
+    "false-positive repairs (not drift)": 0,
+    "median repair time (ms)": 11863.4,
+    "lowest confidence among accepted repairs": 0.8,
+    "engine used for heals": {
+      "gemini": 46,
+      "gemini-error": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "rw-a10845b2fe",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "maxTransactions",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.00. The field maxTransactions is completely missing from the new upstream response."
+        }
+      ]
+    },
+    {
+      "id": "rw-c27a1cfcd1",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 13449.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "refusalReason",
+          "source": "reason",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree; model said 0.80. The field 'reason' in the new response semantically matches the role of 'refusalReason' in the old response."
+        }
+      ]
+    },
+    {
+      "id": "rw-495f3723b1",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 14334.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "organization.taxIdAbsenceReason",
+          "source": "organization.vatAbsenceReason",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree; model said 0.80. The field organization.taxIdAbsenceReason is missing in the new response, but organization.vatAbsenceReason appears in a sim"
+        }
+      ]
+    },
+    {
+      "id": "rw-9ddcdc79f6",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "transactionRule.maxTransactions",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.00. The field maxTransactions is completely absent from the new upstream response."
+        }
+      ]
+    },
+    {
+      "id": "rw-1be24d6edf",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 13395.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "suppressionId",
+          "source": "properties.suppressionId",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The suppressionId field has been moved inside the nested properties object in the new response."
+        }
+      ]
+    },
+    {
+      "id": "rw-c25b4c30c7",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.groupedby",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.00. The field 'properties.groupedby' is completely missing from the new upstream response an"
+        }
+      ]
+    },
+    {
+      "id": "rw-d7f4c46b72",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.enabled",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree; model said 0.00. The field 'properties.enabled' is completely missing from the new upstream response and no equivalent boolean property can b"
+        }
+      ]
+    },
+    {
+      "id": "rw-54721e4b40",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9008.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "clientId",
+          "source": "properties.clientId",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The clientId field has moved into the nested properties object in the new upstream response."
+        }
+      ]
+    },
+    {
+      "id": "rw-21c5311c45",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 17073.6,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "description",
+          "source": "properties.description",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The description field has moved from the root level to the nested properties object."
+        }
+      ]
+    },
+    {
+      "id": "rw-55c907a5f0",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.contentFormat",
+          "source": "properties.format",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.9,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.90. The field properties.contentFormat is missing in the new response, but properties.format"
+        }
+      ]
+    },
+    {
+      "id": "rw-1dc5c5e4ed",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.userId",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree; model said 0.00. The field 'userId' was present in the previous upstream response inside 'properties', but it is completely missing from the "
+        }
+      ]
+    },
+    {
+      "id": "rw-4a0e66e6e7",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9184.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "Enabled",
+          "source": "properties.Enabled",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field 'Enabled' is present inside the 'properties' object in the new response with a boolean value."
+        }
+      ]
+    },
+    {
+      "id": "rw-ee38f2dd75",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8784.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "accountId",
+          "source": "properties.accountId",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The accountId field has moved inside the nested properties object."
+        }
+      ]
+    },
+    {
+      "id": "rw-0faa4cea7d",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.3,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.externalStoreDefault.encryptionKeyBase64",
+          "source": "properties.externalStoreDefault.encryptionCertBase64",
+          "confidence": 0.3,
+          "agreement": 1.0,
+          "model_confidence": 0.3,
+          "rationale": "3/3 samples agree; model said 0.30. The encryptionKeyBase64 field is missing, and encryptionCertBase64 appears as a similarly named base64-encoded credential fi"
+        }
+      ]
+    },
+    {
+      "id": "rw-eba4183345",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.coreQuota",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree; model said 0.00. The coreQuota field is missing in the new upstream response, and while dedicatedCoreQuota and lowPriorityCoreQuota are prese"
+        }
+      ]
+    },
+    {
+      "id": "rw-99b0174c5b",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 12747.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "NameAvailable",
+          "source": "nameAvailable",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field was renamed from NameAvailable to lowercase nameAvailable in the new upstream response."
+        }
+      ]
+    },
+    {
+      "id": "rw-57346459bb",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 12736.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "properties.overProvision",
+          "source": "properties.overprovision",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field 'properties.overProvision' in the old schema was renamed to 'properties.overprovision' (differing only in casing) "
+        }
+      ]
+    },
+    {
+      "id": "rw-460a97df25",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.state",
+          "source": "properties.instanceView.state",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.85,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.85. The 'state' field under 'properties' was removed from the root properties object, but a "
+        }
+      ]
+    },
+    {
+      "id": "rw-fa916fa99f",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.storageAccount.name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.00. The name field under properties.storageAccount is missing in the new upstream response ("
+        }
+      ]
+    },
+    {
+      "id": "rw-cf65f9c670",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.details.expectedDataSizeInTeraBytes",
+          "source": "properties.details.expectedDataSizeInTerabytes",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 1.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 1.00. The field was renamed from expectedDataSizeInTerabytes to expectedDataSizeInTeraBytes (c"
+        }
+      ]
+    },
+    {
+      "id": "rw-b7bc39b4b8",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 16880.6,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "created",
+          "source": "properties.created",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree; model said 0.95. The field 'created' is missing from the root level of the new response, but is present inside the 'properties' object matchi"
+        }
+      ]
+    },
+    {
+      "id": "rw-0185e37358",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "hidden",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.00. The 'hidden' field present in the last known-good response is completely absent from the"
+        }
+      ]
+    },
+    {
+      "id": "rw-a0885cc6a5",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "status",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.00. The status field is missing from the new upstream response."
+        }
+      ]
+    },
+    {
+      "id": "rw-600a559089",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.99,
+      "heal_ms": 9426.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "adwordsGrouping",
+          "source": "adsGrouping",
+          "confidence": 0.99,
+          "agreement": 1.0,
+          "model_confidence": 0.99,
+          "rationale": "3/3 samples agree; model said 0.99. Field renamed from adwordsGrouping to adsGrouping in the new API response."
+        }
+      ]
+    },
+    {
+      "id": "rw-26d903894a",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "createdDate",
+          "source": "createdTime",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 1.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 1.00. The field 'createdDate' is missing in the new response, but 'createdTime' is present wit"
+        }
+      ]
+    },
+    {
+      "id": "rw-222cbaae9c",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 14918.6,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "adwordsRedirect",
+          "source": "adsRedirect",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree; model said 0.95. The field adwordsRedirect was missing, but adsRedirect exists in the new response and carries equivalent redirection URL sem"
+        }
+      ]
+    },
+    {
+      "id": "rw-289a2736aa",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "fileSize",
+          "source": "size",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.95,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.95. The field 'fileSize' is missing in the new response, but the field 'size' carries the co"
+        }
+      ]
+    },
+    {
+      "id": "rw-24032aa1e5",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 9604.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lastModifyingUser.isAuthenticatedUser",
+          "source": "lastModifyingUser.me",
+          "confidence": 0.9,
+          "agreement": 1.0,
+          "model_confidence": 0.9,
+          "rationale": "3/3 samples agree; model said 0.90. The field 'isAuthenticatedUser' is missing in the new response, but 'me' has been introduced inside 'lastModifyingUser' carr"
+        }
+      ]
+    },
+    {
+      "id": "rw-46efaf36a3",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 9548.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "author.isAuthenticatedUser",
+          "source": "author.me",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree; model said 0.95. The field 'author.isAuthenticatedUser' is missing in the new response, but 'author.me' is present as a boolean field conveyi"
+        }
+      ]
+    },
+    {
+      "id": "rw-6bf0b546a0",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 14047.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "modifiedDate",
+          "source": "modifiedTime",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field 'modifiedDate' is missing in the new response, but 'modifiedTime' contains a corresponding date string representin"
+        }
+      ]
+    },
+    {
+      "id": "rw-a7bdc6abe3",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "lastViewedByMeDate",
+          "source": "viewedByMeTime",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.9,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.90. The field viewedByMeTime represents the time the file was viewed by the user, correspond"
+        }
+      ]
+    },
+    {
+      "id": "rw-a865cccf29",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "metadata.name",
+          "source": "details.name",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.8,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.80. The metadata.name field is missing from metadata in the new response, but details.name e"
+        }
+      ]
+    },
+    {
+      "id": "rw-011a435fd8",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8829.8,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "IsBatchSuccessful",
+          "source": "isBatchSuccessful",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field 'IsBatchSuccessful' was renamed to 'isBatchSuccessful' in the new upstream response while retaining the exact same"
+        }
+      ]
+    },
+    {
+      "id": "rw-aa6ded8440",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9364.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "ImageCount",
+          "source": "imageCount",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The missing 'ImageCount' field is present in the new response under the camelCase name 'imageCount' with an integer value."
+        }
+      ]
+    },
+    {
+      "id": "rw-35faa6fbe2",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 9229.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "connected_port",
+          "source": "connected_endpoint",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree; model said 0.80. The field 'connected_port' was present in the old response as 'connected_port', but is missing in the new response. In the n"
+        }
+      ]
+    },
+    {
+      "id": "rw-e7427cd736",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 11863.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "status.value",
+          "source": "status.value",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field 'status.value' exists in the new response at the same path but its type has drifted from int to str. It can be con"
+        }
+      ]
+    },
+    {
+      "id": "rw-921363595a",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 13033.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "instance_count",
+          "source": "device_count",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree; model said 0.80. The field 'instance_count' is missing in the new response, but 'device_count' appears as a new integer field representing a "
+        }
+      ]
+    },
+    {
+      "id": "rw-89342b43a5",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8998.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "primary_ip.family",
+          "source": "primary_ip.family",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field primary_ip.family exists in the new response but its type has drifted from int to str, so we apply to_int conversi"
+        }
+      ]
+    },
+    {
+      "id": "rw-27ec32631b",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "rpc_client",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree; model said 0.00. The rpc_client field is completely missing from the new upstream response and cannot be found under any other key."
+        }
+      ]
+    },
+    {
+      "id": "rw-95e297df82",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9507.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "primary_ip4.family",
+          "source": "primary_ip4.family",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field 'primary_ip4.family' is present in the new response as a string ('32') and needs to be converted to an integer to "
+        }
+      ]
+    },
+    {
+      "id": "rw-a77b79c318",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "connected_console",
+          "source": "connected_endpoint",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.85,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 0.85. The field connected_console is missing in the new response, but connected_endpoint has a"
+        }
+      ]
+    },
+    {
+      "id": "rw-0f6ae3f812",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 13631.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "primary_ip6.family",
+          "source": "primary_ip6.family",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree; model said 1.00. The field primary_ip6.family exists in the new response but is a string instead of an integer. Converting via to_int restore"
+        }
+      ]
+    },
+    {
+      "id": "rw-37e91bd109",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "currentOSVersion",
+          "source": "cloudServiceConfiguration.currentOSVersion",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 1.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree; model said 1.00. The currentOSVersion field moved inside the cloudServiceConfiguration object in the new "
+        }
+      ]
+    },
+    {
+      "id": "rw-a6ea478c55",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "osFamily",
+          "source": "cloudServiceConfiguration.osFamily",
+          "confidence": 0.0,
+          "agreement": 0.333,
+          "model_confidence": 1.0,
+          "rationale": "only 1/3 samples agree (need 1.00); 1/3 samples agree; model said 1.00. The osFamily field was moved under the cloudServiceConfiguration object in the new upstr"
+        }
+      ]
+    },
+    {
+      "id": "rw-1fba1a7e45",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "targetOSVersion",
+          "source": "cloudServiceConfiguration.targetOSVersion",
+          "confidence": 0.0,
+          "agreement": 0.333,
+          "model_confidence": 0.85,
+          "rationale": "only 1/3 samples agree (need 1.00); 1/3 samples agree; model said 0.85. The top-level targetOSVersion was removed in the new response, but it is available under"
+        }
+      ]
+    },
+    {
+      "id": "rw-4a15efd9b0",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "poolInfo.autoPoolSpecification.pool.osFamily",
+          "source": "poolInfo.autoPoolSpecification.pool.cloudServiceConfiguration.osFamily",
+          "confidence": 0.0,
+          "agreement": 0.333,
+          "model_confidence": 1.0,
+          "rationale": "only 1/3 samples agree (need 1.00); 1/3 samples agree; model said 1.00. The osFamily field moved from the pool level directly into the cloudServiceConfiguration"
+        }
+      ]
+    },
+    {
+      "id": "rw-181d3fffb3",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini-error",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "poolInfo.autoPoolSpecification.pool.targetOSVersion",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "gemini failed: all 3 samples failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, "
+        }
+      ]
+    }
+  ]
+}

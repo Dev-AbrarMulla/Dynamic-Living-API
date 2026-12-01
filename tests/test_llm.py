@@ -1,0 +1,300 @@
+"""Model layer + code-computed confidence. No network: providers are tested with httpx.MockTransport."""
+import json
+
+import httpx
+import pytest
+
+from healer import llm, reasoner
+
+C = {"city": "str", "lat": "float", "lng": "float", "distance_km": "float"}
+GOOD = {"city": "Dubai", "lat": 25.2, "lng": 55.3, "distance_km": 12.4}
+BAD = {"province": "Dubai", "lat": 25.2, "lng": 55.3, "distance_km": 12.4}
+ERRS = [{"field": "city", "kind": "missing"}]
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch):
+    for k in ("HEALER_ENGINE", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "HEALER_OPENAI_BASE", "HEALER_OPENAI_KEY",
+              "HEALER_MODEL", "HEALER_SAMPLES", "HEALER_FALLBACK", "HEALER_MIN_AGREEMENT", "HEALER_CROSSCHECK"):
+        monkeypatch.delenv(k, raising=False)
+    yield
+    llm._client = None
+
+
+def m(source, conf=0.9, target="city", transform="identity"):
+    return {"target": target, "source": source, "transform": transform, "factor": 1, "confidence": conf,
+            "rationale": "test"}
+
+
+def scripted(monkeypatch, answers):
+    """Make llm.complete_json return these answers in order (an Exception instance is raised)."""
+    it = iter(answers)
+
+    def fake(prompt, schema, temperature=0.0, eng=None, retries=1):
+        a = next(it)
+        if isinstance(a, Exception):
+            raise a
+        return a
+    monkeypatch.setattr(llm, "complete_json", fake)
+
+
+# ----------------------------------------------------------------------------- engine + schema
+def test_engine_selection(monkeypatch):
+    assert llm.engine() == "heuristic"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    assert llm.engine() == "anthropic"
+    monkeypatch.setenv("GEMINI_API_KEY", "y")
+    assert llm.engine() == "gemini"                 # free tier preferred when both exist
+    monkeypatch.setenv("HEALER_ENGINE", "openai")
+    assert llm.engine() == "openai"
+    monkeypatch.setenv("HEALER_ENGINE", "gpt-maybe")
+    with pytest.raises(llm.LLMError):
+        llm.engine()
+
+
+def test_openai_needs_explicit_model():
+    with pytest.raises(llm.LLMError):
+        llm.model_name("openai")
+
+
+def test_schema_check():
+    s = reasoner.MAPPING_SCHEMA
+    assert llm.check({"mappings": [m("province")]}, s) == []
+    assert llm.check({"mappings": [{**m("province"), "transform": "eval"}]}, s)          # not whitelisted
+    assert llm.check({"mappings": [{**m("province"), "extra": 1}]}, s)                  # additionalProperties
+    assert llm.check({"mappings": [{**m("province"), "confidence": True}]}, s)          # bool is not a number
+    assert llm.check({"mappings": [m(None)]}, s) == []                                  # null source allowed
+
+
+# ----------------------------------------------------------------------------- providers
+def mock(handler):
+    llm._client = httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_gemini_request_shape_and_parse(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k1")
+    seen = {}
+
+    def h(req):
+        seen.update(url=str(req.url), key=req.headers.get("x-goog-api-key"), body=json.loads(req.content))
+        text = json.dumps({"mappings": [m("province")]})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]})
+    mock(h)
+    out = llm.complete_json("p", reasoner.MAPPING_SCHEMA, eng="gemini")
+    assert out["mappings"][0]["source"] == "province"
+    assert ":generateContent" in seen["url"] and "key=" not in seen["url"] and seen["key"] == "k1"
+    assert seen["body"]["generationConfig"]["responseMimeType"] == "application/json"
+
+
+def test_openai_compatible_local_server_without_key(monkeypatch):
+    monkeypatch.setenv("HEALER_OPENAI_BASE", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("HEALER_MODEL", "llama3.1")
+    seen = {}
+
+    def h(req):
+        seen.update(url=str(req.url), auth=req.headers.get("authorization"), body=json.loads(req.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"mappings": []})}}]})
+    mock(h)
+    assert llm.complete_json("p", reasoner.MAPPING_SCHEMA, eng="openai") == {"mappings": []}
+    assert seen["url"] == "http://127.0.0.1:11434/v1/chat/completions" and seen["auth"] is None
+    assert seen["body"]["model"] == "llama3.1" and seen["body"]["response_format"] == {"type": "json_object"}
+
+
+def test_invalid_json_is_retried_once_then_refused(monkeypatch):
+    monkeypatch.setenv("HEALER_OPENAI_BASE", "http://x/v1")
+    monkeypatch.setenv("HEALER_MODEL", "m")
+    replies = iter(["not json at all", json.dumps({"mappings": [m("province")]})])
+    mock(lambda req: httpx.Response(200, json={"choices": [{"message": {"content": next(replies)}}]}))
+    assert llm.complete_json("p", reasoner.MAPPING_SCHEMA, eng="openai")["mappings"][0]["source"] == "province"
+    mock(lambda req: httpx.Response(200, json={"choices": [{"message": {"content": '{"mappings": "nope"}'}}]}))
+    with pytest.raises(llm.LLMError):
+        llm.complete_json("p", reasoner.MAPPING_SCHEMA, eng="openai")
+
+
+def test_http_error_is_an_llm_error(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    mock(lambda req: httpx.Response(429, text="quota"))
+    with pytest.raises(llm.LLMError, match="429"):
+        llm.complete_json("p", reasoner.MAPPING_SCHEMA, eng="gemini")
+
+
+# ----------------------------------------------------------------------------- confidence by code
+def test_unanimous_samples_keep_model_confidence(monkeypatch):
+    scripted(monkeypatch, [{"mappings": [m("province", 0.9)]}] * 3)
+    out = reasoner.llm_mapping(C, ERRS, BAD, GOOD, k=3, eng="openai")
+    assert out[0]["source"] == "province" and out[0]["confidence"] == 0.9 and out[0]["agreement"] == 1.0
+
+
+def test_model_cannot_raise_confidence_but_can_lower_it(monkeypatch):
+    scripted(monkeypatch, [{"mappings": [m("province", 0.3)]}] * 3)
+    assert reasoner.llm_mapping(C, ERRS, BAD, GOOD, k=3, eng="openai")[0]["confidence"] == 0.3
+
+
+def test_two_of_three_is_not_enough_by_default(monkeypatch):
+    scripted(monkeypatch, [{"mappings": [m("province", 0.99)]}, {"mappings": [m("province", 0.99)]},
+                           {"mappings": [m("lat", 0.99)]}])
+    assert reasoner.llm_mapping(C, ERRS, BAD, GOOD, k=3, eng="openai")[0]["confidence"] == 0.0
+
+
+def test_two_of_three_passes_when_configured(monkeypatch):
+    monkeypatch.setenv("HEALER_MIN_AGREEMENT", "0.6")
+    scripted(monkeypatch, [{"mappings": [m("province", 0.99)]}, {"mappings": [m("province", 0.99)]},
+                           {"mappings": [m("lat", 0.99)]}])
+    assert reasoner.llm_mapping(C, ERRS, BAD, GOOD, k=3, eng="openai")[0]["confidence"] == pytest.approx(0.667, abs=1e-3)
+
+
+def test_failed_samples_count_against_agreement(monkeypatch):
+    monkeypatch.setenv("HEALER_MIN_AGREEMENT", "0.6")
+    scripted(monkeypatch, [{"mappings": [m("province")]}, llm.LLMError("timeout"), llm.LLMError("timeout")])
+    out = reasoner.llm_mapping(C, ERRS, BAD, GOOD, k=3, eng="openai")
+    assert out[0]["agreement"] == pytest.approx(1 / 3, abs=1e-3) and out[0]["confidence"] == 0.0
+
+
+def test_all_samples_failing_raises(monkeypatch):
+    scripted(monkeypatch, [llm.LLMError("x")] * 3)
+    with pytest.raises(llm.LLMError):
+        reasoner.llm_mapping(C, ERRS, BAD, GOOD, k=3, eng="openai")
+
+
+def test_null_source_means_gone(monkeypatch):
+    scripted(monkeypatch, [{"mappings": [m(None, 0.0)]}] * 3)
+    assert reasoner.llm_mapping(C, ERRS, BAD, GOOD, k=3, eng="openai")[0]["confidence"] == 0.0
+
+
+def test_sign_flip_is_never_auto_fixed_even_if_model_is_sure(monkeypatch):
+    scripted(monkeypatch, [{"mappings": [m("lat", 0.99, target="lat")]}] * 3)
+    out = reasoner.llm_mapping(C, [{"field": "lat", "kind": "sign"}], GOOD, GOOD, k=3, eng="openai")
+    assert out[0]["confidence"] == 0.0
+
+
+def test_one_source_cannot_feed_two_fields(monkeypatch):
+    payload = {"province": "Dubai", "location": {"lat": 25.2}, "distance_km": 12.4}
+    errs = [{"field": "lat", "kind": "missing"}, {"field": "lng", "kind": "missing"}]
+    ans = {"mappings": [m("location.lat", 0.95, target="lat"), m("location.lat", 0.95, target="lng")]}
+    monkeypatch.setenv("HEALER_CROSSCHECK", "off")
+    scripted(monkeypatch, [ans] * 3)
+    out = reasoner.llm_mapping(C, errs, payload, GOOD, k=3, eng="openai")
+    assert all(x["confidence"] == 0.0 for x in out)
+
+
+def test_crosscheck_blocks_confident_disagreement(monkeypatch):
+    # rules are sure city -> city_name (value identical to last good); the model insists on 'zq'
+    payload = {"city_name": "Dubai", "zq": "Gulf", "lat": 25.2, "lng": 55.3, "distance_km": 12.4}
+    scripted(monkeypatch, [{"mappings": [m("zq", 0.99)]}] * 3)
+    out = reasoner.llm_mapping(C, ERRS, payload, GOOD, k=3, eng="openai")
+    assert out[0]["confidence"] == 0.0 and "rule check" in out[0]["rationale"]
+
+
+def test_crosscheck_caps_when_rules_see_two_candidates(monkeypatch):
+    payload = {"city_name": "Dubai", "region": "Gulf", "lat": 25.2, "lng": 55.3, "distance_km": 12.4}
+    scripted(monkeypatch, [{"mappings": [m("region", 0.99)]}] * 3)
+    assert reasoner.llm_mapping(C, ERRS, payload, GOOD, k=3, eng="openai")[0]["confidence"] <= 0.4
+
+
+def test_crosscheck_off_lets_the_model_decide(monkeypatch):
+    monkeypatch.setenv("HEALER_CROSSCHECK", "off")
+    payload = {"city_name": "Dubai", "region": "Gulf", "lat": 25.2, "lng": 55.3, "distance_km": 12.4}
+    scripted(monkeypatch, [{"mappings": [m("region", 0.99)]}] * 3)
+    assert reasoner.llm_mapping(C, ERRS, payload, GOOD, k=3, eng="openai")[0]["confidence"] == 0.99
+
+
+# ----------------------------------------------------------------------------- no silent fallback
+def test_no_key_means_rule_engine_and_says_so():
+    _, eng = reasoner.propose(C, ERRS, BAD, GOOD)
+    assert eng == "heuristic"
+
+
+def test_model_failure_refuses_by_default(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    scripted(monkeypatch, [llm.LLMError("quota")] * 3)
+    out, eng = reasoner.propose(C, ERRS, BAD, GOOD)
+    assert eng == "gemini-error" and all(x["confidence"] == 0 and x["source"] is None for x in out)
+
+
+def test_model_failure_falls_back_only_when_asked(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("HEALER_FALLBACK", "heuristic")
+    scripted(monkeypatch, [llm.LLMError("quota")] * 3)
+    _, eng = reasoner.propose(C, ERRS, BAD, GOOD)
+    assert eng == "heuristic-fallback"
+
+
+def test_bad_engine_config_refuses():
+    import os
+    os.environ["HEALER_ENGINE"] = "nonsense"
+    try:
+        out, eng = reasoner.propose(C, ERRS, BAD, GOOD)
+    finally:
+        del os.environ["HEALER_ENGINE"]
+    assert eng == "config-error" and out[0]["confidence"] == 0.0
+
+
+def test_rate_limit_is_waited_out_not_counted_as_failure(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    replies = iter([httpx.Response(429, headers={"retry-after": "1"}, text="slow down"),
+                    httpx.Response(503, text="busy"),
+                    httpx.Response(200, json={"candidates": [{"content": {"parts": [
+                        {"text": json.dumps({"mappings": [m("province")]})}]}}]})])
+    mock(lambda req: next(replies))
+    assert llm.complete_json("p", reasoner.MAPPING_SCHEMA, eng="gemini")["mappings"][0]["source"] == "province"
+
+
+def test_rate_limit_gives_up_eventually(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("HEALER_LLM_RETRIES", "2")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    mock(lambda req: httpx.Response(429, text="quota"))
+    with pytest.raises(llm.LLMError, match="429"):
+        llm.complete_json("p", reasoner.MAPPING_SCHEMA, eng="gemini")
+
+
+
+# ----------------------------------------------------------------------------- votes compare EFFECTS (1 Dec fix)
+
+def test_noop_conversion_is_the_same_vote(monkeypatch):
+    """'copy' and 'copy as int' on a value that is already an int are one answer, not a split vote."""
+    payload, good = {"imageCount": 7}, {"ImageCount": 5}
+    errs = [{"field": "ImageCount", "kind": "missing"}]
+    monkeypatch.setenv("HEALER_CROSSCHECK", "off")
+    scripted(monkeypatch, [{"mappings": [m("imageCount", 1.0, target="ImageCount")]},
+                           {"mappings": [m("imageCount", 1.0, target="ImageCount", transform="to_int")]},
+                           {"mappings": [m("imageCount", 1.0, target="ImageCount")]}])
+    out = reasoner.llm_mapping({"ImageCount": "int"}, errs, payload, good, k=3, eng="openai")[0]
+    assert out["agreement"] == 1.0 and out["confidence"] == 1.0
+    assert "votes: imageCount x3" in out["rationale"]
+
+
+def test_a_real_conversion_still_splits_the_vote(monkeypatch):
+    payload, good = {"count": 7}, {"total": 5}
+    errs = [{"field": "total", "kind": "missing"}]
+    monkeypatch.setenv("HEALER_CROSSCHECK", "off")
+    scripted(monkeypatch, [{"mappings": [m("count", 1.0, target="total")]},
+                           {"mappings": [m("count", 1.0, target="total", transform="to_str")]},     # int -> "7": changes the value
+                           {"mappings": [m("count", 1.0, target="total")]}])
+    out = reasoner.llm_mapping({"total": "int"}, errs, payload, good, k=3, eng="openai")[0]
+    assert out["agreement"] == pytest.approx(2 / 3, abs=1e-3) and out["confidence"] == 0.0
+
+
+def test_rules_confident_in_the_same_field_do_not_veto(monkeypatch):
+    """The 1 Dec bug: rules said 'imageCount, identity', Gemini said 'imageCount, to_int' -> vetoed. Not any more."""
+    payload, good = {"imageCount": 7}, {"ImageCount": 5}
+    errs = [{"field": "ImageCount", "kind": "missing"}]
+    monkeypatch.setattr(reasoner, "heuristic_mapping", lambda *a: [
+        {"target": "ImageCount", "source": "imageCount", "transform": "identity", "factor": 1,
+         "confidence": 0.95, "rationale": "name match"}])
+    scripted(monkeypatch, [{"mappings": [m("imageCount", 1.0, target="ImageCount", transform="to_int")]}] * 3)
+    out = reasoner.llm_mapping({"ImageCount": "int"}, errs, payload, good, k=3, eng="openai")[0]
+    assert out["confidence"] == 1.0
+
+
+def test_rules_confident_in_a_different_conversion_still_veto(monkeypatch):
+    payload, good = {"distance_m": 12930.0}, {"distance_km": 12.93}
+    errs = [{"field": "distance_km", "kind": "missing"}]
+    monkeypatch.setattr(reasoner, "heuristic_mapping", lambda *a: [
+        {"target": "distance_km", "source": "distance_m", "transform": "scale", "factor": 0.001,
+         "confidence": 0.9, "rationale": "unit suffix"}])
+    scripted(monkeypatch, [{"mappings": [m("distance_m", 0.99, target="distance_km")]}] * 3)   # forgot the unit
+    out = reasoner.llm_mapping({"distance_km": "float"}, errs, payload, good, k=3, eng="openai")[0]
+    assert out["confidence"] == 0.0 and "rule check" in out["rationale"]

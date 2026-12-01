@@ -1,0 +1,323 @@
+# Living API: self-healing adapters for API schema drift
+
+**Dynamic "Living" API Schema & Adapter Generator.** A proxy that sits between an application and the third-party
+APIs it depends on. When a provider silently changes the shape of its data, the proxy detects it, works out how
+to translate the new shape back to the old one with a language model, **checks that translation with ordinary
+code**, and keeps the application working. The same fix is then written up as a code patch and pull request, so
+developers can make it permanent.
+
+GenAI course project, BITS Pilani Dubai Campus.
+Team: Abrar Akbar Mulla, Divyansh Gupta, Sherwin Gummadi, Aditya Chandrajith.
+
+---
+
+## Contents
+1. [The problem](#1-the-problem)
+2. [What Living API does](#2-what-living-api-does)
+3. [How a fix is made: the pipeline](#3-how-a-fix-is-made-the-pipeline)
+4. [Safety design](#4-safety-design)
+5. [Reasoning engines (GenAI)](#5-reasoning-engines-genai)
+6. [Repository layout](#6-repository-layout)
+7. [Getting started](#7-getting-started)
+8. [Configuration](#8-configuration)
+9. [Evaluation and results](#9-evaluation-and-results)
+10. [Real-world dataset (APIs.guru)](#10-real-world-dataset-apisguru)
+11. [Admin API and dashboard](#11-admin-api-and-dashboard)
+12. [Security](#12-security)
+13. [Tests](#13-tests)
+14. [Limitations and next steps](#14-limitations-and-next-steps)
+
+---
+
+## 1. The problem
+Applications hard-code the shape of the data they receive. A ride-hailing app asks a maps provider where a place
+is and reads `data["city"]` and `data["distance_km"]` to compute a fee. One day the provider renames `city` to
+`province`, or moves `lat` inside a `location` object, or starts sending metres instead of kilometres, often
+without warning. The app reads a field that no longer exists and crashes, or worse, computes with the wrong unit
+and carries on with wrong numbers. This is **schema drift**.
+
+Today teams respond with emergency hotfixes, defensive code (`city or province or region`), or by pinning old API
+versions until they are switched off.
+
+## 2. What Living API does
+```
+ your app  ──►  Living API proxy  ──►  provider API
+                     │
+         response no longer fits the app's contract?
+                     ▼
+   Detect ─► Propose (LLM) ─► Score (code) ─► Validate (code) ─► Serve / Refuse ─► Patch
+```
+- **Phase 1: runtime healing.** The proxy checks every response against the app's *contract* (the fields and types
+  it relies on). When a response breaks it, a fix is proposed, checked and applied in memory. The app keeps
+  receiving data in the shape it expects. The app only changes its base URL.
+- **Phase 2: permanent fix.** Every accepted fix is versioned and rendered as a reviewable code patch, optionally
+  opened as a GitHub pull request, so the live fix is a bridge rather than a crutch.
+- **Both directions.** The proxy also repairs what the app *sends* when a provider starts rejecting it
+  (`customer_id` → `client_id`): one retry with the same idempotency key, then the created record is read back.
+- **Fails closed.** When a change can't be fixed safely (a field was deleted, two fields are equally plausible),
+  the app gets a clear `502 upstream_schema_drift` error instead of guessed data.
+
+| Provider change | Example | Outcome |
+|---|---|---|
+| rename | `city` → `province` | healed (source remap) |
+| nest | `lat` → `location.lat` | healed (path remap) |
+| type | `12.4` → `"12.40"` | healed (`to_float`) |
+| unit | `distance_km` → `distance_m` | healed (`scale 0.001`) |
+| combo | all of the above at once | healed |
+| decoy | `city` → `town`, plus a misleading `city_code` | healed (picks `town`) |
+| silent unit | `distance_km` now holds metres, shape unchanged | healed (value-range check) |
+| remove | `city` deleted | **refused** (502) |
+| ambiguous | `city` → both `province` and `locality` | **refused** (502) |
+| auth / outage | 401 / 503 | **not drift**: passed through untouched |
+
+## 3. How a fix is made: the pipeline
+1. **Detect** (`healer/contract.py`). Every response is checked for missing fields and wrong types, and numeric
+   values are compared with the ranges seen in known-good responses (catches silent unit changes). HTTP errors
+   such as 401, 429 and 5xx are classified as *not drift* and never "repaired".
+2. **Propose** (`healer/reasoner.py`, `healer/llm.py`). The reasoning engine receives the contract, the last
+   known-good response, the new response and the list of violations (secrets and personal data masked). It
+   answers with a small **declarative mapping**, never code:
+   ```json
+   {"target": "city", "source": "province", "transform": "identity", "factor": 1, "confidence": 0.93}
+   ```
+   Allowed transforms are a fixed list: `identity`, `to_float`, `to_int`, `to_str`, `to_bool`, `scale`.
+3. **Score** (code, not the model). The model is asked `K` times (default 3). Confidence is
+   `min(agreement, model's own confidence)`: the model can lower its score but never raise it. Votes are compared
+   by what a mapping *does* to the actual value, so "copy" and "copy as int" on a value that already is an int
+   count as the same answer.
+4. **Check** (code). All samples must agree by default. An independent rule engine can veto a mapping it is
+   confident is wrong. Hard rules: a source may feed only one field, sign flips go to a human, and "the data is
+   gone" means stop.
+5. **Validate** (`healer/adapter.py`). The mapping is applied and the result re-checked against the contract and
+   the known value ranges. Anything that fails is discarded.
+6. **Serve, save or refuse.** Accepted fixes become adapter version *N* in SQLite and are reused instantly by later
+   requests (no model call). A saved fix that later fails is rolled back to the previous version. Unfixable
+   changes return 502, and the failed attempt is cached briefly so the model is not called again and again.
+7. **Patch** (`healer/patcher.py`). The fix is written as code for developers and, if configured, opened as a pull
+   request with the `gh` CLI.
+
+**Shadow mode** (`HEALER_MODE=shadow`) runs detection and proposals without ever serving a fix, for trying the
+system safely in front of a real API.
+
+## 4. Safety design
+The language model proposes; plain code decides.
+- **No generated code.** The model can only choose from the whitelisted transforms above, so a bad answer is at
+  worst a wrong mapping, which the checks below are built to catch.
+- **Confidence is computed, not trusted.** Agreement across samples, capped by the model's own doubt.
+- **Independent cross-check.** A rule engine (names, synonyms, units, value evidence) can send any mapping to a
+  human; it can never approve one on its own.
+- **Refusing is a valid answer.** The prompt allows "the data is gone", and the evaluation rewards refusals on
+  cases that must not be healed.
+- **No silent fallback.** If the model call fails, the proxy refuses (502) rather than quietly switching engines,
+  unless `HEALER_FALLBACK=heuristic` is set. Every heal records which engine produced it.
+- **Rate limits are waited out, not counted as refusals.** HTTP 429/5xx from the model are retried with backoff.
+- **Reversible.** Every fix is versioned; rollback is one API call.
+
+## 5. Reasoning engines (GenAI)
+`healer/llm.py` provides one call, `complete_json(prompt, schema)`, over several providers, and validates every
+answer against the JSON schema in code (one retry with the error, then refuse).
+
+| `HEALER_ENGINE` | What it uses | Key |
+|---|---|---|
+| `gemini` | Google AI Studio REST API (free tier available) | `GEMINI_API_KEY` |
+| `openai` | any OpenAI-compatible server: Ollama, LM Studio, Groq, OpenRouter, OpenAI | `HEALER_OPENAI_BASE`, `HEALER_OPENAI_KEY`, `HEALER_MODEL` |
+| `anthropic` | Claude API (optional, paid; `pip install anthropic`) | `ANTHROPIC_API_KEY` |
+| `heuristic` | no model: the rule engine (baseline) | none |
+
+Unset (or `llm`) picks the first provider with a key; with no key the rule engine runs. List the models your key
+can use with `python -m healer.llm --list`. Example with a local model through Ollama:
+```bash
+HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=llama3.1 ...
+```
+
+## 6. Repository layout
+| Path | Purpose |
+|---|---|
+| `healer/proxy.py` | FastAPI interceptor proxy, admin API, dashboard |
+| `healer/contract.py` | contract checks, value-range (semantic) checks, error classification |
+| `healer/reasoner.py` | prompt, sampling, code-computed confidence, cross-check, rule engine |
+| `healer/llm.py` | provider layer: Gemini, OpenAI-compatible, Anthropic; schema validation; retries |
+| `healer/adapter.py` | apply mappings, versioned adapter registry (SQLite), rollback, event log |
+| `healer/request_repair.py` | repair of requests the provider started rejecting |
+| `healer/patcher.py` | code patch and pull request generation |
+| `healer/security.py`, `healer/names.py` | upstream allow-list, path guard, credential vault, redaction; name matching |
+| `upstream/mock_maps.py` | demo provider with 12 switchable drift modes |
+| `upstream/scenario_api.py` | scenario provider used by the evaluation |
+| `client/careem.py` | demo client: reads `city`, `lat`, `lng`, `distance_km`, computes a delivery fee |
+| `eval/` | evaluation runners, real-world loader, fake model server, result files and write-ups |
+| `fixtures/adversarial.json` | 30 adversarial cases |
+| `dataset/` | real-world change mining from APIs.guru, labelling tool and labels |
+| `docs/frontend/sample_responses.json` | recorded responses from every endpoint, for front-end work |
+| `scripts/start_demo.ps1` | Windows one-click start of the demo provider and proxy |
+| `tests/` | 106 tests (see [Tests](#13-tests)) |
+
+## 7. Getting started
+Requires Python 3.10+.
+
+**Windows (PowerShell)**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements.txt
+python -m pytest -q
+.\scripts\start_demo.ps1 -Fresh       # opens the demo provider (:9000) and the proxy (:8000)
+```
+`start_demo.ps1` uses the rule engine by default; `-Engine gemini` uses Gemini with `$env:GEMINI_API_KEY` from the
+current window. The demo admin token is `dev`.
+
+**macOS / Linux**
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+uvicorn upstream.mock_maps:app --port 9000 &
+HEALER_ADMIN_TOKEN=dev HEALER_ALLOW_HTTP=1 HEALER_ALLOW_PRIVATE=1 uvicorn healer.proxy:app --port 8000 &   # local only
+```
+
+**Try it**
+```bash
+python client/careem.py                                    # works
+curl -X POST localhost:9000/admin/drift -H "content-type: application/json" -d '{"mode":"rename"}'
+python client/careem.py                                    # still works: healed through the proxy
+curl -H "Authorization: Bearer dev" localhost:8000/admin/events
+```
+Drift modes: `none rename nest type unit combo remove ambiguous decoy silent_unit auth outage`
+(`GET localhost:9000/admin/drift` lists them). Docker: `HEALER_ADMIN_TOKEN=... docker compose up --build`.
+
+## 8. Configuration
+All settings are environment variables; `.env.example` lists them with comments. The most important:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HEALER_ADMIN_TOKEN` | generated per process | bearer token for `/admin/*` and the dashboard |
+| `HEALER_UPSTREAMS`, `HEALER_ALLOWED_HOSTS` | | providers the proxy may call (https, public addresses, allow-list) |
+| `HEALER_CREDENTIALS` | | provider keys, held by the proxy and injected per request |
+| `HEALER_ENGINE`, `HEALER_MODEL` | auto | reasoning engine and model (see section 5) |
+| `HEALER_SAMPLES` | 3 | model answers per fix |
+| `HEALER_MIN_AGREEMENT` | 1.0 | share of samples that must agree |
+| `HEALER_CROSSCHECK` | `rules` | `rules` lets the rule engine veto; `off` disables it |
+| `HEALER_MIN_CONFIDENCE` | 0.6 | gate for accepting a fix |
+| `HEALER_FALLBACK` | `none` | behaviour when the model call fails (`none` = refuse) |
+| `HEALER_LLM_MIN_INTERVAL` | 0 | seconds between model calls (e.g. 4 for a 15-per-minute free tier) |
+| `HEALER_MODE` | `active` | `shadow` = detect and propose only |
+| `HEALER_REJECT_TTL` | 60 | seconds an unfixable change is remembered |
+| `HEALER_PR_REPO`, `HEALER_PR_WORKDIR` | | enable pull requests via `gh` |
+| `HEALER_CORS_ORIGINS` | off | browser origins allowed to call the proxy (for a demo UI) |
+| `HEALER_ALLOW_HTTP`, `HEALER_ALLOW_PRIVATE` | off | local development only |
+
+## 9. Evaluation and results
+```bash
+python -m eval.corpus_eval --suite all                      # 178 cases over real HTTP, rule engine
+python -m eval.corpus_eval --suite realworld                # labelled real-world API changes
+python -m eval.corpus_eval --suite all --engine gemini --tag my-run
+```
+The runner starts a scenario provider and the proxy as separate processes, runs every case through the proxy and
+without it, prints one line per case, and writes `eval/results_<suite>_<engine>[_<tag>].json`. Each row records
+the outcome, the engine used and *why* a fix was accepted or refused (sample votes, agreement, confidences).
+
+**Suites**
+- **Planned (148 cases)**: 5 response domains and 4 request domains, each through a set of change types.
+- **Adversarial (30 cases)**: written to break the system (prompt text inside values, 300 noise fields,
+  look-alike names, ...).
+- **Real-world (45 cases)**: changes between real versions of public APIs, labelled by hand (section 10).
+
+**Results so far**
+
+Rule engine on the 178 planned and adversarial cases: **174 / 178 as expected**; it recovered 83 of 84 fixable
+changes, while without the proxy the client survived 1 of 84. The 2 wrong-data cases (swapped lat/lng, miles
+under a `km` name) are shape-preserving changes that need domain value ranges to detect. These cases were written by
+the team alongside the rules, so they favour the rule engine.
+
+LLM code path under fault injection (`eval/fake_llm.py`, a fake model that misbehaves on purpose; details in
+`eval/FAKE_LLM_RESULTS.md`):
+
+| Fake model behaviour | Wrong data, trusting the model's confidence | With computed confidence and checks |
+|---|---|---|
+| behaves like the rules | 2 | 2 |
+| returns invalid output | 2 | 2 (refuses) |
+| answers disagree, each claims 0.99 | 21 | 9 |
+| consistently wrong, claims 0.99 | 18 | 10 |
+
+First real-model results on the real-world set (Gemini free tier, 3 samples per fix; details in
+`eval/REALWORLD_GEMINI_RESULTS.md`):
+
+| Engine | Changes fixed (of 37) | Wrong data served |
+|---|---|---|
+| rule engine | 22 | 1 |
+| Gemini, rule cross-check on | 21 | **0** |
+| Gemini, rule cross-check off | 22 | **0** |
+
+Without the proxy the client survives 0 of 37. Gemini fixes renames that need meaning rather than spelling
+(`refusalReason` → `reason`, `instance_count` → `device_count`) and refused an encryption key vs certificate trap
+that the rule engine got wrong. Most of its misses came from the safety checks, not from wrong mappings. This set
+was used during development, so it is reported as a development set. The Gemini run on the 178-case suite is next.
+
+## 10. Real-world dataset (APIs.guru)
+`dataset/build_candidates.py` scans the APIs.guru directory for APIs with several published versions, compares
+consecutive OpenAPI specifications and proposes field changes (renames, moves, type changes). 134 candidates
+from 64 APIs were found; 52 involve no lists and can run through the proxy today. Each was labelled
+"same data / different data / unsure" with `dataset/label_tool_supported.html` (a single offline page that exports
+a CSV), then reviewed against provider migration documentation and for consistency. Result: 45 usable cases
+(37 the proxy should fix, 8 it must refuse). Field names are real; values are placeholders, so this tier tests
+reasoning about names and structure. See `dataset/README.md`.
+
+## 11. Admin API and dashboard
+All admin endpoints need `Authorization: Bearer <HEALER_ADMIN_TOKEN>`.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | dashboard |
+| `GET /health/live` | liveness |
+| `GET /admin/stats` | counters: requests, passed, healed, refused, not drift |
+| `GET /admin/events?limit=N` | event log, newest first (`drift`, `healed`, `heal_rejected`, `not_drift`, `rollback`, `patch`, ...) |
+| `GET /admin/adapters` | saved fixes per endpoint, with the active version |
+| `POST /admin/rollback?endpoint=GET%20/geocode` | roll back to the previous version |
+| `GET/POST /admin/endpoints` | contracts per endpoint |
+| `GET /admin/credentials` | configured provider credentials (aliases only, never values) |
+| `ANY /proxy/{path}`, `ANY /u/{upstream}/{path}` | the proxied API |
+
+Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provider errors carry
+`X-Living-API-Category` (e.g. `auth`, `server_error`). Example responses for every call:
+`docs/frontend/sample_responses.json`.
+
+## 12. Security
+| Control | Where |
+|---|---|
+| Upstream allow-list, https only, public IPs only (metadata/loopback/private refused), DNS re-checked every 60 s, no redirects | `security.check_upstream_base`, proxy `_upstream_base` |
+| Path guard: a client path can never change host (`..`, `//`, `@`, encoded variants, control chars) | `security.safe_path` |
+| Admin API and dashboard need a bearer token (constant-time compare) | `security.require_admin` |
+| Provider keys held by the proxy and injected per request; client `Authorization`/`Cookie` never forwarded | `CredentialVault`, `STRIP_HEADERS` |
+| Credential failover only to another configured key, only for expired or rate-limited keys | `CredentialVault.report` |
+| Secrets redacted from the event log, patches and PR bodies; the model sees redacted, PII-masked, truncated data marked untrusted; request repair sends field names and types only | `security.redact`, `for_llm`, `build_prompt` |
+| Look-alike (non-ASCII) field names never matched | `names.suspicious` |
+| Body size limit (413), upstream timeout, heal rate limit, negative cache for unfixable changes | proxy |
+| CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
+
+## 13. Tests
+`python -m pytest -q` runs 106 tests:
+
+| File | Covers |
+|---|---|
+| `test_healer.py` | detection, mapping, rollback, refusing unsafe fixes |
+| `test_http_end_to_end.py` | the full proxy over real HTTP |
+| `test_request_repair.py` | request-side repair, single retry, read-back |
+| `test_security.py` | allow-list, path guard, tokens, redaction |
+| `test_llm.py` | provider layer, schema checks, rate limits, computed confidence, cross-check, no silent fallback |
+| `test_dataset.py`, `test_realworld.py` | dataset pipeline, labelling tool, real-world case loading |
+| `test_demo_support.py` | CORS opt-in, demo drift modes |
+| `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
+
+CI (`.github/workflows/tests.yml`) runs the tests and the 178-case evaluation on every push.
+
+## 14. Limitations and next steps
+- **Meaning-preserving shape, wrong meaning.** Swapped values with identical names and types, or a unit changed
+  under the same name within a plausible range, cannot be detected without domain knowledge. Planned: per-field
+  value ranges and banned mappings in the contract.
+- **JSON only**, single objects: no list paths yet (82 of the 134 real-world candidates need them), no
+  authentication-scheme or pagination changes.
+- **First-fix latency** of several seconds while the model is consulted; later requests reuse the saved fix.
+- **Single instance**: SQLite storage means one proxy process.
+- **Evaluation scope**: the planned and adversarial cases were written by the team; real-world values are
+  placeholders; the real-world labels come from one reviewer, checked against documentation.
+- Next: Gemini results on the full 178-case suite, contract value ranges, list-path support, and a comparison with
+  a local open model.

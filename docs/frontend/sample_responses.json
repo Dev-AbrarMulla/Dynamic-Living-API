@@ -1,0 +1,393 @@
+{
+  "drift_modes": {
+    "request": "GET http://localhost:9000/admin/drift",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "mode": "none",
+      "modes": [
+        "none",
+        "rename",
+        "nest",
+        "type",
+        "unit",
+        "combo",
+        "remove",
+        "ambiguous",
+        "decoy",
+        "silent_unit",
+        "auth",
+        "outage"
+      ]
+    },
+    "note": "list of modes for the 'break the API' buttons"
+  },
+  "normal_direct": {
+    "request": "GET http://localhost:9000/geocode?place_id=DXB-01",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "place_id": "DXB-01",
+      "city": "Dubai",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "distance_km": 12.93
+    },
+    "note": "app WITHOUT Living API, provider normal"
+  },
+  "normal_via_proxy": {
+    "request": "GET http://localhost:8000/proxy/geocode?place_id=DXB-01",
+    "status": 200,
+    "headers": {
+      "access-control-expose-headers": "X-Living-API-Healed, X-Living-API-Category, X-Living-API-Request-Repaired",
+      "access-control-allow-origin": "http://localhost:5173"
+    },
+    "body": {
+      "place_id": "DXB-01",
+      "city": "Dubai",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "distance_km": 12.93
+    },
+    "note": "app WITH Living API, provider normal"
+  },
+  "set_drift_rename": {
+    "request": "POST http://localhost:9000/admin/drift",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "mode": "rename"
+    },
+    "note": "break the provider: city -> province"
+  },
+  "rename_direct": {
+    "request": "GET http://localhost:9000/geocode?place_id=DXB-01",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "place_id": "DXB-01",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "distance_km": 12.93,
+      "province": "Dubai"
+    },
+    "note": "WITHOUT Living API: 'city' is gone, the app crashes"
+  },
+  "rename_via_proxy": {
+    "request": "GET http://localhost:8000/proxy/geocode?place_id=DXB-01",
+    "status": 200,
+    "headers": {
+      "x-living-api-healed": "1",
+      "access-control-expose-headers": "X-Living-API-Healed, X-Living-API-Category, X-Living-API-Request-Repaired",
+      "access-control-allow-origin": "http://localhost:5173"
+    },
+    "body": {
+      "place_id": "DXB-01",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "distance_km": 12.93,
+      "province": "Dubai",
+      "city": "Dubai"
+    },
+    "note": "WITH Living API: healed, app sees 'city' again; header says which adapter"
+  },
+  "combo_via_proxy": {
+    "request": "GET http://localhost:8000/proxy/geocode?place_id=DXB-01",
+    "status": 200,
+    "headers": {
+      "x-living-api-healed": "2"
+    },
+    "body": {
+      "place_id": "DXB-01",
+      "province": "Dubai",
+      "location": {
+        "lat": 25.2048,
+        "lng": 55.2708
+      },
+      "distance_m": 12930,
+      "city": "Dubai",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "distance_km": 12.93
+    },
+    "note": "rename + nest + metres, all healed"
+  },
+  "remove_direct": {
+    "request": "GET http://localhost:9000/geocode?place_id=DXB-01",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "place_id": "DXB-01",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "distance_km": 12.93
+    },
+    "note": "city deleted"
+  },
+  "remove_via_proxy": {
+    "request": "GET http://localhost:8000/proxy/geocode?place_id=DXB-01",
+    "status": 502,
+    "headers": {},
+    "body": {
+      "error": "upstream_schema_drift",
+      "detail": {
+        "reason": "low_confidence",
+        "mappings": [
+          {
+            "target": "city",
+            "source": "place_id",
+            "transform": "identity",
+            "factor": 1,
+            "confidence": 0.1,
+            "rationale": "heuristic name/type/value match"
+          }
+        ]
+      },
+      "violations": [
+        {
+          "field": "city",
+          "kind": "missing"
+        }
+      ]
+    },
+    "note": "cannot heal safely: clear 502 instead of guessed data"
+  },
+  "auth_via_proxy": {
+    "request": "GET http://localhost:8000/proxy/geocode?place_id=DXB-01",
+    "status": 401,
+    "headers": {
+      "x-living-api-category": "auth"
+    },
+    "body": {
+      "detail": "API key expired"
+    },
+    "note": "401 is NOT drift: passed through, never 'healed'"
+  },
+  "stats": {
+    "request": "GET http://localhost:8000/admin/stats",
+    "status": 200,
+    "headers": {},
+    "body": {
+      "requests": 7,
+      "passed": 3,
+      "healed": 2,
+      "request_repaired": 0,
+      "failed": 1,
+      "not_drift": 1,
+      "credential_failover": 0,
+      "blocked": 0,
+      "heals": 3,
+      "avg_heal_ms": 1.0
+    },
+    "note": "counters for the dashboard tiles"
+  },
+  "events": {
+    "request": "GET http://localhost:8000/admin/events?limit=8",
+    "status": 200,
+    "headers": {},
+    "body": [
+      {
+        "ts": 1796116188.9988296,
+        "endpoint": "GET /geocode",
+        "kind": "not_drift",
+        "detail": {
+          "status": 401,
+          "category": "auth"
+        }
+      },
+      {
+        "ts": 1796116188.9734435,
+        "endpoint": "GET /geocode",
+        "kind": "heal_rejected",
+        "detail": {
+          "reason": "low_confidence",
+          "mappings": [
+            {
+              "target": "city",
+              "source": "place_id",
+              "transform": "identity",
+              "factor": 1,
+              "confidence": 0.1,
+              "rationale": "heuristic name/type/value match"
+            }
+          ],
+          "engine": "heuristic"
+        }
+      },
+      {
+        "ts": 1796116188.971844,
+        "endpoint": "GET /geocode",
+        "kind": "rollback",
+        "detail": {
+          "to": 1
+        }
+      },
+      {
+        "ts": 1796116188.9689794,
+        "endpoint": "GET /geocode",
+        "kind": "adapter_failed",
+        "detail": {
+          "adapter": 2,
+          "errors": [
+            {
+              "kind": "apply_error",
+              "error": "'province'"
+            }
+          ]
+        }
+      },
+      {
+        "ts": 1796116188.967086,
+        "endpoint": "GET /geocode",
+        "kind": "drift",
+        "detail": {
+          "errors": [
+            {
+              "field": "city",
+              "kind": "missing"
+            }
+          ]
+        }
+      },
+      {
+        "ts": 1796116188.9416666,
+        "endpoint": "GET /geocode",
+        "kind": "patch",
+        "detail": {
+          "file": "patches/adapter_2.py",
+          "pr": null
+        }
+      },
+      {
+        "ts": 1796116188.9371333,
+        "endpoint": "GET /geocode",
+        "kind": "healed",
+        "detail": {
+          "adapter": 2,
+          "engine": "heuristic",
+          "ms": 0.9,
+          "mappings": [
+            {
+              "target": "city",
+              "source": "province",
+              "transform": "identity",
+              "factor": 1,
+              "confidence": 0.9,
+              "rationale": "heuristic name/type/value match"
+            },
+            {
+              "target": "lat",
+              "source": "location.lat",
+              "transform": "identity",
+              "factor": 1,
+              "confidence": 0.95,
+              "rationale": "heuristic name/type/value match"
+            },
+            {
+              "target": "lng",
+              "source": "location.lng",
+              "transform": "identity",
+              "factor": 1,
+              "confidence": 0.95,
+              "rationale": "heuristic name/type/value match"
+            },
+            {
+              "target": "distance_km",
+              "source": "distance_m",
+              "transform": "scale",
+              "factor": 0.001,
+              "confidence": 0.9,
+              "rationale": "heuristic name/type/value match"
+            }
+          ],
+          "fingerprint_before": "a7c116247af9",
+          "fingerprint_after": "9659563de874"
+        }
+      },
+      {
+        "ts": 1796116188.932446,
+        "endpoint": "GET /geocode",
+        "kind": "rollback",
+        "detail": {
+          "to": null
+        }
+      }
+    ],
+    "note": "live log, newest first"
+  },
+  "adapters": {
+    "request": "GET http://localhost:8000/admin/adapters",
+    "status": 200,
+    "headers": {},
+    "body": [
+      {
+        "id": 2,
+        "endpoint": "GET /geocode",
+        "mappings": [
+          {
+            "target": "city",
+            "source": "province",
+            "transform": "identity",
+            "factor": 1,
+            "confidence": 0.9,
+            "rationale": "heuristic name/type/value match"
+          },
+          {
+            "target": "lat",
+            "source": "location.lat",
+            "transform": "identity",
+            "factor": 1,
+            "confidence": 0.95,
+            "rationale": "heuristic name/type/value match"
+          },
+          {
+            "target": "lng",
+            "source": "location.lng",
+            "transform": "identity",
+            "factor": 1,
+            "confidence": 0.95,
+            "rationale": "heuristic name/type/value match"
+          },
+          {
+            "target": "distance_km",
+            "source": "distance_m",
+            "transform": "scale",
+            "factor": 0.001,
+            "confidence": 0.9,
+            "rationale": "heuristic name/type/value match"
+          }
+        ],
+        "engine": "heuristic",
+        "active": false,
+        "created": 1796116188.9350262
+      },
+      {
+        "id": 1,
+        "endpoint": "GET /geocode",
+        "mappings": [
+          {
+            "target": "city",
+            "source": "province",
+            "transform": "identity",
+            "factor": 1,
+            "confidence": 0.9,
+            "rationale": "heuristic name/type/value match"
+          }
+        ],
+        "engine": "heuristic",
+        "active": true,
+        "created": 1796116188.8991876
+      }
+    ],
+    "note": "saved fixes (versions)"
+  },
+  "events_no_token": {
+    "request": "GET http://localhost:8000/admin/events",
+    "status": 401,
+    "headers": {},
+    "body": {
+      "detail": "admin token required"
+    },
+    "note": "admin endpoints need the token"
+  }
+}

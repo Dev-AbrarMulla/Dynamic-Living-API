@@ -1,0 +1,2770 @@
+{
+  "summary": {
+    "cases": 148,
+    "as expected": "148/148",
+    "recovered (repairable)": "69/69",
+    "baseline: client worked on repairable drift": "1/69",
+    "incorrect data served or written": 0,
+    "false-positive repairs (not drift)": 0,
+    "median repair time (ms)": 0.1,
+    "lowest confidence among accepted repairs": 0.75
+  },
+  "rows": [
+    {
+      "id": "r-geo-rename_synonym",
+      "side": "response",
+      "domain": "geo",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.2,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-rename_camel",
+      "side": "response",
+      "domain": "geo",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-geo-rename_case",
+      "side": "response",
+      "domain": "geo",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-wrap_data",
+      "side": "response",
+      "domain": "geo",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.5,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-nest",
+      "side": "response",
+      "domain": "geo",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-number_as_string",
+      "side": "response",
+      "domain": "geo",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-silent_unit_x1000",
+      "side": "response",
+      "domain": "geo",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.75,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-unit_rename",
+      "side": "response",
+      "domain": "geo",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-remove",
+      "side": "response",
+      "domain": "geo",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-ambiguous",
+      "side": "response",
+      "domain": "geo",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-decoy_code_field",
+      "side": "response",
+      "domain": "geo",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-null_value",
+      "side": "response",
+      "domain": "geo",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.2,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-entity_swap",
+      "side": "response",
+      "domain": "geo",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.092,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "geo",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.3,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-geo-additive_field",
+      "side": "response",
+      "domain": "geo",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-geo-auth_401",
+      "side": "response",
+      "domain": "geo",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-geo-outage_503",
+      "side": "response",
+      "domain": "geo",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-geo-quota_200_error_body",
+      "side": "response",
+      "domain": "geo",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-rename_synonym",
+      "side": "response",
+      "domain": "weather",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-rename_camel",
+      "side": "response",
+      "domain": "weather",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-rename_case",
+      "side": "response",
+      "domain": "weather",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-wrap_data",
+      "side": "response",
+      "domain": "weather",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.6,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-nest",
+      "side": "response",
+      "domain": "weather",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-number_as_string",
+      "side": "response",
+      "domain": "weather",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-silent_unit_x1000",
+      "side": "response",
+      "domain": "weather",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.75,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-unit_rename",
+      "side": "response",
+      "domain": "weather",
+      "drift": "unit_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.27,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-remove",
+      "side": "response",
+      "domain": "weather",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-ambiguous",
+      "side": "response",
+      "domain": "weather",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-decoy_code_field",
+      "side": "response",
+      "domain": "weather",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-null_value",
+      "side": "response",
+      "domain": "weather",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.2,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-entity_swap",
+      "side": "response",
+      "domain": "weather",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.15,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "weather",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.4,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-weather-additive_field",
+      "side": "response",
+      "domain": "weather",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-weather-auth_401",
+      "side": "response",
+      "domain": "weather",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-weather-outage_503",
+      "side": "response",
+      "domain": "weather",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-weather-quota_200_error_body",
+      "side": "response",
+      "domain": "weather",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-rename_synonym",
+      "side": "response",
+      "domain": "profile",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-rename_camel",
+      "side": "response",
+      "domain": "profile",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.2,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-rename_case",
+      "side": "response",
+      "domain": "profile",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-wrap_data",
+      "side": "response",
+      "domain": "profile",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.6,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-nest",
+      "side": "response",
+      "domain": "profile",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-number_as_string",
+      "side": "response",
+      "domain": "profile",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-silent_unit_x1000",
+      "side": "response",
+      "domain": "profile",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.75,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-unit_rename",
+      "side": "response",
+      "domain": "profile",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-remove",
+      "side": "response",
+      "domain": "profile",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-ambiguous",
+      "side": "response",
+      "domain": "profile",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-decoy_code_field",
+      "side": "response",
+      "domain": "profile",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-null_value",
+      "side": "response",
+      "domain": "profile",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.2,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-entity_swap",
+      "side": "response",
+      "domain": "profile",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.035,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "profile",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.4,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-profile-additive_field",
+      "side": "response",
+      "domain": "profile",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-profile-auth_401",
+      "side": "response",
+      "domain": "profile",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-profile-outage_503",
+      "side": "response",
+      "domain": "profile",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-profile-quota_200_error_body",
+      "side": "response",
+      "domain": "profile",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-rename_synonym",
+      "side": "response",
+      "domain": "product",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-rename_camel",
+      "side": "response",
+      "domain": "product",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-rename_case",
+      "side": "response",
+      "domain": "product",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-wrap_data",
+      "side": "response",
+      "domain": "product",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.6,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-nest",
+      "side": "response",
+      "domain": "product",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-number_as_string",
+      "side": "response",
+      "domain": "product",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-bool_as_string",
+      "side": "response",
+      "domain": "product",
+      "drift": "bool_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-silent_unit_x1000",
+      "side": "response",
+      "domain": "product",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.75,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-unit_rename",
+      "side": "response",
+      "domain": "product",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-remove",
+      "side": "response",
+      "domain": "product",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-ambiguous",
+      "side": "response",
+      "domain": "product",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-decoy_code_field",
+      "side": "response",
+      "domain": "product",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-null_value",
+      "side": "response",
+      "domain": "product",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.2,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-entity_swap",
+      "side": "response",
+      "domain": "product",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.035,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "product",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.4,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-product-additive_field",
+      "side": "response",
+      "domain": "product",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-product-auth_401",
+      "side": "response",
+      "domain": "product",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-product-outage_503",
+      "side": "response",
+      "domain": "product",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-product-quota_200_error_body",
+      "side": "response",
+      "domain": "product",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-rename_synonym",
+      "side": "response",
+      "domain": "flight",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.85,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-rename_camel",
+      "side": "response",
+      "domain": "flight",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-rename_case",
+      "side": "response",
+      "domain": "flight",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-wrap_data",
+      "side": "response",
+      "domain": "flight",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.6,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-nest",
+      "side": "response",
+      "domain": "flight",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-number_as_string",
+      "side": "response",
+      "domain": "flight",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-bool_as_string",
+      "side": "response",
+      "domain": "flight",
+      "drift": "bool_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-silent_unit_x1000",
+      "side": "response",
+      "domain": "flight",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.75,
+      "heal_ms": 0.0,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-unit_rename",
+      "side": "response",
+      "domain": "flight",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-remove",
+      "side": "response",
+      "domain": "flight",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-ambiguous",
+      "side": "response",
+      "domain": "flight",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.492,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-decoy_code_field",
+      "side": "response",
+      "domain": "flight",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.85,
+      "heal_ms": 0.2,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-null_value",
+      "side": "response",
+      "domain": "flight",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.2,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-entity_swap",
+      "side": "response",
+      "domain": "flight",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.037,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "flight",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.85,
+      "heal_ms": 0.5,
+      "engine": "heuristic"
+    },
+    {
+      "id": "r-flight-additive_field",
+      "side": "response",
+      "domain": "flight",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-flight-auth_401",
+      "side": "response",
+      "domain": "flight",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-flight-outage_503",
+      "side": "response",
+      "domain": "flight",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "r-flight-quota_200_error_body",
+      "side": "response",
+      "domain": "flight",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "heuristic"
+    },
+    {
+      "id": "q-orders-rename_synonym",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.3,
+      "engine": "rules"
+    },
+    {
+      "id": "q-orders-rename_camel",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-orders-nest",
+      "side": "request",
+      "domain": "orders",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-orders-rename_documented_openapi",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-orders-rename_undocumented",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-entity_mismatch_rename",
+      "side": "request",
+      "domain": "orders",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-new_required_field",
+      "side": "request",
+      "domain": "orders",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-int_now_string",
+      "side": "request",
+      "domain": "orders",
+      "drift": "int_now_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-orders-drop_writes",
+      "side": "request",
+      "domain": "orders",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-corrupt_echo",
+      "side": "request",
+      "domain": "orders",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "orders",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-business_rule_409",
+      "side": "request",
+      "domain": "orders",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-expired_key_failover",
+      "side": "request",
+      "domain": "orders",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-orders-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-rename_synonym",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.3,
+      "engine": "rules"
+    },
+    {
+      "id": "q-booking-rename_camel",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-booking-nest",
+      "side": "request",
+      "domain": "booking",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-booking-rename_documented_openapi",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-booking-rename_undocumented",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-entity_mismatch_rename",
+      "side": "request",
+      "domain": "booking",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-new_required_field",
+      "side": "request",
+      "domain": "booking",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-int_now_string",
+      "side": "request",
+      "domain": "booking",
+      "drift": "int_now_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.0,
+      "engine": "rules"
+    },
+    {
+      "id": "q-booking-drop_writes",
+      "side": "request",
+      "domain": "booking",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-corrupt_echo",
+      "side": "request",
+      "domain": "booking",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "booking",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-business_rule_409",
+      "side": "request",
+      "domain": "booking",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-expired_key_failover",
+      "side": "request",
+      "domain": "booking",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-booking-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-rename_synonym",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.3,
+      "engine": "rules"
+    },
+    {
+      "id": "q-payment-rename_camel",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-payment-nest",
+      "side": "request",
+      "domain": "payment",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-payment-rename_documented_openapi",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-payment-rename_undocumented",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-entity_mismatch_rename",
+      "side": "request",
+      "domain": "payment",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-new_required_field",
+      "side": "request",
+      "domain": "payment",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-float_now_integer_lossy",
+      "side": "request",
+      "domain": "payment",
+      "drift": "float_now_integer_lossy",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-unit_rename",
+      "side": "request",
+      "domain": "payment",
+      "drift": "unit_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.9,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-drop_writes",
+      "side": "request",
+      "domain": "payment",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-corrupt_echo",
+      "side": "request",
+      "domain": "payment",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "payment",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-business_rule_409",
+      "side": "request",
+      "domain": "payment",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-expired_key_failover",
+      "side": "request",
+      "domain": "payment",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-payment-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-rename_synonym",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.3,
+      "engine": "rules"
+    },
+    {
+      "id": "q-signup-rename_camel",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-signup-nest",
+      "side": "request",
+      "domain": "signup",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-signup-rename_documented_openapi",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 0.1,
+      "engine": "rules"
+    },
+    {
+      "id": "q-signup-rename_undocumented",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-entity_mismatch_rename",
+      "side": "request",
+      "domain": "signup",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-new_required_field",
+      "side": "request",
+      "domain": "signup",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-drop_writes",
+      "side": "request",
+      "domain": "signup",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-corrupt_echo",
+      "side": "request",
+      "domain": "signup",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "signup",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-business_rule_409",
+      "side": "request",
+      "domain": "signup",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-expired_key_failover",
+      "side": "request",
+      "domain": "signup",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "q-signup-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    }
+  ]
+}

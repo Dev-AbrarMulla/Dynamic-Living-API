@@ -1,0 +1,19 @@
+services:
+  upstream:
+    build: .
+    command: uvicorn upstream.mock_maps:app --host 0.0.0.0 --port 9000
+  proxy:
+    build: .
+    environment:
+      UPSTREAM_URL: http://upstream:9000
+      HEALER_ADMIN_TOKEN: ${HEALER_ADMIN_TOKEN:?set HEALER_ADMIN_TOKEN}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      HEALER_DB: /data/healer.db
+      # the demo upstream is on the private compose network over http; remove both for real providers
+      HEALER_ALLOW_HTTP: "1"
+      HEALER_ALLOW_PRIVATE: "1"
+    volumes: ["healer-data:/data"]
+    ports: ["8000:8000"]
+    depends_on: [upstream]
+volumes:
+  healer-data:

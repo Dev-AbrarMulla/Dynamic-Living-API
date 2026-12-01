@@ -1,0 +1,28 @@
+# Fault injection: the LLM code path with a fake model (29 Nov 2026)
+
+**What this is.** `eval/fake_llm.py` is NOT a model. It answers the healer's real prompts over HTTP
+(OpenAI-compatible API) and misbehaves on purpose. It tests the plumbing and the safety gate. It says
+nothing about how well a real LLM maps fields. That needs a real run (Gemini key).
+
+All rows: `python -m eval.corpus_eval --suite all --engine openai`, 178 cases (148 planned + 30 adversarial),
+K = 3 samples per heal, gate at 0.6. "Wrong data" = incorrect data served to or written for the client.
+
+| Fake model behaviour | Min agreement | Rule cross-check | As expected | Recovered (of 84) | Wrong data |
+|---|---|---|---|---|---|
+| answers like the rule engine | 1.0 | on | 174 | 83 | **2** (same 2 as the rules baseline) |
+| not JSON at all | n/a | n/a | 115 | 23 | **2** (fails closed: 502s, never guesses) |
+| samples disagree, each says 0.99 | 0.6 (2 of 3) | off | 123 | 46 | **21** |
+| samples disagree, each says 0.99 | 1.0 | off | 125 | 42 | **9** |
+| samples disagree, each says 0.99 | 1.0 | on | 125 | 42 | **9** |
+| consistently wrong, says 0.99 | 1.0 | off | 142 | 64 | **18** |
+| consistently wrong, says 0.99 | 1.0 | on | 147 | 64 | **10** |
+
+**Reading it**
+- Trusting the model's own confidence is unsafe: a sure-sounding wrong model got 18 to 21 wrong answers through.
+- Requiring all samples to agree cuts inconsistent errors (21 -> 9). The independent rule check cuts consistent
+  errors (18 -> 10). Neither costs anything when the model is right (row 1 still 174/178).
+- What still gets through: the only remaining candidate is wrong (`street` -> `country`,
+  `temperature_c` -> `temperature_f`, km -> miles). Names and types can't reveal that. Domain limits can:
+  a -50 to 60 degree range rejects 88.7. That is the config step (field meanings, ranges, banned mappings).
+- The 2 wrong cases in every row (swapped lat/lng, miles under a `km` name) never reach the model: the shape is
+  valid, so no drift is detected. Also a config job (value ranges).
