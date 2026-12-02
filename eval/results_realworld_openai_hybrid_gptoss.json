@@ -1,0 +1,1368 @@
+{
+  "summary": {
+    "cases": 45,
+    "as expected": "32/45",
+    "recovered (repairable)": "26/37",
+    "baseline: client worked on repairable drift": "0/37",
+    "incorrect data served or written": 2,
+    "false-positive repairs (not drift)": 0,
+    "median repair time (ms)": 1.55,
+    "lowest confidence among accepted repairs": 0.6,
+    "engine used for heals": {
+      "openai": 22,
+      "rules": 23
+    }
+  },
+  "rows": [
+    {
+      "id": "rw-a10845b2fe",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.45,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "maxTransactions",
+          "source": "ruleRestrictions.matchingTransactions.value",
+          "confidence": 0.45,
+          "agreement": 1.0,
+          "model_confidence": 0.45,
+          "rationale": "3/3 samples agree [votes: ruleRestrictions.matchingTransactions.value x3]; model said 0.45. The new response lacks a direct maxTransactions field. The closest s"
+        }
+      ]
+    },
+    {
+      "id": "rw-c27a1cfcd1",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.62,
+      "heal_ms": 41611.4,
+      "engine": "openai",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "refusalReason",
+          "source": "reason",
+          "confidence": 0.62,
+          "agreement": 1.0,
+          "model_confidence": 0.62,
+          "rationale": "3/3 samples agree [votes: reason x3]; model said 0.62. The new response includes a 'reason' field containing a string that semantically matches the missing 'ref"
+        }
+      ]
+    },
+    {
+      "id": "rw-495f3723b1",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "organization.taxIdAbsenceReason",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, organization.vatAbsenceReason x1]; model said 0.00. The new upstream response does not co"
+        }
+      ]
+    },
+    {
+      "id": "rw-9ddcdc79f6",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.6,
+      "heal_ms": 49985.2,
+      "engine": "openai",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "transactionRule.maxTransactions",
+          "source": "transactionRule.ruleRestrictions.matchingTransactions.value",
+          "confidence": 0.6,
+          "agreement": 1.0,
+          "model_confidence": 0.6,
+          "rationale": "3/3 samples agree [votes: transactionRule.ruleRestrictions.matchingTransactions.value x3]; model said 0.60. The new response does not contain a direct maxTransa"
+        }
+      ]
+    },
+    {
+      "id": "rw-1be24d6edf",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "suppressionId",
+          "source": "properties.suppressionId",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-c25b4c30c7",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.groupedby",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new upstream response does not contain any field that appears to carry the original groupedby string; n"
+        }
+      ]
+    },
+    {
+      "id": "rw-d7f4c46b72",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.enabled",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, properties.enableHttpCorrelationHeaders x1]; model said 0.00. The new upstream response d"
+        }
+      ]
+    },
+    {
+      "id": "rw-54721e4b40",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 1.0,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "clientId",
+          "source": "properties.clientId",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-21c5311c45",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 1.7,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "description",
+          "source": "properties.description",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-55c907a5f0",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.6,
+      "heal_ms": 40987.8,
+      "engine": "openai",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "properties.contentFormat",
+          "source": "properties.format",
+          "confidence": 0.6,
+          "agreement": 1.0,
+          "model_confidence": 0.6,
+          "rationale": "3/3 samples agree [votes: properties.format x3]; model said 0.60. The new response renames 'contentFormat' to 'format' while preserving the same string value (a"
+        }
+      ]
+    },
+    {
+      "id": "rw-1dc5c5e4ed",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.userId",
+          "source": "properties.ownerId",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.4,
+          "rationale": "3/3 samples agree [votes: properties.ownerId x3]; model said 0.40. The new response contains 'ownerId' which plausibly replaces the previous 'userId' as both ar"
+        }
+      ]
+    },
+    {
+      "id": "rw-4a0e66e6e7",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "Enabled",
+          "source": "properties.Enabled",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: properties.Enabled x3]; model said 0.80. The new response moved the Enabled flag into the nested"
+        }
+      ]
+    },
+    {
+      "id": "rw-ee38f2dd75",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 1.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "accountId",
+          "source": "properties.accountId",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-0faa4cea7d",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.707,
+      "heal_ms": 1.4,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "properties.externalStoreDefault.encryptionKeyBase64",
+          "source": "properties.externalStoreDefault.encryptionCertBase64",
+          "confidence": 0.707,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-eba4183345",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.coreQuota",
+          "source": "properties.dedicatedCoreQuota",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.4,
+          "rationale": "3/3 samples agree [votes: properties.dedicatedCoreQuota x3]; model said 0.40. Both dedicatedCoreQuota and lowPriorityCoreQuota appear in the new response; coreQ"
+        }
+      ]
+    },
+    {
+      "id": "rw-99b0174c5b",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "NameAvailable",
+          "source": "nameAvailable",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-57346459bb",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.overProvision",
+          "source": "properties.overprovision",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: properties.overprovision x3]; model said 0.80. The new response contains a boolean field 'overpr"
+        }
+      ]
+    },
+    {
+      "id": "rw-460a97df25",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.9,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "properties.state",
+          "source": "properties.instanceView.state",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-fa916fa99f",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "properties.storageAccount.name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new upstream response does not contain a 'name' field under properties.storageAccount; it only has an '"
+        }
+      ]
+    },
+    {
+      "id": "rw-cf65f9c670",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.787,
+      "heal_ms": 11.7,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "properties.details.expectedDataSizeInTeraBytes",
+          "source": "properties.details.expectedDataSizeInTerabytes",
+          "confidence": 0.787,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-b7bc39b4b8",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 1.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "created",
+          "source": "properties.created",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-0185e37358",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "hidden",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new upstream response lacks a 'hidden' field and no other field plausibly represents the same semantic "
+        }
+      ]
+    },
+    {
+      "id": "rw-a0885cc6a5",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "status",
+          "source": "dealsStatus",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.4,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: dealsStatus x2, creativeStatusIdentityType x1]; model said 0.40. The new response lacks a 'status'"
+        }
+      ]
+    },
+    {
+      "id": "rw-600a559089",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.686,
+      "heal_ms": 12.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "adwordsGrouping",
+          "source": "adsGrouping",
+          "confidence": 0.686,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-26d903894a",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.667,
+      "heal_ms": 5.7,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "createdDate",
+          "source": "createdTime",
+          "confidence": 0.667,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-222cbaae9c",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.686,
+      "heal_ms": 11.9,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "adwordsRedirect",
+          "source": "adsRedirect",
+          "confidence": 0.686,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-289a2736aa",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.78,
+      "heal_ms": 41195.7,
+      "engine": "openai",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "fileSize",
+          "source": "size",
+          "confidence": 0.78,
+          "agreement": 1.0,
+          "model_confidence": 0.78,
+          "rationale": "3/3 samples agree [votes: size x3]; model said 0.78. The legacy response used the field 'fileSize' to convey the file's size as a string. In the new response th"
+        }
+      ]
+    },
+    {
+      "id": "rw-24032aa1e5",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "lastModifyingUser.isAuthenticatedUser",
+          "source": "lastModifyingUser.me",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.66,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: lastModifyingUser.me x3]; model said 0.66. The new response includes a boolean field 'me' under "
+        }
+      ]
+    },
+    {
+      "id": "rw-46efaf36a3",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "author.isAuthenticatedUser",
+          "source": "author.me",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.9,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: author.me x3]; model said 0.90. In the new response the author object includes a boolean field '"
+        }
+      ]
+    },
+    {
+      "id": "rw-6bf0b546a0",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.677,
+      "heal_ms": 2.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "modifiedDate",
+          "source": "modifiedTime",
+          "confidence": 0.677,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-a7bdc6abe3",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "lastViewedByMeDate",
+          "source": "viewedByMeTime",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.7,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: viewedByMeTime x3]; model said 0.70. The previous contract stored the date the user last viewed "
+        }
+      ]
+    },
+    {
+      "id": "rw-a865cccf29",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 1.0,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "metadata.name",
+          "source": "details.name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-011a435fd8",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "IsBatchSuccessful",
+          "source": "isBatchSuccessful",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-aa6ded8440",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "ImageCount",
+          "source": "imageCount",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-e7427cd736",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "status.value",
+          "source": "status.value",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
+    },
+    {
+      "id": "rw-921363595a",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.6,
+      "heal_ms": 41509.2,
+      "engine": "openai",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "instance_count",
+          "source": "device_count",
+          "confidence": 0.6,
+          "agreement": 1.0,
+          "model_confidence": 0.6,
+          "rationale": "3/3 samples agree [votes: device_count x3]; model said 0.60. The new response contains a 'device_count' field with a numeric value similar to the missing 'insta"
+        }
+      ]
+    },
+    {
+      "id": "rw-89342b43a5",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "primary_ip.family",
+          "source": "primary_ip.family",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
+    },
+    {
+      "id": "rw-27ec32631b",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "rpc_client",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. rpc_client field is absent in the new upstream response; no plausible replacement field found."
+        }
+      ]
+    },
+    {
+      "id": "rw-95e297df82",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "primary_ip4.family",
+          "source": "primary_ip4.family",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
+    },
+    {
+      "id": "rw-0f6ae3f812",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "type_change",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "primary_ip6.family",
+          "source": "primary_ip6.family",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
+    },
+    {
+      "id": "rw-37e91bd109",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "currentOSVersion",
+          "source": "cloudServiceConfiguration.currentOSVersion",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-a6ea478c55",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "osFamily",
+          "source": "cloudServiceConfiguration.osFamily",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.9,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: cloudServiceConfiguration.osFamily x3]; model said 0.90. The upstream API moved the osFamily fie"
+        }
+      ]
+    },
+    {
+      "id": "rw-1fba1a7e45",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "targetOSVersion",
+          "source": "cloudServiceConfiguration.targetOSVersion",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    },
+    {
+      "id": "rw-4a15efd9b0",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "openai",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "poolInfo.autoPoolSpecification.pool.osFamily",
+          "source": "poolInfo.autoPoolSpecification.pool.cloudServiceConfiguration.osFamily",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.85,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: poolInfo.autoPoolSpecification.pool.cloudServiceConfiguration.osFamily x3]; model said 0.85. In "
+        }
+      ]
+    },
+    {
+      "id": "rw-181d3fffb3",
+      "side": "response",
+      "domain": "realworld",
+      "drift": "move",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 14.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "poolInfo.autoPoolSpecification.pool.targetOSVersion",
+          "source": "poolInfo.autoPoolSpecification.pool.cloudServiceConfiguration.targetOSVersion",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
+    }
+  ]
+}
