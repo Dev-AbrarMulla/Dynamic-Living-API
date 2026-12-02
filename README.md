@@ -7,6 +7,7 @@ code**, and keeps the application working. The same fix is then written up as a 
 developers can make it permanent.
 
 GenAI course project, BITS Pilani Dubai Campus.
+**Responsible AI report:** [`docs/RESPONSIBLE_AI_REPORT.pdf`](docs/RESPONSIBLE_AI_REPORT.pdf) (risks, controls, test evidence, open issues).
 Team: Abrar Akbar Mulla, Divyansh Gupta, Sherwin Gummadi, Aditya Chandrajith.
 
 ---
@@ -147,6 +148,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `eval/` | evaluation runners, real-world loader, fake model server, result files and write-ups |
 | `fixtures/adversarial.json` | 30 adversarial cases |
 | `dataset/` | real-world change mining from APIs.guru, labelling tool and labels |
+| `docs/RESPONSIBLE_AI_REPORT.pdf` | Responsible AI report |
 | `docs/frontend/sample_responses.json` | recorded responses from every endpoint, for front-end work |
 | `scripts/start_demo.ps1` | Windows one-click start of the demo provider and proxy |
 | `tests/` | 112 tests (see [Tests](#13-tests)) |
