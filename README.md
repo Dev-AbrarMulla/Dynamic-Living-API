@@ -205,7 +205,9 @@ Drift modes: `none rename nest type unit combo remove ambiguous decoy silent_uni
 (`GET localhost:9000/admin/drift` lists them). Docker: `HEALER_ADMIN_TOKEN=... docker compose up --build`.
 
 ## 8. Configuration
-All settings are environment variables; `.env.example` lists them with comments. The most important:
+All settings are environment variables; `.env.example` lists them with comments. Copy it to `.env` and fill
+in your key once: the proxy and the evaluation read `.env` from the project folder (a value typed in the
+terminal still wins). `.env` is git-ignored, so the key never gets committed. The most important:
 
 | Variable | Default | Meaning |
 |---|---|---|
