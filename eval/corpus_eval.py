@@ -279,6 +279,7 @@ def main():
         try:
             run = Runner(up, px)
             rows = []
+            aborted = False
             t0 = time.time()
             print(f"running {len(cases)} cases with engine={a.engine}{' (rules first)' if a.rules_first else ''} "
                   "(one line per case)", flush=True)
@@ -295,11 +296,19 @@ def main():
                 print(f"  [{i:>3}/{len(cases)}] {mark}{k['id']:<34} expected {r['expected']:<10} got "
                       f"{str(r['outcome'])[:20]:<20} engine={r.get('engine') or '-'}  {time.time() - t0:5.0f}s",
                       flush=True)
+                if any("HTTP 429" in str(w.get("rationale", "")) for w in r.get("why") or []):
+                    print("\nSTOPPED: the model's quota is used up (HTTP 429 even after waiting). The cases so far are\n"
+                          "saved as _INCOMPLETE; don't use them as results. Run the same command again once the\n"
+                          "quota resets.", flush=True)
+                    aborted = True
+                    break
         finally:
             for p in procs:
                 p.terminate()
     summary = report(rows)
-    out = pathlib.Path(__file__).parent / f"results_{a.suite}_{a.engine}{'_hybrid' if a.rules_first else ''}{'_' + a.tag if a.tag else ''}.json"
+    name = (f"results_{a.suite}_{a.engine}{'_hybrid' if a.rules_first else ''}{'_' + a.tag if a.tag else ''}"
+            f"{'_INCOMPLETE' if aborted else ''}.json")
+    out = pathlib.Path(__file__).parent / name
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=2), encoding="utf-8")
     print(f"\nwritten {out}")
 

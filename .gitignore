@@ -8,3 +8,4 @@ living-api.zip
 .venv/
 venv/
 demo.db
+eval/*_INCOMPLETE.json
