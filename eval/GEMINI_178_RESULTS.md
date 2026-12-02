@@ -59,4 +59,25 @@ These fixes were made after seeing these results, so the before-fix numbers abov
 after-fix re-run of the affected cases is reported separately below.
 
 ## After the fixes (re-run of the affected cases)
-Pending.
+`python -m eval.corpus_eval --suite all --engine gemini --only "unit_rename,silent_unit,a-r03,a-r05,a-r18,a-r19,a-r20" --tag gemini-after-fix`
+re-ran 16 cases: every unit-conversion case plus the ones the fixes or timeouts touched. Results:
+`results_all_gemini_gemini-after-fix.json`.
+
+- **15 / 16 as expected, 0 wrong data.** Fahrenheit to Celsius, miles to km and the look-alike name are now
+  refused by the code rules, even though Gemini proposed them 3/3 at 0.95. All 10 correct unit conversions
+  (metres, centimetres, fils, seconds and the x1000 silent changes) are still fixed.
+- The two timeout cases ran normally: `a-r19` fixed, and `a-r20` (`lng` to `longitude`) fixed.
+- `a-r18-single_letter_rename`: Gemini mapped `city` from a field named `c`. The value was right, but the case
+  expects a refusal because a one-letter name is too weak to trust. The rule engine makes the same call, so we
+  left this as a known disagreement rather than adding a rule for one case.
+
+Combining the full run with these re-runs (each case counted once, from its latest run):
+
+| | Rule engine | Gemini before fixes | Gemini after fixes |
+|---|---|---|---|
+| As expected | 174 / 178 | 167 / 178 | 172 / 178 |
+| Repairable changes fixed (of 84) | 83 | 79 | 81 |
+| Wrong data served | 2 | 4 | 2 |
+
+The 2 remaining wrong cases are the shape-preserving ones both engines miss (swapped lat/lng, miles under a
+`km` name). Still refused: both decoy cases and `a-r16` (the 3 answers disagreed).

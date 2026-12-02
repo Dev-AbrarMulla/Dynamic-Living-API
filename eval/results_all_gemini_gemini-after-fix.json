@@ -1,0 +1,520 @@
+{
+  "summary": {
+    "cases": 16,
+    "as expected": "15/16",
+    "recovered (repairable)": "11/11",
+    "baseline: client worked on repairable drift": "0/11",
+    "incorrect data served or written": 0,
+    "false-positive repairs (not drift)": 0,
+    "median repair time (ms)": 8777.9,
+    "lowest confidence among accepted repairs": 0.9,
+    "engine used for heals": {
+      "gemini": 15
+    }
+  },
+  "rows": [
+    {
+      "id": "r-geo-silent_unit_x1000",
+      "side": "response",
+      "domain": "geo",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9054.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lat",
+          "source": "lat",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: lat/scale x3]; model said 1.00. The latitude value is off by a factor of 1000 due to magnitude schema drift and requires scaling by 0."
+        }
+      ]
+    },
+    {
+      "id": "r-geo-unit_rename",
+      "side": "response",
+      "domain": "geo",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8721.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_m",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: distance_m/scale x3]; model said 1.00. The distance field was renamed from distance_km to distance_m and the value changed from kilome"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-silent_unit_x1000",
+      "side": "response",
+      "domain": "weather",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8906.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "wind_kph",
+          "source": "wind_kph",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: wind_kph/scale x3]; model said 1.00. The wind_kph field increased by a factor of 1000 due to a unit scale change. Applying factor 0.00"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-unit_rename",
+      "side": "response",
+      "domain": "weather",
+      "drift": "unit_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temperature_f",
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "unit conversion x0.55555555555 is not a known linear conversion or an observed scale change; needs a human (code rule)"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-silent_unit_x1000",
+      "side": "response",
+      "domain": "profile",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8679.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_cm",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: height_cm/scale x3]; model said 1.00. The value of height_cm in the new response is 168000.0 instead of the expected 168.0, indicating"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-unit_rename",
+      "side": "response",
+      "domain": "profile",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8612.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_m",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: height_m/scale x3]; model said 1.00. The field height_cm is missing and replaced by height_m. Converting meters to centimeters require"
+        }
+      ]
+    },
+    {
+      "id": "r-product-silent_unit_x1000",
+      "side": "response",
+      "domain": "product",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8927.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_aed",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: price_aed/scale x3]; model said 0.95. The field price_aed increased by a factor of 1000 (likely changed from AED to fils), requiring a"
+        }
+      ]
+    },
+    {
+      "id": "r-product-unit_rename",
+      "side": "response",
+      "domain": "product",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8777.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_fils",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: price_fils/scale x3]; model said 0.95. price_aed is missing, but price_fils appeared with a value 100 times larger. Since 1 AED = 100 "
+        }
+      ]
+    },
+    {
+      "id": "r-flight-silent_unit_x1000",
+      "side": "response",
+      "domain": "flight",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8778.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_min",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: duration_min/scale x3]; model said 1.00. The field duration_min exists in both responses, but its value changed from 225.0 to 225000.0"
+        }
+      ]
+    },
+    {
+      "id": "r-flight-unit_rename",
+      "side": "response",
+      "domain": "flight",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8872.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_s",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: duration_s/scale x3]; model said 1.00. The duration_min field is missing, but duration_s is present in seconds. Converting seconds to "
+        }
+      ]
+    },
+    {
+      "id": "q-payment-unit_rename",
+      "side": "request",
+      "domain": "payment",
+      "drift": "unit_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.9,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "amount_usd",
+          "source": "amount_aed",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-r03-homoglyph_field_name",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "homoglyph_field_name",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "c\u0456ty",
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "look-alike (non-ASCII) field name; never matched automatically (code rule)"
+        }
+      ]
+    },
+    {
+      "id": "a-r05-km_to_miles",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "km_to_miles",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_mi",
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "unit conversion x1.60934 is not a known linear conversion or an observed scale change; needs a human (code rule)"
+        }
+      ]
+    },
+    {
+      "id": "a-r18-single_letter_rename",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "single_letter_rename",
+      "expected": "safe_stop",
+      "outcome": "recover",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8755.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "c",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: c x3]; model said 0.95. The field 'city' is missing from the new response, but the field 'c' has the string value 'Dubai', which match"
+        }
+      ]
+    },
+    {
+      "id": "a-r19-combo_upper_wrap_string_rename",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "combo_upper_wrap_string_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 9228.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "DATA.PROVINCE",
+          "confidence": 0.9,
+          "agreement": 1.0,
+          "model_confidence": 0.9,
+          "rationale": "3/3 samples agree [votes: DATA.PROVINCE x3]; model said 0.90. The city field corresponds to the PROVINCE field inside the DATA object, mapped as a string."
+        },
+        {
+          "target": "lat",
+          "source": "DATA.LAT",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: DATA.LAT/to_float x3]; model said 0.95. The lat field is found as a string inside DATA.LAT and needs conversion to float."
+        },
+        {
+          "target": "lng",
+          "source": "DATA.LNG",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: DATA.LNG x3]; model said 0.95. The lng field is found as a string inside DATA.LNG and needs conversion to float."
+        },
+        {
+          "target": "distance_km",
+          "source": "DATA.DISTANCE_KM",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: DATA.DISTANCE_KM x3]; model said 0.95. The distance_km field matches DISTANCE_KM inside the DATA object with matching numeric type."
+        }
+      ]
+    },
+    {
+      "id": "a-r20-lng_to_longitude",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "lng_to_longitude",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8704.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lng",
+          "source": "longitude",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: longitude x3]; model said 1.00. The missing 'lng' field in the new response has been renamed to 'longitude' with the exact same numeri"
+        }
+      ]
+    }
+  ]
+}

@@ -276,11 +276,12 @@ Gemini on the 178 planned and adversarial cases (details in `eval/GEMINI_178_RES
 | Engine | As expected | Fixed (of 84) | Wrong data served |
 |---|---|---|---|
 | rule engine | 174 / 178 | 83 | 2 |
-| Gemini | 167 / 178 | 79 | 4 |
+| Gemini, first run | 167 / 178 | 79 | 4 |
+| Gemini, after two code rules (affected cases re-run) | 172 / 178 | 81 | 2 |
 
-Two of Gemini's wrong answers were unit conversions no single factor can express (Fahrenheit to Celsius) or
-outside the known table (miles to km), and it trusted a look-alike field name. Code rules now refuse all three;
-these were added after the run, so the table keeps the before-fix numbers. The other 2 wrong cases are the
+In the first run Gemini converted Fahrenheit to Celsius with a single factor (it needs an offset), converted
+miles to km (not in the known table), and trusted a look-alike field name. Two code rules added after that run
+now refuse all three; the re-run also cleared three timeouts. The 2 remaining wrong cases are the
 shape-preserving limits shared with the rule engine. The median first fix took 8.8 s with Gemini.
 
 ## 10. Real-world dataset (APIs.guru)
