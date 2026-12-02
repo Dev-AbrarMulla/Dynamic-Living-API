@@ -92,7 +92,7 @@ def client_view(resp: httpx.Response, contract: dict, truth: dict) -> str:
 class Runner:
     def __init__(self, up, px):
         self.up, self.px = up, px
-        self.c = httpx.Client(timeout=120)
+        self.c = httpx.Client(timeout=300)  # a first heal may wait out model rate limits
         self.A = {"Authorization": f"Bearer {TOKEN}"}
 
     def scenario(self, name, s):
@@ -266,9 +266,10 @@ def main():
     ap.add_argument("--suite", default="planned", choices=["planned", "adversarial", "all", "realworld"])
     ap.add_argument("--engine", default="heuristic", choices=["heuristic", "llm", "gemini", "openai", "anthropic"])
     ap.add_argument("--tag", default="", help="suffix for the results file, e.g. fake-rules or a model name")
-    ap.add_argument("--only", default="")
+    ap.add_argument("--only", default="", help="comma-separated parts of case ids to run, e.g. decoy,a-r05")
     a = ap.parse_args()
-    cases = [c for c in load(a.suite) if a.only in c["id"]]
+    parts = [p.strip() for p in a.only.split(",") if p.strip()] or [""]
+    cases = [c for c in load(a.suite) if any(p in c["id"] for p in parts)]
     with tempfile.TemporaryDirectory() as wd:
         procs, up, px = start(cases, a.engine, wd)
         try:

@@ -9,6 +9,7 @@ Transforms whitelist: identity | to_float | to_int | to_str | scale (value * fac
 from __future__ import annotations
 
 import json
+import math
 import os
 from collections import Counter
 from typing import Any
@@ -293,7 +294,35 @@ def llm_mapping(contract, broken, payload, last_good, model: str | None = None, 
     for m in result:
         if m.get("source") and used[m["source"]] > 1:
             m.update(confidence=0.0, rationale=f"source '{m['source']}' proposed for two fields (code rule)")
+        elif m.get("source") and names.suspicious(m["source"]):
+            m.update(confidence=0.0, rationale="look-alike (non-ASCII) field name; never matched automatically "
+                                               "(code rule)")
+        elif m.get("confidence", 0) > 0 and not _scale_allowed(m, contract, broken, payload, last_good):
+            m.update(confidence=0.0, rationale=f"unit conversion x{m.get('factor')} is not a known linear "
+                                               "conversion or an observed scale change; needs a human (code rule)")
     return result
+
+
+def _scale_allowed(m: dict, contract: dict, broken: list[dict], payload: dict, last_good: dict | None) -> bool:
+    """A model may only rescale by a factor the code can justify: a known linear unit conversion read from
+    the field names (km <- m), or the power-of-ten jump seen against known-good values. Anything else
+    (Fahrenheit -> Celsius needs an offset; miles -> km is not in the table) goes to a human."""
+    if m.get("transform") != "scale":
+        return True
+    try:
+        factor = float(m.get("factor", 1))
+    except (TypeError, ValueError):
+        return False
+    if math.isclose(factor, 1.0):
+        return True
+    t = m["target"]
+    for e in broken:
+        if e["field"] == t and e.get("kind") == "magnitude" and e.get("factor"):
+            if math.isclose(factor, float(e["factor"]), rel_tol=1e-3):
+                return True
+    tr, f, ok = _guess_transform(contract.get(t, "float"), t, m["source"],
+                                 get_path(payload, m["source"]), get_path(last_good or {}, t))
+    return ok and tr == "scale" and math.isclose(factor, float(f), rel_tol=1e-3)
 
 
 def propose(contract, broken, payload, last_good) -> tuple[list[dict], str]:

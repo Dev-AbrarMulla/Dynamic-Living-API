@@ -149,7 +149,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `dataset/` | real-world change mining from APIs.guru, labelling tool and labels |
 | `docs/frontend/sample_responses.json` | recorded responses from every endpoint, for front-end work |
 | `scripts/start_demo.ps1` | Windows one-click start of the demo provider and proxy |
-| `tests/` | 106 tests (see [Tests](#13-tests)) |
+| `tests/` | 112 tests (see [Tests](#13-tests)) |
 
 ## 7. Getting started
 Requires Python 3.10+ and Git. No API key is needed to run the tests or the demo.
@@ -161,7 +161,7 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 106 passed
+python -m pytest -q                   # 112 passed
 .\scripts\start_demo.ps1 -Fresh       # opens the demo provider (:9000) and the proxy (:8000)
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
@@ -269,7 +269,19 @@ First real-model results on the real-world set (Gemini free tier, 3 samples per 
 Without the proxy the client survives 0 of 37. Gemini fixes renames that need meaning rather than spelling
 (`refusalReason` → `reason`, `instance_count` → `device_count`) and refused an encryption key vs certificate trap
 that the rule engine got wrong. Most of its misses came from the safety checks, not from wrong mappings. This set
-was used during development, so it is reported as a development set. The Gemini run on the 178-case suite is next.
+was used during development, so it is reported as a development set.
+
+Gemini on the 178 planned and adversarial cases (details in `eval/GEMINI_178_RESULTS.md`):
+
+| Engine | As expected | Fixed (of 84) | Wrong data served |
+|---|---|---|---|
+| rule engine | 174 / 178 | 83 | 2 |
+| Gemini | 167 / 178 | 79 | 4 |
+
+Two of Gemini's wrong answers were unit conversions no single factor can express (Fahrenheit to Celsius) or
+outside the known table (miles to km), and it trusted a look-alike field name. Code rules now refuse all three;
+these were added after the run, so the table keeps the before-fix numbers. The other 2 wrong cases are the
+shape-preserving limits shared with the rule engine. The median first fix took 8.8 s with Gemini.
 
 ## 10. Real-world dataset (APIs.guru)
 `dataset/build_candidates.py` scans the APIs.guru directory for APIs with several published versions, compares
@@ -313,7 +325,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 106 tests:
+`python -m pytest -q` runs 112 tests:
 
 | File | Covers |
 |---|---|
@@ -341,5 +353,5 @@ CI (`.github/workflows/tests.yml`) runs the tests and the 178-case evaluation on
 - **Single instance**: SQLite storage means one proxy process.
 - **Evaluation scope**: the planned and adversarial cases were written by the team; real-world values are
   placeholders; the real-world labels come from one reviewer, checked against documentation.
-- Next: Gemini results on the full 178-case suite, contract value ranges, list-path support, and a comparison with
+- Next: contract value ranges, list-path support, and a comparison with
   a local open model.

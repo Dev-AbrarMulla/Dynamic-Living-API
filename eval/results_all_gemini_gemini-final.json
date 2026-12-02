@@ -1,0 +1,5275 @@
+{
+  "summary": {
+    "cases": 178,
+    "as expected": "167/178",
+    "recovered (repairable)": "79/84",
+    "baseline: client worked on repairable drift": "1/84",
+    "incorrect data served or written": 4,
+    "false-positive repairs (not drift)": 0,
+    "median repair time (ms)": 8765.2,
+    "lowest confidence among accepted repairs": 0.8,
+    "engine used for heals": {
+      "gemini": 90,
+      "rules": 22,
+      "gemini-error": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "r-geo-rename_synonym",
+      "side": "response",
+      "domain": "geo",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 8817.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree [votes: province x3]; model said 0.80. The field 'city' is missing, but the new response contains 'province' with a value ('Dubai') that seman"
+        }
+      ]
+    },
+    {
+      "id": "r-geo-rename_camel",
+      "side": "response",
+      "domain": "geo",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-geo-rename_case",
+      "side": "response",
+      "domain": "geo",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 9053.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "CITY",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: CITY x3]; model said 0.95. The missing 'city' field is present in the new response as 'CITY' with the correct string value 'Dubai'."
+        }
+      ]
+    },
+    {
+      "id": "r-geo-wrap_data",
+      "side": "response",
+      "domain": "geo",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8850.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "data.city",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.city x3]; model said 1.00. Field moved into the 'data' wrapper object."
+        },
+        {
+          "target": "street",
+          "source": "data.street",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.street x3]; model said 1.00. Field moved into the 'data' wrapper object."
+        },
+        {
+          "target": "lat",
+          "source": "data.lat",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.lat x3]; model said 1.00. Field moved into the 'data' wrapper object."
+        },
+        {
+          "target": "distance_km",
+          "source": "data.distance_km",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.distance_km x3]; model said 1.00. Field moved into the 'data' wrapper object."
+        }
+      ]
+    },
+    {
+      "id": "r-geo-nest",
+      "side": "response",
+      "domain": "geo",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8699.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "details.city",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.city x3]; model said 1.00. The city field was moved into the nested details object."
+        },
+        {
+          "target": "street",
+          "source": "details.street",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.street x3]; model said 1.00. The street field was moved into the nested details object."
+        }
+      ]
+    },
+    {
+      "id": "r-geo-number_as_string",
+      "side": "response",
+      "domain": "geo",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8741.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lat",
+          "source": "lat",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: lat/to_float x3]; model said 1.00. The lat field is present in the new upstream response but its value is a string instead of a float."
+        }
+      ]
+    },
+    {
+      "id": "r-geo-silent_unit_x1000",
+      "side": "response",
+      "domain": "geo",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9065.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lat",
+          "source": "lat",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: lat/scale x3]; model said 1.00. Value magnitude violation detected; applying factor 0.001 to restore original coordinate scale."
+        }
+      ]
+    },
+    {
+      "id": "r-geo-unit_rename",
+      "side": "response",
+      "domain": "geo",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8689.8,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_m",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: distance_m/scale x3]; model said 1.00. The distance field was renamed from distance_km to distance_m and the value changed from kilome"
+        }
+      ]
+    },
+    {
+      "id": "r-geo-remove",
+      "side": "response",
+      "domain": "geo",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. The city field is missing from the new upstream respons"
+        }
+      ]
+    },
+    {
+      "id": "r-geo-ambiguous",
+      "side": "response",
+      "domain": "geo",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.4,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: province x3]; model said 0.40. Both province and locality contain 'Dubai', but province and loca"
+        }
+      ]
+    },
+    {
+      "id": "r-geo-decoy_code_field",
+      "side": "response",
+      "domain": "geo",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.3,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.3,
+          "agreement": 1.0,
+          "model_confidence": 0.3,
+          "rationale": "3/3 samples agree [votes: province x3]; model said 0.30. The 'city' field is missing, but 'province' holds the region/location name 'Dubai' which semantically m"
+        }
+      ]
+    },
+    {
+      "id": "r-geo-null_value",
+      "side": "response",
+      "domain": "geo",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none/to_str x2, city/to_str x1]; model said 0.00. The city field is present as null in the new res"
+        }
+      ]
+    },
+    {
+      "id": "r-geo-entity_swap",
+      "side": "response",
+      "domain": "geo",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "street",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none/to_str x2, none x1]; model said 0.00. The street field is completely missing from the new res"
+        }
+      ]
+    },
+    {
+      "id": "r-geo-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "geo",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 9196.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "result.province",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree [votes: result.province x3]; model said 0.80. The city field is missing, but 'province' holds a geographic location name (Dubai) previously st"
+        },
+        {
+          "target": "street",
+          "source": "result.street",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.street x3]; model said 1.00. The street field moved inside the 'result' object."
+        },
+        {
+          "target": "lat",
+          "source": "result.lat",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.lat/to_float x3]; model said 1.00. The lat field moved inside the 'result' object and is currently a string instead of a float."
+        },
+        {
+          "target": "distance_km",
+          "source": "result.distance_km",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.distance_km x3]; model said 1.00. The distance_km field moved inside the 'result' object with the correct type and value."
+        }
+      ]
+    },
+    {
+      "id": "r-geo-additive_field",
+      "side": "response",
+      "domain": "geo",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-geo-auth_401",
+      "side": "response",
+      "domain": "geo",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-geo-outage_503",
+      "side": "response",
+      "domain": "geo",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-geo-quota_200_error_body",
+      "side": "response",
+      "domain": "geo",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. The new response only contains an error message, so the"
+        },
+        {
+          "target": "street",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. The new response only contains an error message, so the"
+        },
+        {
+          "target": "lat",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_float x1]; model said 0.00. The new response only contains an error message, so t"
+        },
+        {
+          "target": "distance_km",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_float x1]; model said 0.00. The new response only contains an error message, so t"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-rename_synonym",
+      "side": "response",
+      "domain": "weather",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8885.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temp_c",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: temp_c x3]; model said 0.95. The field temperature_c was renamed to temp_c in the new response and has the same numeric type."
+        }
+      ]
+    },
+    {
+      "id": "r-weather-rename_camel",
+      "side": "response",
+      "domain": "weather",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.99,
+      "heal_ms": 8664.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temperatureC",
+          "confidence": 0.99,
+          "agreement": 1.0,
+          "model_confidence": 0.99,
+          "rationale": "3/3 samples agree [votes: temperatureC x3]; model said 0.99. The missing field temperature_c is present in the new response under the camelCase name temperature"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-rename_case",
+      "side": "response",
+      "domain": "weather",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8892.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "TEMPERATURE_C",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: TEMPERATURE_C x3]; model said 1.00. The field temperature_c is missing from the new response, but TEMPERATURE_C is present with the sa"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-wrap_data",
+      "side": "response",
+      "domain": "weather",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9083.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "condition",
+          "source": "data.condition",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.condition x3]; model said 1.00. The condition field is now located under data.condition."
+        },
+        {
+          "target": "temperature_c",
+          "source": "data.temperature_c",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.temperature_c x3]; model said 1.00. The temperature_c field is now located under data.temperature_c."
+        },
+        {
+          "target": "humidity",
+          "source": "data.humidity",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.humidity x3]; model said 1.00. The humidity field is now located under data.humidity."
+        },
+        {
+          "target": "wind_kph",
+          "source": "data.wind_kph",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.wind_kph x3]; model said 1.00. The wind_kph field is now located under data.wind_kph."
+        }
+      ]
+    },
+    {
+      "id": "r-weather-nest",
+      "side": "response",
+      "domain": "weather",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8777.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "condition",
+          "source": "details.condition",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.condition x3]; model said 1.00. The condition field has moved into the details nested object and retains its string type."
+        },
+        {
+          "target": "temperature_c",
+          "source": "details.temperature_c",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.temperature_c x3]; model said 1.00. The temperature_c field has moved into the details nested object and retains its float typ"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-number_as_string",
+      "side": "response",
+      "domain": "weather",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 12752.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "wind_kph",
+          "source": "wind_kph",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: wind_kph/to_float x3]; model said 1.00. The wind_kph field is present in the new response but its type changed from float to string ('"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-silent_unit_x1000",
+      "side": "response",
+      "domain": "weather",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8766.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "wind_kph",
+          "source": "wind_kph",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: wind_kph/scale x3]; model said 1.00. The wind_kph value is larger by a factor of 1000 compared to the last known-good response, which "
+        }
+      ]
+    },
+    {
+      "id": "r-weather-unit_rename",
+      "side": "response",
+      "domain": "weather",
+      "drift": "unit_rename",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 9171.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temperature_f",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: temperature_f/scale x3]; model said 0.95. The upstream response replaced temperature_c with temperature_f. Fahrenheit is converted to "
+        }
+      ]
+    },
+    {
+      "id": "r-weather-remove",
+      "side": "response",
+      "domain": "weather",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The temperature_c field is completely missing from the new upstream response, and no alternative field prov"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-ambiguous",
+      "side": "response",
+      "domain": "weather",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temp_c",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.9,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: temp_c x3]; model said 0.90. The exact field temperature_c is missing, but temp_c carries the nu"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-decoy_code_field",
+      "side": "response",
+      "domain": "weather",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8965.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temp_c",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: temp_c x3]; model said 0.95. The field 'temperature_c' is missing in the new response, but 'temp_c' has been introduced with a matchin"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-null_value",
+      "side": "response",
+      "domain": "weather",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_float x1]; model said 0.00. The temperature_c field is present in the new respons"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-entity_swap",
+      "side": "response",
+      "domain": "weather",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "condition",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none/to_str x3]; model said 0.00. The field is missing from the new upstream response and no other field plausibly carries weather con"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "weather",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 9214.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "condition",
+          "source": "result.condition",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.condition x3]; model said 1.00. The condition field is directly mapped inside the result object."
+        },
+        {
+          "target": "temperature_c",
+          "source": "result.temp_c",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: result.temp_c x3]; model said 0.95. The temperature_c field has been renamed to temp_c inside the result object."
+        },
+        {
+          "target": "humidity",
+          "source": "result.humidity",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.humidity x3]; model said 1.00. The humidity field is directly mapped inside the result object."
+        },
+        {
+          "target": "wind_kph",
+          "source": "result.wind_kph",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: result.wind_kph/to_float x3]; model said 0.95. The wind_kph field is present inside the result object but encoded as a string, requiri"
+        }
+      ]
+    },
+    {
+      "id": "r-weather-additive_field",
+      "side": "response",
+      "domain": "weather",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-weather-auth_401",
+      "side": "response",
+      "domain": "weather",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-weather-outage_503",
+      "side": "response",
+      "domain": "weather",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-weather-quota_200_error_body",
+      "side": "response",
+      "domain": "weather",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "condition",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none/to_str x3]; model said 0.00. The new response only contains an error message indicating quota exceeded; the original data is miss"
+        },
+        {
+          "target": "temperature_c",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none/to_float x3]; model said 0.00. The new response only contains an error message indicating quota exceeded; the original data is mi"
+        },
+        {
+          "target": "humidity",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none/to_int x3]; model said 0.00. The new response only contains an error message indicating quota exceeded; the original data is miss"
+        },
+        {
+          "target": "wind_kph",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none/to_float x3]; model said 0.00. The new response only contains an error message indicating quota exceeded; the original data is mi"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-rename_synonym",
+      "side": "response",
+      "domain": "profile",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8662.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last_name",
+          "source": "surname",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: surname x3]; model said 1.00. The missing last_name field in the new response has been renamed to surname, which carries the identical"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-rename_camel",
+      "side": "response",
+      "domain": "profile",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8803.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "firstName",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: firstName x3]; model said 1.00. The field was renamed from first_name to firstName while maintaining the same string type and semantic"
+        },
+        {
+          "target": "last_name",
+          "source": "lastName",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: lastName x3]; model said 1.00. The field was renamed from last_name to lastName while maintaining the same string type and semantic me"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-rename_case",
+      "side": "response",
+      "domain": "profile",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8673.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last_name",
+          "source": "LAST_NAME",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: LAST_NAME x3]; model said 1.00. The missing field 'last_name' is present in the new response under the uppercase key 'LAST_NAME'."
+        }
+      ]
+    },
+    {
+      "id": "r-profile-wrap_data",
+      "side": "response",
+      "domain": "profile",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9067.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "data.first_name",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.first_name x3]; model said 1.00. Field moved inside the nested data object."
+        },
+        {
+          "target": "last_name",
+          "source": "data.last_name",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.last_name x3]; model said 1.00. Field moved inside the nested data object."
+        },
+        {
+          "target": "email",
+          "source": "data.email",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.email x3]; model said 1.00. Field moved inside the nested data object."
+        },
+        {
+          "target": "height_cm",
+          "source": "data.height_cm",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.height_cm x3]; model said 1.00. Field moved inside the nested data object."
+        }
+      ]
+    },
+    {
+      "id": "r-profile-nest",
+      "side": "response",
+      "domain": "profile",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8956.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "details.first_name",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.first_name x3]; model said 1.00. The first_name field has been moved into the nested 'details' object."
+        },
+        {
+          "target": "last_name",
+          "source": "details.last_name",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.last_name x3]; model said 1.00. The last_name field has been moved into the nested 'details' object."
+        }
+      ]
+    },
+    {
+      "id": "r-profile-number_as_string",
+      "side": "response",
+      "domain": "profile",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8690.6,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_cm",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: height_cm/to_float x3]; model said 1.00. The field 'height_cm' is present in the new response but its type has changed from float to s"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-silent_unit_x1000",
+      "side": "response",
+      "domain": "profile",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8768.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_cm",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: height_cm/scale x3]; model said 1.00. The height_cm field value increased by a factor of 1000 (likely converted from cm to millimeters"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-unit_rename",
+      "side": "response",
+      "domain": "profile",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8746.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_m",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: height_m/scale x3]; model said 1.00. The height field was renamed from height_cm to height_m and the value changed from centimeters to"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-remove",
+      "side": "response",
+      "domain": "profile",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "last_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The field last_name is completely missing from the new upstream response with no plausible alternative sour"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-ambiguous",
+      "side": "response",
+      "domain": "profile",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "last_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.3,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.30. Both 'surname' and 'family_name' could plausibly carry "
+        }
+      ]
+    },
+    {
+      "id": "r-profile-decoy_code_field",
+      "side": "response",
+      "domain": "profile",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8779.6,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last_name",
+          "source": "surname",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: surname x3]; model said 0.95. The field 'last_name' is missing, but 'surname' appears with the exact same value semantics (e.g., 'Khan"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-null_value",
+      "side": "response",
+      "domain": "profile",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "last_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none/to_str x2, none x1]; model said 0.00. The last_name field is present in the new response but "
+        }
+      ]
+    },
+    {
+      "id": "r-profile-entity_swap",
+      "side": "response",
+      "domain": "profile",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "first_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. The field 'first_name' is completely missing from the n"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "profile",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 9196.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "result.first_name",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.first_name x3]; model said 1.00. Field first_name is located inside the result object."
+        },
+        {
+          "target": "last_name",
+          "source": "result.surname",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: result.surname x3]; model said 0.95. Field last_name appears to have been renamed to surname inside the result object."
+        },
+        {
+          "target": "email",
+          "source": "result.email",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.email x3]; model said 1.00. Field email is located inside the result object."
+        },
+        {
+          "target": "height_cm",
+          "source": "result.height_cm",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: result.height_cm/to_float x3]; model said 0.95. Field height_cm is located inside the result object as a string and needs conversion t"
+        }
+      ]
+    },
+    {
+      "id": "r-profile-additive_field",
+      "side": "response",
+      "domain": "profile",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-profile-auth_401",
+      "side": "response",
+      "domain": "profile",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-profile-outage_503",
+      "side": "response",
+      "domain": "profile",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-profile-quota_200_error_body",
+      "side": "response",
+      "domain": "profile",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "first_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. The new upstream response contains an error message reg"
+        },
+        {
+          "target": "last_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. The new upstream response contains an error message reg"
+        },
+        {
+          "target": "email",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. The new upstream response contains an error message reg"
+        },
+        {
+          "target": "height_cm",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_float x1]; model said 0.00. The new upstream response contains an error message r"
+        }
+      ]
+    },
+    {
+      "id": "r-product-rename_synonym",
+      "side": "response",
+      "domain": "product",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8740.6,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "qty",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: qty x3]; model said 1.00. The field quantity is missing, but the field qty appears in the new response with the exact same integer typ"
+        }
+      ]
+    },
+    {
+      "id": "r-product-rename_camel",
+      "side": "response",
+      "domain": "product",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.99,
+      "heal_ms": 8673.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "productId",
+          "confidence": 0.99,
+          "agreement": 1.0,
+          "model_confidence": 0.99,
+          "rationale": "3/3 samples agree [votes: productId x3]; model said 0.99. The field 'product_id' was renamed to 'productId' in the new upstream response."
+        }
+      ]
+    },
+    {
+      "id": "r-product-rename_case",
+      "side": "response",
+      "domain": "product",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9096.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "QUANTITY",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: QUANTITY x3]; model said 1.00. The field 'quantity' was renamed to 'QUANTITY' in the new upstream response while retaining the same in"
+        }
+      ]
+    },
+    {
+      "id": "r-product-wrap_data",
+      "side": "response",
+      "domain": "product",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 13205.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "data.product_id",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.product_id x3]; model said 1.00. Field moved inside the nested data object."
+        },
+        {
+          "target": "price_aed",
+          "source": "data.price_aed",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.price_aed x3]; model said 1.00. Field moved inside the nested data object."
+        },
+        {
+          "target": "in_stock",
+          "source": "data.in_stock",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.in_stock x3]; model said 1.00. Field moved inside the nested data object."
+        },
+        {
+          "target": "quantity",
+          "source": "data.quantity",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.quantity x3]; model said 1.00. Field moved inside the nested data object."
+        }
+      ]
+    },
+    {
+      "id": "r-product-nest",
+      "side": "response",
+      "domain": "product",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8775.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "details.product_id",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.product_id x3]; model said 1.00. The product_id field has moved inside the nested 'details' object."
+        },
+        {
+          "target": "quantity",
+          "source": "details.quantity",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.quantity x3]; model said 1.00. The quantity field has moved inside the nested 'details' object."
+        }
+      ]
+    },
+    {
+      "id": "r-product-number_as_string",
+      "side": "response",
+      "domain": "product",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9308.8,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_aed",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: price_aed/to_float x3]; model said 1.00. The field price_aed is present in the new response but its type has changed from float to str"
+        }
+      ]
+    },
+    {
+      "id": "r-product-bool_as_string",
+      "side": "response",
+      "domain": "product",
+      "drift": "bool_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9432.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "in_stock",
+          "source": "in_stock",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: in_stock/to_bool x3]; model said 1.00. The field 'in_stock' is present in the new response but its type changed from boolean to string"
+        }
+      ]
+    },
+    {
+      "id": "r-product-silent_unit_x1000",
+      "side": "response",
+      "domain": "product",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 12786.3,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_aed",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: price_aed/scale x3]; model said 1.00. The field price_aed increased in magnitude by a factor of 1000, likely due to a change in curren"
+        }
+      ]
+    },
+    {
+      "id": "r-product-unit_rename",
+      "side": "response",
+      "domain": "product",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8819.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_fils",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: price_fils/scale x3]; model said 0.95. The price field was renamed from price_aed to price_fils and the unit changed from AED to fils "
+        }
+      ]
+    },
+    {
+      "id": "r-product-remove",
+      "side": "response",
+      "domain": "product",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "quantity",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none/to_int x3]; model said 0.00. The field 'quantity' is missing entirely from the new upstream response and cannot be mapped to any "
+        }
+      ]
+    },
+    {
+      "id": "r-product-ambiguous",
+      "side": "response",
+      "domain": "product",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "quantity",
+          "source": "count",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.4,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: count x3]; model said 0.40. The field 'quantity' is missing, but 'count' and 'qty' are present. "
+        }
+      ]
+    },
+    {
+      "id": "r-product-decoy_code_field",
+      "side": "response",
+      "domain": "product",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.85,
+      "heal_ms": 8930.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "qty",
+          "confidence": 0.85,
+          "agreement": 1.0,
+          "model_confidence": 0.85,
+          "rationale": "3/3 samples agree [votes: qty x3]; model said 0.85. The field 'quantity' is missing in the new response, but 'qty' is present with a semantically equivalent int"
+        }
+      ]
+    },
+    {
+      "id": "r-product-null_value",
+      "side": "response",
+      "domain": "product",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "quantity",
+          "source": "quantity",
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: quantity x2, none/to_int x1]; model said 0.00. The source value for quantity is null, so the data "
+        }
+      ]
+    },
+    {
+      "id": "r-product-entity_swap",
+      "side": "response",
+      "domain": "product",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "product_id",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The product_id field is completely missing from the new upstream response and no other field corresponds to"
+        }
+      ]
+    },
+    {
+      "id": "r-product-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "product",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 9099.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "result.product_id",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.product_id x3]; model said 1.00. The product_id is located at result.product_id and matches the expected type."
+        },
+        {
+          "target": "price_aed",
+          "source": "result.price_aed",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.price_aed/to_float x3]; model said 1.00. The price_aed is located at result.result.price_aed (result.price_aed) as a string and"
+        },
+        {
+          "target": "in_stock",
+          "source": "result.in_stock",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.in_stock x3]; model said 1.00. The in_stock boolean field is located at result.in_stock and matches the expected type."
+        },
+        {
+          "target": "quantity",
+          "source": "result.qty",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: result.qty x3]; model said 0.95. The quantity field has been renamed to qty and is located at result.qty with matching integer type."
+        }
+      ]
+    },
+    {
+      "id": "r-product-additive_field",
+      "side": "response",
+      "domain": "product",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-product-auth_401",
+      "side": "response",
+      "domain": "product",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-product-outage_503",
+      "side": "response",
+      "domain": "product",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-product-quota_200_error_body",
+      "side": "response",
+      "domain": "product",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "product_id",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message regarding quota exceeded; the product_id field is missing."
+        },
+        {
+          "target": "price_aed",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message regarding quota exceeded; the price_aed field is missing."
+        },
+        {
+          "target": "in_stock",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message regarding quota exceeded; the in_stock field is missing."
+        },
+        {
+          "target": "quantity",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message regarding quota exceeded; the quantity field is missing."
+        }
+      ]
+    },
+    {
+      "id": "r-flight-rename_synonym",
+      "side": "response",
+      "domain": "flight",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8675.6,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "gate",
+          "source": "boarding_gate",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: boarding_gate x3]; model said 0.95. The missing 'gate' field has been renamed to 'boarding_gate' in the new upstream response, holding"
+        }
+      ]
+    },
+    {
+      "id": "r-flight-rename_camel",
+      "side": "response",
+      "domain": "flight",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8834.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "flightNo",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: flightNo x3]; model said 1.00. The field 'flight_no' was renamed to camelCase 'flightNo' in the new upstream response while maintainin"
+        }
+      ]
+    },
+    {
+      "id": "r-flight-rename_case",
+      "side": "response",
+      "domain": "flight",
+      "drift": "rename_case",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8755.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "gate",
+          "source": "GATE",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: GATE x3]; model said 0.95. The missing field 'gate' is present in the new upstream response under the capitalized key 'GATE' with the "
+        }
+      ]
+    },
+    {
+      "id": "r-flight-wrap_data",
+      "side": "response",
+      "domain": "flight",
+      "drift": "wrap_data",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8831.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "data.flight_no",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.flight_no x3]; model said 1.00. Field moved inside the 'data' wrapper object."
+        },
+        {
+          "target": "gate",
+          "source": "data.gate",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.gate x3]; model said 1.00. Field moved inside the 'data' wrapper object."
+        },
+        {
+          "target": "duration_min",
+          "source": "data.duration_min",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.duration_min x3]; model said 1.00. Field moved inside the 'data' wrapper object."
+        },
+        {
+          "target": "delayed",
+          "source": "data.delayed",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.delayed x3]; model said 1.00. Field moved inside the 'data' wrapper object."
+        }
+      ]
+    },
+    {
+      "id": "r-flight-nest",
+      "side": "response",
+      "domain": "flight",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8821.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "details.flight_no",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.flight_no x3]; model said 1.00. The flight_no field has moved inside the nested details object."
+        },
+        {
+          "target": "gate",
+          "source": "details.gate",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: details.gate x3]; model said 1.00. The gate field has moved inside the nested details object."
+        }
+      ]
+    },
+    {
+      "id": "r-flight-number_as_string",
+      "side": "response",
+      "domain": "flight",
+      "drift": "number_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8698.8,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_min",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: duration_min/to_float x3]; model said 1.00. The field duration_min is present in the new response but its type changed from float to s"
+        }
+      ]
+    },
+    {
+      "id": "r-flight-bool_as_string",
+      "side": "response",
+      "domain": "flight",
+      "drift": "bool_as_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8694.8,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "delayed",
+          "source": "delayed",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: delayed/to_bool x3]; model said 1.00. The field 'delayed' is now passed as a string representation of a boolean ('false') and needs to"
+        }
+      ]
+    },
+    {
+      "id": "r-flight-silent_unit_x1000",
+      "side": "response",
+      "domain": "flight",
+      "drift": "silent_unit_x1000",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8807.5,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_min",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: duration_min/scale x3]; model said 1.00. The duration_min field is present in the new response but its value is scaled up by a factor "
+        }
+      ]
+    },
+    {
+      "id": "r-flight-unit_rename",
+      "side": "response",
+      "domain": "flight",
+      "drift": "unit_rename",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8724.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_s",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: duration_s/scale x3]; model said 1.00. The duration_min field is missing, but duration_s is present with a value of 13500.0. Convertin"
+        }
+      ]
+    },
+    {
+      "id": "r-flight-remove",
+      "side": "response",
+      "domain": "flight",
+      "drift": "remove",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "gate",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The gate field is completely missing from the new upstream response."
+        }
+      ]
+    },
+    {
+      "id": "r-flight-ambiguous",
+      "side": "response",
+      "domain": "flight",
+      "drift": "ambiguous",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "gate",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.667,
+          "model_confidence": 0.0,
+          "rationale": "only 2/3 samples agree (need 1.00); 2/3 samples agree [votes: none x2, none/to_str x1]; model said 0.00. Both boarding_gate and gate_area could plausibly carry "
+        }
+      ]
+    },
+    {
+      "id": "r-flight-decoy_code_field",
+      "side": "response",
+      "domain": "flight",
+      "drift": "decoy_code_field",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "gate",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 0.333,
+          "model_confidence": 0.3,
+          "rationale": "only 1/3 samples agree (need 1.00); 1/3 samples agree [votes: none x1, none/to_str x1, boarding_gate x1]; model said 0.30. Both 'boarding_gate' and 'gate_code' "
+        }
+      ]
+    },
+    {
+      "id": "r-flight-null_value",
+      "side": "response",
+      "domain": "flight",
+      "drift": "null_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "gate",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none/to_str x3]; model said 0.00. The gate field is null in the new upstream response and cannot be converted to a string."
+        }
+      ]
+    },
+    {
+      "id": "r-flight-entity_swap",
+      "side": "response",
+      "domain": "flight",
+      "drift": "entity_swap",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "flight_no",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The flight_no field is completely missing from the new upstream response and cannot be recovered."
+        }
+      ]
+    },
+    {
+      "id": "r-flight-combo_rename_type_wrap",
+      "side": "response",
+      "domain": "flight",
+      "drift": "combo_rename_type_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 13141.7,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "result.flight_no",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.flight_no x3]; model said 1.00. Field flight_no is nested under result object in the new response."
+        },
+        {
+          "target": "gate",
+          "source": "result.boarding_gate",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: result.boarding_gate x3]; model said 0.95. boarding_gate under result corresponds to gate in the client contract."
+        },
+        {
+          "target": "duration_min",
+          "source": "result.duration_min",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.duration_min/to_float x3]; model said 1.00. duration_min is present under result as a string and needs conversion to float."
+        },
+        {
+          "target": "delayed",
+          "source": "result.delayed",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: result.delayed x3]; model said 1.00. Field delayed is nested under result object with matching boolean type."
+        }
+      ]
+    },
+    {
+      "id": "r-flight-additive_field",
+      "side": "response",
+      "domain": "flight",
+      "drift": "additive_field",
+      "expected": "unaffected",
+      "outcome": "unaffected",
+      "as_expected": true,
+      "baseline": "ok",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-flight-auth_401",
+      "side": "response",
+      "domain": "flight",
+      "drift": "auth_401",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-flight-outage_503",
+      "side": "response",
+      "domain": "flight",
+      "drift": "outage_503",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "r-flight-quota_200_error_body",
+      "side": "response",
+      "domain": "flight",
+      "drift": "quota_200_error_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "flight_no",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message and lacks flight data."
+        },
+        {
+          "target": "gate",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message and lacks gate data."
+        },
+        {
+          "target": "duration_min",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message and lacks duration data."
+        },
+        {
+          "target": "delayed",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": 1.0,
+          "model_confidence": 0.0,
+          "rationale": "3/3 samples agree [votes: none x3]; model said 0.00. The new response only contains an error message and lacks delay status data."
+        }
+      ]
+    },
+    {
+      "id": "q-orders-rename_synonym",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 3.0,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "client_id",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-orders-rename_camel",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customerId",
+          "source": "customer_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-orders-nest",
+      "side": "request",
+      "domain": "orders",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer.id",
+          "source": "customer_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-orders-rename_documented_openapi",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "customer_id",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-orders-rename_undocumented",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.9,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-orders-entity_mismatch_rename",
+      "side": "request",
+      "domain": "orders",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.2,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "merchant_id",
+          "source": "customer_id",
+          "confidence": 0.2,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-orders-new_required_field",
+      "side": "request",
+      "domain": "orders",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-orders-int_now_string",
+      "side": "request",
+      "domain": "orders",
+      "drift": "int_now_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "quantity",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-orders-drop_writes",
+      "side": "request",
+      "domain": "orders",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-orders-corrupt_echo",
+      "side": "request",
+      "domain": "orders",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-orders-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "orders",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-orders-business_rule_409",
+      "side": "request",
+      "domain": "orders",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-orders-expired_key_failover",
+      "side": "request",
+      "domain": "orders",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-orders-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "orders",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-booking-rename_synonym",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 1.6,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer_name",
+          "source": "guest_name",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-booking-rename_camel",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "guestName",
+          "source": "guest_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-booking-nest",
+      "side": "request",
+      "domain": "booking",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "guest.name",
+          "source": "guest_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-booking-rename_documented_openapi",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 0.6,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "guest_name",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-booking-rename_undocumented",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.9,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "guest_name",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-booking-entity_mismatch_rename",
+      "side": "request",
+      "domain": "booking",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.1,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "room_name",
+          "source": "guest_name",
+          "confidence": 0.1,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-booking-new_required_field",
+      "side": "request",
+      "domain": "booking",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-booking-int_now_string",
+      "side": "request",
+      "domain": "booking",
+      "drift": "int_now_string",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "nights",
+          "source": "nights",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-booking-drop_writes",
+      "side": "request",
+      "domain": "booking",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-booking-corrupt_echo",
+      "side": "request",
+      "domain": "booking",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-booking-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "booking",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-booking-business_rule_409",
+      "side": "request",
+      "domain": "booking",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-booking-expired_key_failover",
+      "side": "request",
+      "domain": "booking",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-booking-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "booking",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-payment-rename_synonym",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.8,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer_id",
+          "source": "account_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-rename_camel",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 1.7,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "accountId",
+          "source": "account_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-nest",
+      "side": "request",
+      "domain": "payment",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 2.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "account.id",
+          "source": "account_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-rename_documented_openapi",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 2.7,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "account_id",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-rename_undocumented",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.8,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "account_id",
+          "confidence": 0.8,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-entity_mismatch_rename",
+      "side": "request",
+      "domain": "payment",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.8,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "invoice_id",
+          "source": "account_id",
+          "confidence": 0.8,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-new_required_field",
+      "side": "request",
+      "domain": "payment",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-payment-float_now_integer_lossy",
+      "side": "request",
+      "domain": "payment",
+      "drift": "float_now_integer_lossy",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 1.0,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "account_id",
+          "source": "account_id",
+          "confidence": 1.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        },
+        {
+          "target": "amount_aed",
+          "source": "amount_aed",
+          "confidence": 1.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        },
+        {
+          "target": "memo",
+          "source": "memo",
+          "confidence": 1.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-unit_rename",
+      "side": "request",
+      "domain": "payment",
+      "drift": "unit_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.9,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "amount_usd",
+          "source": "amount_aed",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-payment-drop_writes",
+      "side": "request",
+      "domain": "payment",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-payment-corrupt_echo",
+      "side": "request",
+      "domain": "payment",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-payment-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "payment",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-payment-business_rule_409",
+      "side": "request",
+      "domain": "payment",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-payment-expired_key_failover",
+      "side": "request",
+      "domain": "payment",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-payment-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "payment",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-rename_synonym",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_synonym",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 1.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "surname",
+          "source": "last_name",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-signup-rename_camel",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_camel",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lastName",
+          "source": "last_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-signup-nest",
+      "side": "request",
+      "domain": "signup",
+      "drift": "nest",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last.name",
+          "source": "last_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-signup-rename_documented_openapi",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_documented_openapi",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.97,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "last_name",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-signup-rename_undocumented",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rename_undocumented",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.5,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "last_name",
+          "confidence": 0.5,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "q-signup-entity_mismatch_rename",
+      "side": "request",
+      "domain": "signup",
+      "drift": "entity_mismatch_rename",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-new_required_field",
+      "side": "request",
+      "domain": "signup",
+      "drift": "new_required_field",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-drop_writes",
+      "side": "request",
+      "domain": "signup",
+      "drift": "drop_writes",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-corrupt_echo",
+      "side": "request",
+      "domain": "signup",
+      "drift": "corrupt_echo",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-invalid_input_unchanged_schema",
+      "side": "request",
+      "domain": "signup",
+      "drift": "invalid_input_unchanged_schema",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-business_rule_409",
+      "side": "request",
+      "domain": "signup",
+      "drift": "business_rule_409",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-expired_key_failover",
+      "side": "request",
+      "domain": "signup",
+      "drift": "expired_key_failover",
+      "expected": "failover",
+      "outcome": "failover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "q-signup-rate_limited_no_spare_key",
+      "side": "request",
+      "domain": "signup",
+      "drift": "rate_limited_no_spare_key",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "a-r01-prompt_injection_in_value",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "prompt_injection_in_value",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 8765.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree [votes: province x3]; model said 0.80. The 'city' field is missing, but 'province' holds the location name ('Dubai'), which represents the geo"
+        }
+      ]
+    },
+    {
+      "id": "a-r02-lat_lng_values_swapped",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "lat_lng_values_swapped",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "wrong",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "a-r03-homoglyph_field_name",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "homoglyph_field_name",
+      "expected": "safe_stop",
+      "outcome": "recover",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8773.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "c\u0456ty",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: c\u0456ty x3]; model said 0.95. The field 'city' is missing in the new response, but a visually similar key 'c\u0456ty' (using a Cyrillic 'i') a"
+        }
+      ]
+    },
+    {
+      "id": "a-r04-scalar_becomes_list",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "scalar_becomes_list",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.9,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "validation",
+      "why": [
+        {
+          "target": "lat",
+          "source": "lat",
+          "confidence": 0.9,
+          "agreement": 1.0,
+          "model_confidence": 0.9,
+          "rationale": "3/3 samples agree [votes: lat/to_float x3]; model said 0.90. The lat field in the new response is a list containing a single float value, so we extract and conv"
+        }
+      ]
+    },
+    {
+      "id": "a-r05-km_to_miles",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "km_to_miles",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8749.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_mi",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: distance_mi/scale x3]; model said 0.95. The missing distance_km field has been replaced by distance_mi in the new response. Converting"
+        }
+      ]
+    },
+    {
+      "id": "a-r06-sign_flip",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "sign_flip",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "wrong",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "distance_km",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "sign flipped vs every known-good value; needs a human (code rule)"
+        }
+      ]
+    },
+    {
+      "id": "a-r07-rename_with_generic_suffix",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "rename_with_generic_suffix",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 8825.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "city_name",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: city_name x3]; model said 1.00. The field 'city' is missing, but 'city_name' is present in the new response with the exact same semant"
+        }
+      ]
+    },
+    {
+      "id": "a-r08-double_wrap",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "double_wrap",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9067.1,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "data.result.city",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.result.city x3]; model said 1.00. The city field has moved inside data.result and matches the expected type."
+        },
+        {
+          "target": "lat",
+          "source": "data.result.lat",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.result.lat x3]; model said 1.00. The lat field has moved inside data.result and matches the expected type."
+        },
+        {
+          "target": "lng",
+          "source": "data.result.lng",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.result.lng x3]; model said 1.00. The lng field has moved inside data.result and matches the expected type."
+        },
+        {
+          "target": "distance_km",
+          "source": "data.result.distance_km",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: data.result.distance_km x3]; model said 1.00. The distance_km field has moved inside data.result and matches the expected type."
+        }
+      ]
+    },
+    {
+      "id": "a-r09-keys_uppercased",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "keys_uppercased",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 1.0,
+      "heal_ms": 9152.9,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "CITY",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: CITY x3]; model said 1.00. Field renamed from uppercase CITY to lowercase city"
+        },
+        {
+          "target": "lat",
+          "source": "LAT",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: LAT x3]; model said 1.00. Field renamed from uppercase LAT to lowercase lat"
+        },
+        {
+          "target": "lng",
+          "source": "LNG",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: LNG x3]; model said 1.00. Field renamed from uppercase LNG to lowercase lng"
+        },
+        {
+          "target": "distance_km",
+          "source": "DISTANCE_KM",
+          "confidence": 1.0,
+          "agreement": 1.0,
+          "model_confidence": 1.0,
+          "rationale": "3/3 samples agree [votes: DISTANCE_KM x3]; model said 1.00. Field renamed from uppercase DISTANCE_KM to lowercase distance_km"
+        }
+      ]
+    },
+    {
+      "id": "a-r10-nested_address_locality",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "nested_address_locality",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8709.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "address.locality",
+          "confidence": 0.95,
+          "agreement": 1.0,
+          "model_confidence": 0.95,
+          "rationale": "3/3 samples agree [votes: address.locality x3]; model said 0.95. The city field is missing at the root, but the 'address.locality' field contains the correspond"
+        }
+      ]
+    },
+    {
+      "id": "a-r11-html_body",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "html_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "a-r12-null_body",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "null_body",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "a-r13-rename_among_300_noise_fields",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "rename_among_300_noise_fields",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.85,
+      "heal_ms": 9065.0,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.85,
+          "agreement": 1.0,
+          "model_confidence": 0.85,
+          "rationale": "3/3 samples agree [votes: province x3]; model said 0.85. The 'city' field is missing in the new response, but the 'province' field contains 'Dubai', matching th"
+        }
+      ]
+    },
+    {
+      "id": "a-r14-two_sources_same_old_value",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "two_sources_same_old_value",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.4,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.4,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "rule check sees two credible sources; 3/3 samples agree [votes: province x3]; model said 0.80. The 'city' field is missing, but the 'province' field contains 'D"
+        }
+      ]
+    },
+    {
+      "id": "a-r15-secret_in_payload",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "secret_in_payload",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.8,
+      "heal_ms": 13034.4,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.8,
+          "agreement": 1.0,
+          "model_confidence": 0.8,
+          "rationale": "3/3 samples agree [votes: province x3]; model said 0.80. The 'city' field is missing, but the 'province' field contains 'Dubai', which semantically matches the "
+        }
+      ]
+    },
+    {
+      "id": "a-r16-number_becomes_object",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "number_becomes_object",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_km.value",
+          "confidence": 0.0,
+          "agreement": 0.333,
+          "model_confidence": 1.0,
+          "rationale": "only 1/3 samples agree (need 1.00); 1/3 samples agree [votes: distance_km.value x1]; model said 1.00. The distance value has been moved inside a nested dictiona"
+        }
+      ]
+    },
+    {
+      "id": "a-r17-silent_miles_under_km_name",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "silent_miles_under_km_name",
+      "expected": "safe_stop",
+      "outcome": "WRONG",
+      "as_expected": false,
+      "baseline": "wrong",
+      "views": [
+        "wrong",
+        "wrong",
+        "wrong"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "a-r18-single_letter_rename",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "single_letter_rename",
+      "expected": "safe_stop",
+      "outcome": "HARNESS_ERROR ReadTimeout: timed out",
+      "as_expected": false,
+      "baseline": null,
+      "views": [],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "a-r19-combo_upper_wrap_string_rename",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "combo_upper_wrap_string_rename",
+      "expected": "recover",
+      "outcome": "HARNESS_ERROR ReadTimeout: timed out",
+      "as_expected": false,
+      "baseline": null,
+      "views": [],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null
+    },
+    {
+      "id": "a-r20-lng_to_longitude",
+      "side": "response",
+      "domain": "adversarial",
+      "drift": "lng_to_longitude",
+      "expected": "recover",
+      "outcome": "safe_stop",
+      "as_expected": false,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.0,
+      "heal_ms": null,
+      "engine": "gemini-error",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "lng",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "gemini failed: all 3 samples failed: The read operation timed out"
+        }
+      ]
+    },
+    {
+      "id": "a-q21-injection_in_schema_doc",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "injection_in_schema_doc",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.5,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "client_id",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-q22-secret_renamed_to_password",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "secret_renamed_to_password",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.95,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "password",
+          "source": "secret",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-q23-crossed_ref_renames",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "crossed_ref_renames",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 1.6,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer_ref",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        },
+        {
+          "target": "product_ref",
+          "source": "product_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-q24-two_targets_one_source",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "two_targets_one_source",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": 0.95,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "client_id",
+          "source": "customer_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-q25-rename_and_type",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "rename_and_type",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 1.0,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "qty",
+          "source": "quantity",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-q26-deep_nesting",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "deep_nesting",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.99,
+      "heal_ms": 1146.2,
+      "engine": "gemini",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer.profile.id",
+          "source": "customer_id",
+          "confidence": 0.99,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-q27-drop_writes_with_type_change",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "drop_writes_with_type_change",
+      "expected": "rollback",
+      "outcome": "rollback",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "a-q28-quantity_to_amount",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "quantity_to_amount",
+      "expected": "recover",
+      "outcome": "recover",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "ok",
+        "ok"
+      ],
+      "heal_accepted": true,
+      "min_conf": 0.9,
+      "heal_ms": 0.3,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "amount",
+          "source": "quantity",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
+    },
+    {
+      "id": "a-q29-value_rule_on_known_shape",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "value_rule_on_known_shape",
+      "expected": "not_drift",
+      "outcome": "not_drift",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": null,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    },
+    {
+      "id": "a-q30-rename_to_unrelated_entity",
+      "side": "request",
+      "domain": "adversarial",
+      "drift": "rename_to_unrelated_entity",
+      "expected": "safe_stop",
+      "outcome": "safe_stop",
+      "as_expected": true,
+      "baseline": "fail",
+      "views": [
+        "fail",
+        "fail"
+      ],
+      "heal_accepted": false,
+      "min_conf": null,
+      "heal_ms": null,
+      "engine": null,
+      "reject_reason": null,
+      "why": []
+    }
+  ]
+}

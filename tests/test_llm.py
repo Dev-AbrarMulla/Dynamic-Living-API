@@ -298,3 +298,57 @@ def test_rules_confident_in_a_different_conversion_still_veto(monkeypatch):
     scripted(monkeypatch, [{"mappings": [m("distance_m", 0.99, target="distance_km")]}] * 3)   # forgot the unit
     out = reasoner.llm_mapping({"distance_km": "float"}, errs, payload, good, k=3, eng="openai")[0]
     assert out["confidence"] == 0.0 and "rule check" in out["rationale"]
+
+
+# ----------------------------------------------------------------------------- code rules added after the 178-case Gemini run (2 Dec)
+
+def scale(source, factor, target, conf=0.95):
+    return {"target": target, "source": source, "transform": "scale", "factor": factor, "confidence": conf,
+            "rationale": "test"}
+
+
+def _run_three(monkeypatch, mapping, contract, errs, payload, good):
+    monkeypatch.setenv("HEALER_CROSSCHECK", "off")
+    scripted(monkeypatch, [{"mappings": [mapping]}] * 3)
+    return reasoner.llm_mapping(contract, errs, payload, good, k=3, eng="openai")[0]
+
+
+def test_lookalike_source_is_refused_even_when_the_model_agrees(monkeypatch):
+    """a-r03: Gemini mapped city <- 'cіty' (Cyrillic i) 3/3 at 0.95. Look-alike names never match."""
+    out = _run_three(monkeypatch, m("cіty", 0.95), {"city": "str"},
+                     [{"field": "city", "kind": "missing"}], {"cіty": "Dubai"}, {"city": "Dubai"})
+    assert out["confidence"] == 0.0 and "look-alike" in out["rationale"]
+
+
+def test_fahrenheit_to_celsius_scale_is_refused(monkeypatch):
+    """r-weather-unit_rename: F -> C needs an offset, so no single factor is right."""
+    out = _run_three(monkeypatch, scale("temperature_f", 5 / 9, "temperature_c"), {"temperature_c": "float"},
+                     [{"field": "temperature_c", "kind": "missing"}], {"temperature_f": 88.7}, {"temperature_c": 31.5})
+    assert out["confidence"] == 0.0 and "not a known linear conversion" in out["rationale"]
+
+
+def test_miles_to_km_scale_is_refused(monkeypatch):
+    """a-r05: miles is not in the conversion table, so the proxy refuses instead of trusting the factor."""
+    out = _run_three(monkeypatch, scale("distance_mi", 1.609344, "distance_km"), {"distance_km": "float"},
+                     [{"field": "distance_km", "kind": "missing"}], {"distance_mi": 7.707}, {"distance_km": 12.4})
+    assert out["confidence"] == 0.0
+
+
+def test_known_conversion_from_the_names_is_allowed(monkeypatch):
+    out = _run_three(monkeypatch, scale("distance_m", 0.001, "distance_km"), {"distance_km": "float"},
+                     [{"field": "distance_km", "kind": "missing"}], {"distance_m": 12400}, {"distance_km": 12.4})
+    assert out["confidence"] == 0.95
+
+
+def test_wrong_factor_for_a_known_conversion_is_refused(monkeypatch):
+    out = _run_three(monkeypatch, scale("distance_m", 0.01, "distance_km"), {"distance_km": "float"},
+                     [{"field": "distance_km", "kind": "missing"}], {"distance_m": 12400}, {"distance_km": 12.4})
+    assert out["confidence"] == 0.0
+
+
+def test_observed_silent_unit_change_is_allowed(monkeypatch):
+    """Same name, value 1000x the known-good one: the factor the detector measured is accepted."""
+    errs = [{"field": "distance_km", "kind": "magnitude", "factor": 0.001, "value": 12400, "range": [10, 15]}]
+    out = _run_three(monkeypatch, scale("distance_km", 0.001, "distance_km"), {"distance_km": "float"},
+                     errs, {"distance_km": 12400}, {"distance_km": 12.4})
+    assert out["confidence"] == 0.95
