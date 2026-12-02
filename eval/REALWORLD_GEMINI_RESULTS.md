@@ -60,6 +60,31 @@ answers are in `dataset/reviewer_A_original_answers.csv`. Result: **45 usable ca
 Gemini rows are rescored from the same model answers recorded in runs A and B (no new calls); the rule engine was
 re-run. The tables above this section use the first-pass labels.
 
+## Run C: latest code (2 Dec 2026)
+`python -m eval.corpus_eval --suite realworld --engine gemini --tag gemini-fixed`, with the vote fix and the
+two code rules from the 178-case run. Results: `results_realworld_gemini_gemini-fixed.json`.
+
+| Run | Renames fixed (of 37) | Wrong data served |
+|---|---|---|
+| rule engine | 22 | 1 |
+| Gemini A | 21 | 0 |
+| Gemini B | 22 | 0 |
+| **Gemini C** | **23** | **1** |
+
+- 23 fixed is the best so far, and 2 of the 14 misses were free-tier quota errors (429): refused without an
+  answer, not judged. Excluding them, 23 of 35.
+- **The one wrong answer is the encryption key vs certificate trap** (`encryptionKeyBase64` from
+  `encryptionCertBase64`). Gemini refused it in run A (it said 0.30); in run C all 3 samples agreed at 0.80, so
+  it passed every check. The rule engine gets it wrong too. We did not add a rule for it: this is the
+  development set, and a rule written for one case here would only fit the test.
+- Why the other misses were refused: rule check saw two credible sources 6, samples disagreed 5, Gemini said
+  the data is gone 1.
+- Compared with run A: 4 more cases fixed, 1 fewer (samples disagreed on `targetOSVersion`), and the trap above.
+
+**Finding for the Responsible-AI report:** the same model, prompt and data gave a safe refusal one day and a
+confident wrong answer another. Sampling 3 times and requiring agreement catches inconsistency within a run,
+not a model that is consistently wrong on a given day. That is why code checks and human review stay in the loop.
+
 ## Caveat for the report
 The safety layer was adjusted after looking at these 47 cases, so they are no longer an untouched test set.
 Report them as a development set; the final numbers should also come from the 178 planned + adversarial cases.

@@ -257,19 +257,21 @@ LLM code path under fault injection (`eval/fake_llm.py`, a fake model that misbe
 | answers disagree, each claims 0.99 | 21 | 9 |
 | consistently wrong, claims 0.99 | 18 | 10 |
 
-First real-model results on the real-world set (Gemini free tier, 3 samples per fix; details in
-`eval/REALWORLD_GEMINI_RESULTS.md`):
+Real-world set (Gemini free tier, 3 samples per fix; details in `eval/REALWORLD_GEMINI_RESULTS.md`):
 
 | Engine | Changes fixed (of 37) | Wrong data served |
 |---|---|---|
 | rule engine | 22 | 1 |
-| Gemini, rule cross-check on | 21 | **0** |
-| Gemini, rule cross-check off | 22 | **0** |
+| Gemini, run A (cross-check on) | 21 | 0 |
+| Gemini, run B (cross-check off) | 22 | 0 |
+| Gemini, latest code (cross-check on) | 23 | 1 |
 
 Without the proxy the client survives 0 of 37. Gemini fixes renames that need meaning rather than spelling
-(`refusalReason` → `reason`, `instance_count` → `device_count`) and refused an encryption key vs certificate trap
-that the rule engine got wrong. Most of its misses came from the safety checks, not from wrong mappings. This set
-was used during development, so it is reported as a development set.
+(`refusalReason` → `reason`, `instance_count` → `device_count`). On an encryption key vs certificate trap it
+refused in runs A and B but served the wrong field in the latest run (3/3 samples at 0.8): the same model can
+answer the same question differently on different days, so one clean run is not proof. Most misses come from
+the safety checks, not from wrong mappings. This set was used during development, so it is reported as a
+development set.
 
 Gemini on the 178 planned and adversarial cases (details in `eval/GEMINI_178_RESULTS.md`):
 
