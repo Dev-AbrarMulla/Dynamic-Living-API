@@ -7,7 +7,9 @@ code**, and keeps the application working. The same fix is then written up as a 
 developers can make it permanent.
 
 GenAI course project, BITS Pilani Dubai Campus.
+
 **Responsible AI report:** [`docs/RESPONSIBLE_AI_REPORT.pdf`](docs/RESPONSIBLE_AI_REPORT.pdf) (risks, controls, test evidence, open issues).
+
 Team: Abrar Akbar Mulla, Divyansh Gupta, Sherwin Gummadi, Aditya Chandrajith.
 
 ---
