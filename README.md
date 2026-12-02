@@ -127,6 +127,11 @@ answer against the JSON schema in code (one retry with the error, then refuse).
 | `anthropic` | Claude API (optional, paid; `pip install anthropic`) | `ANTHROPIC_API_KEY` |
 | `heuristic` | no model: the rule engine (baseline) | none |
 
+**Hybrid mode** (`HEALER_RULES_FIRST=1`): the rule engine answers every field it is confident about, instantly
+and without a model call; only the fields it refuses go to the model, which then passes all the usual checks.
+A source the rules already used cannot be reused by the model. The engine label shows `rules`, `rules+gemini` or
+`gemini`, so every fix records who made it.
+
 Unset (or `llm`) picks the first provider with a key; with no key the rule engine runs. List the models your key
 can use with `python -m healer.llm --list`. Example with a local model through Ollama:
 ```bash
@@ -211,6 +216,7 @@ All settings are environment variables; `.env.example` lists them with comments.
 | `HEALER_SAMPLES` | 3 | model answers per fix |
 | `HEALER_MIN_AGREEMENT` | 1.0 | share of samples that must agree |
 | `HEALER_CROSSCHECK` | `rules` | `rules` lets the rule engine veto; `off` disables it |
+| `HEALER_RULES_FIRST` | off | hybrid: the rule engine answers the fields it is confident about, the model only the rest |
 | `HEALER_MIN_CONFIDENCE` | 0.6 | gate for accepting a fix |
 | `HEALER_FALLBACK` | `none` | behaviour when the model call fails (`none` = refuse) |
 | `HEALER_LLM_MIN_INTERVAL` | 0 | seconds between model calls (e.g. 4 for a 15-per-minute free tier) |

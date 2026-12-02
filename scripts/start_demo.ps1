@@ -6,6 +6,7 @@ Run from anywhere, after the .venv exists (see "Getting started" in README.md):
 
   .\scripts\start_demo.ps1                 # rule engine: no key, instant, never rate-limited
   .\scripts\start_demo.ps1 -Engine gemini  # real AI: set $env:GEMINI_API_KEY in this window first
+  .\scripts\start_demo.ps1 -Engine gemini -RulesFirst   # hybrid: rules first, Gemini for what they refuse
   .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db)
 
 Close the two windows to stop the servers.
@@ -15,6 +16,7 @@ param(
     [string]$Token = "dev",
     [string]$Origins = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000",
     [switch]$Fresh,
+    [switch]$RulesFirst,
     [switch]$PrintOnly
 )
 $ErrorActionPreference = "Stop"
@@ -37,6 +39,7 @@ $upCmd = "Set-Location '$root'; & '$py' -m uvicorn upstream.mock_maps:app --port
 $pxCmd = "Set-Location '$root'; " +
          "`$env:HEALER_ADMIN_TOKEN='$Token'; `$env:HEALER_ALLOW_HTTP='1'; `$env:HEALER_ALLOW_PRIVATE='1'; " +
          "`$env:HEALER_DB='$db'; `$env:HEALER_ENGINE='$Engine'; `$env:HEALER_CORS_ORIGINS='$Origins'; " +
+         "`$env:HEALER_RULES_FIRST='$(if ($RulesFirst) { '1' } else { '' })'; " +
          "& '$py' -m uvicorn healer.proxy:app --port 8000"
 
 if ($PrintOnly) { $upCmd; $pxCmd; exit 0 }
@@ -51,4 +54,4 @@ Write-Host ""
 Write-Host "Starting... give it 5 seconds, then check:"
 Write-Host "  provider  http://localhost:9000/admin/drift"
 Write-Host "  proxy     http://localhost:8000/health/live"
-Write-Host "  admin token for the demo UI: $Token   (engine: $Engine)"
+Write-Host "  admin token for the demo UI: $Token   (engine: $Engine$(if ($RulesFirst) { ', rules first' }))"

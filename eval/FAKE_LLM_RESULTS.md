@@ -26,3 +26,19 @@ K = 3 samples per heal, gate at 0.6. "Wrong data" = incorrect data served to or 
   a -50 to 60 degree range rejects 88.7. That is the config step (field meanings, ranges, banned mappings).
 - The 2 wrong cases in every row (swapped lat/lng, miles under a `km` name) never reach the model: the shape is
   valid, so no drift is detected. Also a config job (value ranges).
+
+## Hybrid mode (`--rules-first`), 2 Dec 2026
+Rule engine first; the fake model is asked only about fields the rules refuse.
+Results: `results_all_openai_hybrid_fake-<mode>.json`.
+
+| Fake model behaviour | As expected | Fixed (of 84) | Wrong data | Model-only, wrong data |
+|---|---|---|---|---|
+| answers like the rules | 174 / 178 | 83 | 2 | 2 |
+| invalid output | 174 / 178 | 83 | 2 | 2 |
+| samples disagree, each 0.99 | 167 / 178 | 83 | 9 | 9 |
+| consistently wrong, 0.99 | 166 / 178 | 83 | 10 | 10 |
+
+The hybrid keeps every fix the rules can make, whatever the model does, so recovery no longer depends on the
+model. It does **not** reduce the damage a bad model can do: the fields the rules refuse include the ones that
+must be refused, and those are exactly the ones the model is asked about. The computed confidence, veto and code
+rules remain the protection there.

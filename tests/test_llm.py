@@ -15,7 +15,8 @@ ERRS = [{"field": "city", "kind": "missing"}]
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
     for k in ("HEALER_ENGINE", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "HEALER_OPENAI_BASE", "HEALER_OPENAI_KEY",
-              "HEALER_MODEL", "HEALER_SAMPLES", "HEALER_FALLBACK", "HEALER_MIN_AGREEMENT", "HEALER_CROSSCHECK"):
+              "HEALER_MODEL", "HEALER_SAMPLES", "HEALER_FALLBACK", "HEALER_MIN_AGREEMENT", "HEALER_CROSSCHECK",
+              "HEALER_RULES_FIRST"):
         monkeypatch.delenv(k, raising=False)
     yield
     llm._client = None
@@ -352,3 +353,54 @@ def test_observed_silent_unit_change_is_allowed(monkeypatch):
     out = _run_three(monkeypatch, scale("distance_km", 0.001, "distance_km"), {"distance_km": "float"},
                      errs, {"distance_km": 12400}, {"distance_km": 12.4})
     assert out["confidence"] == 0.95
+
+
+# ----------------------------------------------------------------------------- hybrid: rules first, model for the rest
+def _hybrid(monkeypatch, answers):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("HEALER_RULES_FIRST", "1")
+    monkeypatch.setenv("HEALER_CROSSCHECK", "off")
+    calls = []
+
+    def fake(prompt, schema, temperature=0.0, eng=None, retries=1):
+        calls.append(prompt)
+        a = answers[len(calls) - 1]
+        if isinstance(a, Exception):
+            raise a
+        return a
+    monkeypatch.setattr(llm, "complete_json", fake)
+    return calls
+
+
+def test_hybrid_uses_no_model_call_when_the_rules_are_confident(monkeypatch):
+    calls = _hybrid(monkeypatch, [])
+    out, eng = reasoner.propose(C, ERRS, BAD, GOOD)
+    assert eng == "rules" and calls == [] and out[0]["source"] == "province"
+
+
+def test_hybrid_asks_the_model_only_about_fields_the_rules_refuse(monkeypatch):
+    payload = {"province": "Dubai", "lat": 25.2, "lng": 55.3, "zz_label": "x"}
+    errs = [{"field": "city", "kind": "missing"}, {"field": "distance_km", "kind": "missing"}]
+    calls = _hybrid(monkeypatch, [{"mappings": [m("zz_label", 0.9, target="distance_km", transform="to_float")]}] * 3)
+    out, eng = reasoner.propose(C, errs, payload, GOOD)
+    assert eng == "rules+gemini" and len(calls) == 3
+    assert all("city" not in c.split("Violations:")[1].split("\n")[0] for c in calls)
+    assert {x["target"]: x["source"] for x in out} == {"city": "province", "distance_km": "zz_label"}
+
+
+def test_hybrid_model_cannot_reuse_a_source_the_rules_took(monkeypatch):
+    payload = {"province": "Dubai", "lat": 25.2, "lng": 55.3}
+    errs = [{"field": "city", "kind": "missing"}, {"field": "distance_km", "kind": "missing"}]
+    _hybrid(monkeypatch, [{"mappings": [m("province", 0.9, target="distance_km", transform="to_float")]}] * 3)
+    out, _ = reasoner.propose(C, errs, payload, GOOD)
+    dist = next(x for x in out if x["target"] == "distance_km")
+    assert dist["confidence"] == 0.0 and "already used by the rules" in dist["rationale"]
+
+
+def test_hybrid_model_failure_keeps_rules_answers_and_refuses_the_rest(monkeypatch):
+    payload = {"province": "Dubai", "lat": 25.2, "lng": 55.3, "zz_label": "x"}
+    errs = [{"field": "city", "kind": "missing"}, {"field": "distance_km", "kind": "missing"}]
+    _hybrid(monkeypatch, [llm.LLMError("quota")] * 3)
+    out, eng = reasoner.propose(C, errs, payload, GOOD)
+    got = {x["target"]: (x["source"], x["confidence"]) for x in out}
+    assert eng == "rules+gemini-error" and got["city"][0] == "province" and got["distance_km"] == (None, 0.0)

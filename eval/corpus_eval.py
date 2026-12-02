@@ -266,8 +266,12 @@ def main():
     ap.add_argument("--suite", default="planned", choices=["planned", "adversarial", "all", "realworld"])
     ap.add_argument("--engine", default="heuristic", choices=["heuristic", "llm", "gemini", "openai", "anthropic"])
     ap.add_argument("--tag", default="", help="suffix for the results file, e.g. fake-rules or a model name")
+    ap.add_argument("--rules-first", action="store_true",
+                    help="hybrid: rule engine first, the model only for fields the rules refuse")
     ap.add_argument("--only", default="", help="comma-separated parts of case ids to run, e.g. decoy,a-r05")
     a = ap.parse_args()
+    if a.rules_first:
+        os.environ["HEALER_RULES_FIRST"] = "1"
     parts = [p.strip() for p in a.only.split(",") if p.strip()] or [""]
     cases = [c for c in load(a.suite) if any(p in c["id"] for p in parts)]
     with tempfile.TemporaryDirectory() as wd:
@@ -276,7 +280,8 @@ def main():
             run = Runner(up, px)
             rows = []
             t0 = time.time()
-            print(f"running {len(cases)} cases with engine={a.engine} (one line per case)", flush=True)
+            print(f"running {len(cases)} cases with engine={a.engine}{' (rules first)' if a.rules_first else ''} "
+                  "(one line per case)", flush=True)
             for i, k in enumerate(cases, 1):
                 try:
                     rows.append(run.response_case(k) if k["side"] == "response" else run.request_case(k))
@@ -294,7 +299,7 @@ def main():
             for p in procs:
                 p.terminate()
     summary = report(rows)
-    out = pathlib.Path(__file__).parent / f"results_{a.suite}_{a.engine}{'_' + a.tag if a.tag else ''}.json"
+    out = pathlib.Path(__file__).parent / f"results_{a.suite}_{a.engine}{'_hybrid' if a.rules_first else ''}{'_' + a.tag if a.tag else ''}.json"
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=2), encoding="utf-8")
     print(f"\nwritten {out}")
 

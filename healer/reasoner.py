@@ -325,6 +325,29 @@ def _scale_allowed(m: dict, contract: dict, broken: list[dict], payload: dict, l
     return ok and tr == "scale" and math.isclose(factor, float(f), rel_tol=1e-3)
 
 
+def _rules_first(contract, broken, payload, last_good, eng) -> tuple[list[dict], str]:
+    """Hybrid (HEALER_RULES_FIRST=1): the rule engine answers every field it is confident about, instantly
+    and without a model call; only the fields it refuses go to the model. The model's answers pass the same
+    checks as always, plus one more: a source the rules already used cannot be used again."""
+    gate = float(os.getenv("HEALER_MIN_CONFIDENCE", "0.6"))
+    rules = heuristic_mapping(contract, broken, payload, last_good)
+    kept = [m for m in rules if m.get("source") and m.get("confidence", 0) >= gate]
+    done = {m["target"] for m in kept}
+    rest = [e for e in broken if e["field"] not in done]
+    if not rest:
+        return kept, "rules"
+    try:
+        asked = llm_mapping(contract, rest, payload, last_good, eng=eng)
+    except Exception as e:  # noqa: BLE001
+        print(f"[reasoner] {eng} failed: {e}")
+        return kept + _refuse(_targets(rest), f"{eng} failed: {str(e)[:120]}"), f"rules+{eng}-error"
+    used = {m["source"] for m in kept}
+    for m in asked:
+        if m.get("source") in used:
+            m.update(confidence=0.0, rationale=f"source '{m['source']}' already used by the rules (code rule)")
+    return kept + asked, (f"rules+{eng}" if kept else eng)
+
+
 def propose(contract, broken, payload, last_good) -> tuple[list[dict], str]:
     """Pick the engine from config. If the model fails, REFUSE (502 upstream) unless
     HEALER_FALLBACK=heuristic says to use the rule engine; the engine label always says which one ran."""
@@ -336,6 +359,8 @@ def propose(contract, broken, payload, last_good) -> tuple[list[dict], str]:
         return _refuse(_targets(broken), f"engine config error: {e}"), "config-error"
     if eng == "heuristic":
         return heuristic_mapping(contract, broken, payload, last_good), "heuristic"
+    if os.getenv("HEALER_RULES_FIRST", "").lower() in ("1", "true", "yes"):
+        return _rules_first(contract, broken, payload, last_good, eng)
     try:
         return llm_mapping(contract, broken, payload, last_good, eng=eng), eng
     except Exception as e:  # noqa: BLE001 - never let the healer take the app down
