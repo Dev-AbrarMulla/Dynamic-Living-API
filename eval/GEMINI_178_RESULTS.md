@@ -81,3 +81,20 @@ Combining the full run with these re-runs (each case counted once, from its late
 
 The 2 remaining wrong cases are the shape-preserving ones both engines miss (swapped lat/lng, miles under a
 `km` name). Still refused: both decoy cases and `a-r16` (the 3 answers disagreed).
+
+## Hybrid mode on the 178 cases (3 Dec 2026)
+`python -m eval.corpus_eval --suite all --engine gemini --rules-first --tag final`
+(`results_all_gemini_hybrid_final.json`): the rule engine answers first, Gemini only the fields it refuses.
+
+| | Rule engine | Gemini only (after fixes) | **Hybrid: rules + Gemini** |
+|---|---|---|---|
+| As expected | 174 / 178 | 172 / 178 | **175 / 178** |
+| Repairable changes fixed (of 84) | 83 | 81 | **84** |
+| Wrong data served | 2 | 2 | 2 |
+| Median first fix | 0.1 ms | 8.8 s | 0.2 ms |
+
+- **All 84 repairable changes fixed.** The rules fixed 83 instantly; Gemini fixed the one they could not
+  (`a-q26-deep_nesting`). Every must-refuse case the rules passed to Gemini was refused correctly, including
+  Fahrenheit, miles to km, the look-alike name, the sign flip and the two-candidate cases.
+- The 2 wrong cases are the shape-preserving ones no engine detects (swapped lat/lng, miles under a `km` name).
+- `a-r18-single_letter_rename`: the rule engine maps `city` from `c` (right value; the case expects a refusal).

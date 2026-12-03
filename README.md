@@ -305,6 +305,7 @@ Gemini on the 178 planned and adversarial cases (details in `eval/GEMINI_178_RES
 | rule engine | 174 / 178 | 83 | 2 |
 | Gemini, first run | 167 / 178 | 79 | 4 |
 | Gemini, after two code rules (affected cases re-run) | 172 / 178 | 81 | 2 |
+| **Hybrid: rules + Gemini** (`HEALER_RULES_FIRST=1`) | **175 / 178** | **84** | 2 |
 
 In the first run Gemini converted Fahrenheit to Celsius with a single factor (it needs an offset), converted
 miles to km (not in the known table), and trusted a look-alike field name. Two code rules added after that run

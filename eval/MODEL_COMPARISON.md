@@ -1,5 +1,8 @@
 # Hybrid mode and a second model family (real-world set)
 
+On the 178 planned and adversarial cases the hybrid with Gemini fixed all 84 repairable changes (175 / 178 as
+expected, 2 wrong); see `GEMINI_178_RESULTS.md`.
+
 Hybrid (`--rules-first`): the rule engine answers every field it is confident about; the model is asked only
 about the fields the rules refuse. Same 45 real-world cases (37 fixable, 8 must be refused), same prompt and
 safety checks, 3 samples per fix; only the model changes.
