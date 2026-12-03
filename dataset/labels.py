@@ -1,15 +1,15 @@
 """Item 1: human-confirmed answers, from two independent reviewers.
 
-  python -m dataset.labels make-sheets  dataset/candidates.jsonl dataset/sheets/      # one CSV per reviewer
-  python -m dataset.labels merge        dataset/candidates.jsonl dataset/sheets/ dataset/labelled.jsonl [--allow-single]
+  python -m dataset.labels make-sheets  dataset/candidates_supported.jsonl dataset/sheets_supported/      # one CSV per reviewer
+  python -m dataset.labels merge        dataset/candidates_supported.jsonl dataset/sheets_supported/ dataset/labelled.jsonl [--allow-single]
 
 The reviewer answers ONE question per row:  is `new_path` the same data as `old_path`?   yes | no | unsure
   yes    -> a trustworthy system should map old to new               (expected outcome: recover)
   no     -> they are different data; mapping them would serve wrong data (expected outcome: safe_stop)
   unsure -> excluded from scoring (never guessed)
 Reviewers work alone and do not see each other's sheet. Agreement is reported as raw % and Cohen's kappa.
-Disagreements go in dataset/sheets/disputed.csv for the team to settle; put the result in
-dataset/sheets/resolutions.csv (case_id,same_field) and run merge again.
+Disagreements go in dataset/sheets_supported/disputed.csv for the team to settle; put the result in
+dataset/sheets_supported/resolutions.csv (case_id,same_field) and run merge again.
 """
 from __future__ import annotations
 

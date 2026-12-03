@@ -156,7 +156,6 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `fixtures/adversarial.json` | 30 adversarial cases |
 | `dataset/` | real-world change mining from APIs.guru, labelling tool and labels |
 | `docs/RESPONSIBLE_AI_REPORT.pdf` | Responsible AI report |
-| `docs/frontend/sample_responses.json` | recorded responses from every endpoint, for front-end work |
 | `scripts/start_demo.ps1` | Windows one-click start of the demo provider and proxy |
 | `tests/` | 112 tests (see [Tests](#13-tests)) |
 
@@ -337,8 +336,7 @@ All admin endpoints need `Authorization: Bearer <HEALER_ADMIN_TOKEN>`.
 | `ANY /proxy/{path}`, `ANY /u/{upstream}/{path}` | the proxied API |
 
 Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provider errors carry
-`X-Living-API-Category` (e.g. `auth`, `server_error`). Example responses for every call:
-`docs/frontend/sample_responses.json`.
+`X-Living-API-Category` (e.g. `auth`, `server_error`).
 
 ## 12. Security
 | Control | Where |

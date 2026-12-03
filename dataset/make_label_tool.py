@@ -1,10 +1,10 @@
 """Build one self-contained labelling page (no server, no install) from the current reviewer sheets.
 
-  python -m dataset.labels make-sheets dataset/candidates.jsonl dataset/sheets/
-  python -m dataset.make_label_tool                      # -> dataset/label_tool.html
+  python -m dataset.labels make-sheets dataset/candidates_supported.jsonl dataset/sheets_supported/
+  python -m dataset.make_label_tool                      # -> dataset/label_tool_supported.html
 
 The page exports exactly the CSV that `python -m dataset.labels merge` reads, so nothing else changes.
-Rebuild it whenever candidates.jsonl changes. Do not rebuild after reviewers started: row sets must match.
+Rebuild it whenever the candidates change. Do not rebuild after reviewers started: row sets must match.
 """
 from __future__ import annotations
 
@@ -18,7 +18,8 @@ from .labels import COLUMNS
 HERE = pathlib.Path(__file__).parent
 
 
-def build(cands=HERE / "candidates.jsonl", sheets=HERE / "sheets", out=HERE / "label_tool.html") -> int:
+def build(cands=HERE / "candidates_supported.jsonl", sheets=HERE / "sheets_supported",
+          out=HERE / "label_tool_supported.html") -> int:
     cases = {c["id"]: c for c in read(cands)}
     data = {"columns": COLUMNS, "n": len(cases), "sheets": {}, "specs": {}}
     for r in ("A", "B"):
@@ -38,4 +39,4 @@ def build(cands=HERE / "candidates.jsonl", sheets=HERE / "sheets", out=HERE / "l
 
 
 if __name__ == "__main__":
-    print(build(), "cases embedded ->", HERE / "label_tool.html")
+    print(build(), "cases embedded ->", HERE / "label_tool_supported.html")
