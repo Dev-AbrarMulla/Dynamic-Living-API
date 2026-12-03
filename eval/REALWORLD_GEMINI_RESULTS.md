@@ -88,3 +88,5 @@ not a model that is consistently wrong on a given day. That is why code checks a
 ## Caveat for the report
 The safety layer was adjusted after looking at these 47 cases, so they are no longer an untouched test set.
 Report them as a development set; the final numbers should also come from the 178 planned + adversarial cases.
+
+_Since 3 Dec 2026 the hybrid is the default. The Gemini-only runs above are reproduced by adding `--model-only`._

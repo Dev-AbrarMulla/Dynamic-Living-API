@@ -18,6 +18,7 @@ def clean_env(monkeypatch):
               "HEALER_MODEL", "HEALER_SAMPLES", "HEALER_FALLBACK", "HEALER_MIN_AGREEMENT", "HEALER_CROSSCHECK",
               "HEALER_RULES_FIRST"):
         monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("HEALER_RULES_FIRST", "0")   # these tests exercise the model path; hybrid tests opt in
     yield
     llm._client = None
 
@@ -404,3 +405,11 @@ def test_hybrid_model_failure_keeps_rules_answers_and_refuses_the_rest(monkeypat
     out, eng = reasoner.propose(C, errs, payload, GOOD)
     got = {x["target"]: (x["source"], x["confidence"]) for x in out}
     assert eng == "rules+gemini-error" and got["city"][0] == "province" and got["distance_km"] == (None, 0.0)
+
+
+def test_hybrid_is_the_default_when_a_model_is_used(monkeypatch):
+    monkeypatch.delenv("HEALER_RULES_FIRST")
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(llm, "complete_json", lambda *a, **k: (_ for _ in ()).throw(AssertionError("model called")))
+    out, eng = reasoner.propose(C, ERRS, BAD, GOOD)
+    assert eng == "rules" and out[0]["source"] == "province"

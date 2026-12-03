@@ -326,7 +326,7 @@ def _scale_allowed(m: dict, contract: dict, broken: list[dict], payload: dict, l
 
 
 def _rules_first(contract, broken, payload, last_good, eng) -> tuple[list[dict], str]:
-    """Hybrid (HEALER_RULES_FIRST=1): the rule engine answers every field it is confident about, instantly
+    """Hybrid (the default; HEALER_RULES_FIRST=0 turns it off): the rule engine answers every field it is confident about, instantly
     and without a model call; only the fields it refuses go to the model. The model's answers pass the same
     checks as always, plus one more: a source the rules already used cannot be used again."""
     gate = float(os.getenv("HEALER_MIN_CONFIDENCE", "0.6"))
@@ -359,7 +359,7 @@ def propose(contract, broken, payload, last_good) -> tuple[list[dict], str]:
         return _refuse(_targets(broken), f"engine config error: {e}"), "config-error"
     if eng == "heuristic":
         return heuristic_mapping(contract, broken, payload, last_good), "heuristic"
-    if os.getenv("HEALER_RULES_FIRST", "").lower() in ("1", "true", "yes"):
+    if os.getenv("HEALER_RULES_FIRST", "1").lower() not in ("0", "false", "no", "off"):
         return _rules_first(contract, broken, payload, last_good, eng)
     try:
         return llm_mapping(contract, broken, payload, last_good, eng=eng), eng

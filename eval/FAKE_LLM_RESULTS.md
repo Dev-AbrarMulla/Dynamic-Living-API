@@ -4,7 +4,7 @@
 (OpenAI-compatible API) and misbehaves on purpose. It tests the plumbing and the safety gate. It says
 nothing about how well a real LLM maps fields. That needs a real run (Gemini key).
 
-All rows: `python -m eval.corpus_eval --suite all --engine openai`, 178 cases (148 planned + 30 adversarial),
+All rows: `python -m eval.corpus_eval --suite all --engine openai --model-only`, 178 cases (148 planned + 30 adversarial),
 K = 3 samples per heal, gate at 0.6. "Wrong data" = incorrect data served to or written for the client.
 
 | Fake model behaviour | Min agreement | Rule cross-check | As expected | Recovered (of 84) | Wrong data |
@@ -50,3 +50,5 @@ rules remain the protection there.
 | consistently wrong, 0.99 | 147 / 178 | 64 | 10 | 10 |
 
 Sampling roughly halves the damage from an inconsistent model and does nothing against a consistently wrong one.
+
+Since 3 Dec 2026 the hybrid is the default; the model-only rows above are reproduced with `--model-only`.

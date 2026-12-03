@@ -127,7 +127,7 @@ answer against the JSON schema in code (one retry with the error, then refuse).
 | `anthropic` | Claude API (optional, paid; `pip install anthropic`) | `ANTHROPIC_API_KEY` |
 | `heuristic` | no model: the rule engine (baseline) | none |
 
-**Hybrid mode** (`HEALER_RULES_FIRST=1`): the rule engine answers every field it is confident about, instantly
+**Hybrid mode (the default with a model)**: the rule engine answers every field it is confident about, instantly
 and without a model call; only the fields it refuses go to the model, which then passes all the usual checks.
 A source the rules already used cannot be reused by the model. The engine label shows `rules`, `rules+gemini` or
 `gemini`, so every fix records who made it.
@@ -218,7 +218,7 @@ terminal still wins). `.env` is git-ignored, so the key never gets committed. Th
 | `HEALER_SAMPLES` | 3 | model answers per fix |
 | `HEALER_MIN_AGREEMENT` | 1.0 | share of samples that must agree |
 | `HEALER_CROSSCHECK` | `rules` | `rules` lets the rule engine veto; `off` disables it |
-| `HEALER_RULES_FIRST` | off | hybrid: the rule engine answers the fields it is confident about, the model only the rest |
+| `HEALER_RULES_FIRST` | on | hybrid: the rule engine answers the fields it is confident about, the model only the rest; `0` = model only |
 | `HEALER_MIN_CONFIDENCE` | 0.6 | gate for accepting a fix |
 | `HEALER_FALLBACK` | `none` | behaviour when the model call fails (`none` = refuse) |
 | `HEALER_LLM_MIN_INTERVAL` | 0 | seconds between model calls (e.g. 4 for a 15-per-minute free tier) |
@@ -232,7 +232,7 @@ terminal still wins). `.env` is git-ignored, so the key never gets committed. Th
 ```bash
 python -m eval.corpus_eval --suite all                      # 178 cases over real HTTP, rule engine
 python -m eval.corpus_eval --suite realworld                # labelled real-world API changes
-python -m eval.corpus_eval --suite all --engine gemini --tag my-run
+python -m eval.corpus_eval --suite all --engine gemini --tag my-run   # hybrid; add --model-only for Gemini alone
 ```
 For a Gemini run, set the key and pace the calls for the free tier first (PowerShell):
 ```powershell
@@ -285,7 +285,7 @@ answer the same question differently on different days, so one clean run is not 
 the safety checks, not from wrong mappings. This set was used during development, so it is reported as a
 development set.
 
-**Hybrid mode and a second model family** (`HEALER_RULES_FIRST=1`; details in `eval/MODEL_COMPARISON.md`):
+**Hybrid mode and a second model family** (details in `eval/MODEL_COMPARISON.md`):
 
 | Setup (real-world set) | Fixed (of 37) | Wrong data | Median first fix |
 |---|---|---|---|
@@ -305,7 +305,7 @@ Gemini on the 178 planned and adversarial cases (details in `eval/GEMINI_178_RES
 | rule engine | 174 / 178 | 83 | 2 |
 | Gemini, first run | 167 / 178 | 79 | 4 |
 | Gemini, after two code rules (affected cases re-run) | 172 / 178 | 81 | 2 |
-| **Hybrid: rules + Gemini** (`HEALER_RULES_FIRST=1`) | **175 / 178** | **84** | 2 |
+| **Hybrid: rules + Gemini** (default) | **175 / 178** | **84** | 2 |
 
 In the first run Gemini converted Fahrenheit to Celsius with a single factor (it needs an offset), converted
 miles to km (not in the known table), and trusted a look-alike field name. Two code rules added after that run

@@ -98,3 +98,5 @@ The 2 remaining wrong cases are the shape-preserving ones both engines miss (swa
   Fahrenheit, miles to km, the look-alike name, the sign flip and the two-candidate cases.
 - The 2 wrong cases are the shape-preserving ones no engine detects (swapped lat/lng, miles under a `km` name).
 - `a-r18-single_letter_rename`: the rule engine maps `city` from `c` (right value; the case expects a refusal).
+
+_Since 3 Dec 2026 the hybrid is the default. The Gemini-only runs above are reproduced by adding `--model-only`._
