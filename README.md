@@ -285,6 +285,19 @@ answer the same question differently on different days, so one clean run is not 
 the safety checks, not from wrong mappings. This set was used during development, so it is reported as a
 development set.
 
+**Hybrid mode and a second model family** (`HEALER_RULES_FIRST=1`; details in `eval/MODEL_COMPARISON.md`):
+
+| Setup (real-world set) | Fixed (of 37) | Wrong data | Median first fix |
+|---|---|---|---|
+| rule engine only | 22 | 1 | 1.2 ms |
+| Gemini only | 23 | 1 | 8.9 s |
+| rules + Gemini 3.5 Flash-Lite | **26** | 1 | 2.1 ms |
+| rules + gpt-oss-120b (OpenAI, via Groq) | **26** | 2 | 1.6 ms |
+
+The rules fix the easy cases instantly; both models then fixed the same 4 cases the rules could not. Asking the
+model 3 times instead of once cut wrong data from an inconsistent fake model from 16 to 9 cases, but cannot
+catch a model that is consistently wrong.
+
 Gemini on the 178 planned and adversarial cases (details in `eval/GEMINI_178_RESULTS.md`):
 
 | Engine | As expected | Fixed (of 84) | Wrong data served |

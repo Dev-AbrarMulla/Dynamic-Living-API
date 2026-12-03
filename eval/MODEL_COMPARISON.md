@@ -9,7 +9,7 @@ safety checks, 3 samples per fix; only the model changes.
 | Rule engine only | 22 | 22 | - | 1 | 1.2 ms | `results_realworld_heuristic.json` |
 | Gemini 3.5 Flash-Lite only (run C) | 23 | - | 23 | 1 | 8.9 s | `results_realworld_gemini_gemini-fixed.json` |
 | **Hybrid: rules + gpt-oss-120b** (OpenAI, via Groq) | **26** | 22 | 4 | 2 | 1.6 ms | `results_realworld_openai_hybrid_gptoss.json` |
-| Hybrid: rules + Gemini 3.5 Flash-Lite | pending | | | | | `results_realworld_gemini_hybrid_final.json` |
+| **Hybrid: rules + Gemini 3.5 Flash-Lite** | **26** | 22 | 4 | 1 | 2.1 ms | `results_realworld_gemini_hybrid_final.json` |
 
 Without the proxy the client survives 0 of 37.
 
@@ -23,6 +23,30 @@ Without the proxy the client survives 0 of 37.
   answers disagreed on 2.
 - Most first fixes now take milliseconds because the rules answer them; only the hard cases wait for a model.
 
-## Still to run
-- Hybrid with Gemini on this set (`--engine gemini --rules-first --tag final`).
-- Gemini with 1 sample instead of 3 (`HEALER_SAMPLES=1`, `--tag k1`): what sampling buys.
+## Gemini 3.5 Flash-Lite in hybrid mode (3 Dec 2026)
+- **26 of 37 fixed, 1 wrong** (the rule engine's encryption key vs certificate answer, which every hybrid run
+  shows). Gemini correctly refused the `maxTransactions` case that gpt-oss got wrong.
+- **Both models fixed exactly the same 4 cases** the rules could not (`rw-289a2736aa`, `rw-55c907a5f0`,
+  `rw-921363595a`, `rw-c27a1cfcd1`), and both were refused on the same kind of case: in 7 of the remaining
+  misses the rule check saw two credible sources. The gains come from the design, not from one model.
+
+## What asking 3 times buys (`HEALER_SAMPLES=1`, Gemini only, `results_realworld_gemini_k1.json`)
+| Gemini only | Fixed (of 37) | Wrong data | Median first fix | Model calls per fix |
+|---|---|---|---|---|
+| 3 samples, all must agree (run C) | 23 | 1 | 8.9 s | 3 |
+| 1 sample | 26 | 0 | 6.4 s | 1 |
+
+On real Gemini, one sample did better on this run: 2 fixes run C refused because the 3 answers disagreed now
+went through (correctly), 1 run C case had hit the quota, and the encryption key vs certificate case was
+refused this time. Unanimity did not catch that wrong answer in run C either: all 3 samples agreed on it.
+
+Sampling earns its cost when a model is inconsistent. With the fake model whose answers disagree:
+
+| Fake model (178 cases) | Wrong data, 1 sample | Wrong data, 3 samples |
+|---|---|---|
+| answers disagree, each claims 0.99 | 16 | 9 |
+| consistently wrong, claims 0.99 | 10 | 10 |
+
+So three samples catch a model that is unsure of itself, at three times the calls and some refused fixes; they
+cannot catch a model that is consistently wrong. We keep 3 samples as the default because a wrong answer costs
+more than a refusal, and report both.

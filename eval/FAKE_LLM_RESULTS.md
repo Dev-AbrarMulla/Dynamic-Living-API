@@ -42,3 +42,11 @@ The hybrid keeps every fix the rules can make, whatever the model does, so recov
 model. It does **not** reduce the damage a bad model can do: the fields the rules refuse include the ones that
 must be refused, and those are exactly the ones the model is asked about. The computed confidence, veto and code
 rules remain the protection there.
+
+## One sample instead of three (`HEALER_SAMPLES=1`), 3 Dec 2026
+| Fake model behaviour | As expected | Fixed (of 84) | Wrong data (1 sample) | Wrong data (3 samples) |
+|---|---|---|---|---|
+| samples disagree, each 0.99 | 128 / 178 | 51 | 16 | 9 |
+| consistently wrong, 0.99 | 147 / 178 | 64 | 10 | 10 |
+
+Sampling roughly halves the damage from an inconsistent model and does nothing against a consistently wrong one.
