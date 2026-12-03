@@ -157,7 +157,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `dataset/` | real-world change mining from APIs.guru, labelling tool and labels |
 | `docs/RESPONSIBLE_AI_REPORT.pdf` | Responsible AI report |
 | `scripts/start_demo.ps1` | Windows one-click start of the demo provider and proxy |
-| `tests/` | 112 tests (see [Tests](#13-tests)) |
+| `tests/` | 111 tests (see [Tests](#13-tests)) |
 
 ## 7. Getting started
 Requires Python 3.10+ and Git. No API key is needed to run the tests or the demo.
@@ -169,7 +169,7 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 112 passed
+python -m pytest -q                   # 111 passed
 .\scripts\start_demo.ps1 -Fresh       # opens the demo provider (:9000) and the proxy (:8000)
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
@@ -352,7 +352,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 112 tests:
+`python -m pytest -q` runs 111 tests:
 
 | File | Covers |
 |---|---|

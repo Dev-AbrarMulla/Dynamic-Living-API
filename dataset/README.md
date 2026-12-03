@@ -34,7 +34,3 @@ consistency (the same kind of change gets the same label). Labels come from a si
 the change: unchanged fields keep their values, the changed field gets a nearby but different value (so engines
 cannot match old and new by value), and each case carries its own answer key. Field names are real; values are
 placeholders.
-
-## Optional, stricter checks (built, not used for the current results)
-`labels.py` (two reviewers and agreement), `split.py` (locked test split), `perturb.py` (perturbed copies) and
-`stats.py` (confidence intervals with `summarise()`).

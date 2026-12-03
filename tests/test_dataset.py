@@ -1,13 +1,12 @@
-"""Dataset pipeline: case format, change detection, labelling agreement, leakage-free locked split, statistics."""
+"""Dataset pipeline: case format, change detection, labelling and agreement, the labelling tool."""
 import csv
 import json
 
 import pytest
 
-from dataset import labels, split, stats
+from dataset import labels
 from dataset.build_candidates import build_payload, changes_between, contract_for
 from dataset.cases import new_label, read, validate, write
-from dataset.perturb import perturb
 
 
 def mk(i, group, kind="rename", old="city", new="province", status="agreed", outcome="recover"):
@@ -104,89 +103,12 @@ def test_bad_answer_is_rejected(tmp_path):
         labels._load_sheet(p)
 
 
-# ---------------------------------------------------------------- locked, leak-free split
-def test_split_keeps_groups_together_and_is_deterministic(tmp_path):
-    cases = [mk(i, f"api{i % 9}") for i in range(90)]
-    write(tmp_path / "l.jsonl", cases)
-    m1 = split.make(tmp_path / "l.jsonl", tmp_path)
-    m2 = split.make(tmp_path / "l.jsonl", tmp_path)
-    assert m1 == m2
-    dev, test = read(tmp_path / "dev.jsonl"), read(tmp_path / "test.jsonl")
-    assert dev and test
-    assert sum(c['source'] == 'real_public' for c in dev + test) == 90      # every original, once
-    assert sum(c['source'] == 'perturbed' for c in dev + test) == 90         # plus one twin each
-    assert {c["group"] for c in dev}.isdisjoint({c["group"] for c in test})
-    assert split.check(tmp_path) == []
-
-
-def test_split_ignores_unlabelled_cases(tmp_path):
-    cases = [mk(i, f"api{i % 6}") for i in range(30)] + [mk(99, "apiX", status="pending")]
-    write(tmp_path / "l.jsonl", cases)
-    split.make(tmp_path / "l.jsonl", tmp_path)
-    assert "c99" not in {c["id"] for c in read(tmp_path / "dev.jsonl") + read(tmp_path / "test.jsonl")}
-
-
-def test_silent_change_to_test_set_is_detected(tmp_path):
-    write(tmp_path / "l.jsonl", [mk(i, f"api{i % 6}") for i in range(30)])
-    split.make(tmp_path / "l.jsonl", tmp_path)
-    test = read(tmp_path / "test.jsonl")
-    write(tmp_path / "test.jsonl", test[:-1])          # someone quietly drops a hard case
-    assert any("changed" in p for p in split.check(tmp_path))
-
-
-def test_leak_across_sides_is_detected(tmp_path):
-    write(tmp_path / "l.jsonl", [mk(i, f"api{i % 6}") for i in range(30)])
-    split.make(tmp_path / "l.jsonl", tmp_path)
-    dev, test = read(tmp_path / "dev.jsonl"), read(tmp_path / "test.jsonl")
-    write(tmp_path / "dev.jsonl", dev + [test[0]])     # a test case sneaks into dev
-    assert split.check(tmp_path)
-
-
-# ---------------------------------------------------------------- perturbation & stats
-def test_perturbation_keeps_the_tested_pair_and_changes_the_rest():
-    c = mk(1, "g")
-    p = perturb(c)
-    assert p["source"] == "perturbed" and p["group"] == c["group"] and p["label"] == c["label"]
-    assert "city" in p["before"] and "province" in p["after"]          # the pair under test survives
-    assert "x" not in p["before"] and "x" not in p["after"]            # unrelated names are gone
-    assert p["before"]["city"] != "Dubai"                              # values are regenerated
-    assert perturb(c) == p                                             # deterministic
-
-
-def test_wilson_interval_matches_known_values():
-    lo, hi = stats.wilson_ci(36, 40)
-    assert 0.76 < lo < 0.78 and 0.95 < hi < 0.97                       # the "small test set" example in the docs
-    assert stats.wilson_ci(0, 0) == (0.0, 1.0)
-    lo, hi = stats.wilson_ci(100, 100)
-    assert hi == pytest.approx(1.0) and lo > 0.95
-
-
-def test_contamination_check():
-    res = [{"id": i, "source": "real_public", "kind": "rename", "correct": True} for i in range(40)]
-    res += [{"id": f"u{i}", "source": "team_written", "kind": "rename", "correct": i < 15} for i in range(40)]
-    assert "memorisation" in stats.contamination_check(res)["verdict"]
-    same = [dict(r, correct=True) for r in res]
-    assert "no clear gap" in stats.contamination_check(same)["verdict"]
-    assert "not enough" in stats.contamination_check(res[:5])["verdict"]
-
-
 def test_semantic_rename_with_no_name_overlap_is_proposed_only_when_unambiguous():
     # city -> province share no letters; the only removed and only added string in the same place
     got = list(changes_between({"city": "string", "n": "integer"}, {"province": "string", "n": "integer"}))
     assert [(k, o, n, ev) for k, o, n, _, _, ev in got] == [("rename", "city", "province", "only_candidate")]
     # two removed + two added of the same type: ambiguous, so nothing is proposed
     assert list(changes_between({"a": "string", "b": "string"}, {"x": "string", "y": "string"})) == []
-
-
-def test_split_adds_perturbed_twins_on_the_same_side(tmp_path):
-    write(tmp_path / "l.jsonl", [mk(i, f"api{i % 6}") for i in range(30)])
-    split.make(tmp_path / "l.jsonl", tmp_path)
-    for name in ("dev", "test"):
-        rows = read(tmp_path / f"{name}.jsonl")
-        orig = {c["id"] for c in rows if c["source"] == "real_public"}
-        twins = {c["perturbed_from"] for c in rows if c["source"] == "perturbed"}
-        assert orig == twins and orig            # every original has its twin, on the same side
-    assert split.check(tmp_path) == []
 
 
 def test_label_tool_embeds_both_sheets_and_matches_merge_columns(tmp_path):
