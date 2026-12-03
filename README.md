@@ -201,7 +201,7 @@ python client/careem.py
 curl -H "Authorization: Bearer dev" localhost:8000/admin/events
 ```
 Drift modes: `none rename nest type unit combo remove ambiguous decoy silent_unit auth outage`
-(`GET localhost:9000/admin/drift` lists them). Docker: `HEALER_ADMIN_TOKEN=... docker compose up --build`.
+(`GET localhost:9000/admin/drift` lists them).
 
 ## 8. Configuration
 All settings are environment variables; `.env.example` lists them with comments. Copy it to `.env` and fill
