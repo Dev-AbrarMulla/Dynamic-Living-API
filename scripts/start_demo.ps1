@@ -5,7 +5,7 @@ Starts the demo backend in two new windows:
 Run from anywhere, after the .venv exists (see "Getting started" in README.md):
 
   .\scripts\start_demo.ps1                 # rule engine: no key, instant, never rate-limited
-  .\scripts\start_demo.ps1 -Engine gemini  # real AI: set $env:GEMINI_API_KEY in this window first
+  .\scripts\start_demo.ps1 -Engine gemini  # hybrid with Gemini: key from .env (or $env:GEMINI_API_KEY)
   .\scripts\start_demo.ps1 -Engine gemini -ModelOnly    # Gemini for every change (default: rules first)
   .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db)
 
@@ -28,8 +28,10 @@ if (-not (Test-Path $py)) {
     Write-Host "No .venv found in $root. Create it first:  python -m venv .venv  then  pip install -r requirements.txt"
     exit 1
 }
-if ($Engine -eq "gemini" -and -not $env:GEMINI_API_KEY) {
-    Write-Host "Engine gemini needs the key in THIS window first:  `$env:GEMINI_API_KEY = `"...`""
+$envFile = Join-Path $root ".env"
+$keyInFile = (Test-Path $envFile) -and (Select-String -Path $envFile -Pattern '^\s*GEMINI_API_KEY\s*=\s*\S' -Quiet)
+if ($Engine -eq "gemini" -and -not $env:GEMINI_API_KEY -and -not $keyInFile) {
+    Write-Host "Engine gemini needs GEMINI_API_KEY in the .env file (or in this window: `$env:GEMINI_API_KEY = `"...`")"
     exit 1
 }
 $db = Join-Path $root "demo.db"
@@ -46,7 +48,7 @@ if ($PrintOnly) { $upCmd; $pxCmd; exit 0 }
 
 $shell = "powershell"
 if ($IsLinux -or $IsMacOS) { $shell = "pwsh" }
-# The key (if any) is inherited from this window's environment; it never appears on a command line.
+# The key comes from .env (read by the proxy) or this window's environment; never from a command line.
 Start-Process $shell -ArgumentList "-NoExit", "-Command", $upCmd
 Start-Process $shell -ArgumentList "-NoExit", "-Command", $pxCmd
 
