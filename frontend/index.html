@@ -123,6 +123,8 @@
   .ev.heal_rejected .k{color:var(--amber-fg)} .ev.not_drift .k{color:var(--blue-fg)}
   .ev.adapter_failed .k,.ev.rollback .k{color:var(--amber-fg)} .ev.patch .k{color:var(--blue-fg)}
   .ev code{background:#222b35;border-radius:4px;padding:0 4px;font-size:13.5px}
+  .who{font-size:11.5px;font-weight:800;padding:0 7px;border-radius:999px;background:#2b333c;color:var(--muted);white-space:nowrap}
+  .who.ai{background:#3b2a5c;color:#d2b8ff}
   .empty{padding:10px;color:var(--muted);font-size:14px}
   .fix{padding:5px 8px;border-bottom:1px solid #1d242c;font-size:14px}
   .fix.active{background:var(--green-bg)}
@@ -300,10 +302,10 @@ function renderRight(res){
   const repaired = r.headers.get("X-Living-API-Request-Repaired");
 
   if (r.status === 502 && data && data.error === "upstream_schema_drift"){
-    const reason = (data.detail && data.detail.reason) || "unknown";
+    const why = refusalWhy(data.detail || {});
     setCard(el, "warn", [["d","Refused to guess","big"],
-      ["d","Reason: " + reason,"mid"],
-      ["d","The data is gone. Failing loudly beats inventing a value. (HTTP 502)","small"]]);
+      ["d","Why: " + String(why).slice(0, 140),"mid"],
+      ["d","Not sure enough to fix it safely. Failing loudly beats inventing a value. (HTTP 502)","small"]]);
     return badge(el, "Safe refusal", "warn");
   }
   if (category === "auth" || category === "server_error"){
@@ -396,10 +398,40 @@ function fragment(...xs){
   for (const x of xs) f.append(typeof x === "string" ? document.createTextNode(x) : x);
   return f;
 }
+const TRANSFORM = { to_float: "as number", to_int: "as integer", to_str: "as text", to_bool: "as true/false" };
 function mapLabel(m){
   let s = `${m.target} ← ${m.source}`;
-  if (m.transform && m.transform !== "identity") s += ` (×${m.factor})`;
+  if (m.transform === "scale") s += ` (×${m.factor})`;
+  else if (TRANSFORM[m.transform]) s += ` (${TRANSFORM[m.transform]})`;
   return s;
+}
+/* plain-English reason for a refusal */
+function refusalWhy(detail){
+  const ms = (detail && detail.mappings) || [];
+  if (!ms.length) return (detail && detail.reason) || "not confident enough";
+  const m = ms.reduce((a, b) => ((b.confidence ?? 1) < (a.confidence ?? 1) ? b : a));
+  const r = String(m.rationale || "");
+  if (!m.source) return `no field in the new response carries ${m.target}`;
+  if (/^ambiguous|two credible/.test(r)) return `two fields could be ${m.target}; it won't pick one`;
+  if (/samples agree \(need/.test(r) || /^only \d/.test(r)) return `the AI's answers disagreed about ${m.target}`;
+  if (/code rule/.test(r)) return r.replace(/\s*\(code rule\)/, "");
+  return `best guess for ${m.target} was "${m.source}", confidence only ${(m.confidence ?? 0).toFixed(2)}`;
+}
+
+/* who made the decision: the rule engine, the AI model, or both */
+function byWho(engine){
+  const e = String(engine || "");
+  if (!e) return null;
+  const ai = /gemini/.test(e) ? "Gemini" : /openai/.test(e) ? "AI model" : /anthropic/.test(e) ? "Claude" : null;
+  const rules = e === "heuristic" || e.startsWith("rules");
+  if (/-error$/.test(e)) return (rules ? "rules; " : "") + (ai || "AI model") + " unavailable";
+  if (rules && ai) return "rules + " + ai;
+  return ai || (rules ? "rules" : e);
+}
+function whoTag(engine){
+  const w = byWho(engine); if (!w) return "";
+  const t = document.createElement("span"); t.className = "who" + (/rules/.test(w) && !/\+/.test(w) ? "" : " ai");
+  t.textContent = "by " + w; return t;
 }
 function describeEvent(ev){
   const d = ev.detail || {};
@@ -423,10 +455,14 @@ function describeEvent(ev){
       if (!ms.length) f.append("saved adapter applied");
       const conf = ms.length ? Math.min(...ms.map(m => m.confidence ?? 1)) : null;
       if (conf != null) f.append(` (confidence ${conf.toFixed(2)})`);
+      const w = whoTag(d.engine); if (w) f.append(" ", w);
       return f;
     }
-    case "heal_rejected":
-      return fragment("Refused: not confident enough", d.reason ? " (" + d.reason + ")" : "");
+    case "heal_rejected": {
+      const f = fragment("Refused: ", refusalWhy(d));
+      const w = whoTag(d.engine); if (w) f.append(" ", w);
+      return f;
+    }
     case "not_drift":
       return fragment("Provider error (", code(String(d.category || d.status)), "), left alone");
     case "adapter_failed":
