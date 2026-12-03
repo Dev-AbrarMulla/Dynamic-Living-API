@@ -106,7 +106,7 @@ def olds_signed(history: list[dict], path: str) -> list[float]:
 
 
 def classify_status(status: int) -> str:
-    """Errors that are NOT schema drift must never be 'healed' (idea adopted from ADAPTIX)."""
+    """Errors that are NOT schema drift must never be 'healed'."""
     if status < 400:
         return "ok"
     return {401: "auth", 403: "auth", 404: "not_found", 429: "rate_limited"}.get(
