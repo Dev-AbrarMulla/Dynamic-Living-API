@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living API demo</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c232c; --line:#30363d;
+    --text:#f0f6fc; --muted:#9aa7b4;
+    --green:#2ea043; --green-bg:#0f3d1c; --green-fg:#7ee787;
+    --red:#f85149;   --red-bg:#4a1218;   --red-fg:#ffb3ad;
+    --amber:#d29922; --amber-bg:#4a3608; --amber-fg:#ffd77a;
+    --blue:#58a6ff;  --blue-bg:#0f2a4a;  --blue-fg:#a5d6ff;
+    --accent:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    display:grid;grid-template-rows:auto 1fr;overflow:hidden;
+  }
+  header{
+    display:flex;align-items:center;gap:16px;padding:8px 16px;
+    border-bottom:1px solid var(--line);background:var(--panel);
+  }
+  header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .sub{color:var(--muted);font-size:14px}
+  header .spacer{flex:1}
+  .conn{font-size:14px;display:flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);display:inline-block}
+  .dot.ok{background:var(--green-fg)} .dot.bad{background:var(--red)}
+  #tokenBox{display:flex;gap:6px;align-items:center}
+  #tokenBox input{
+    background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;
+    padding:5px 8px;font-size:14px;width:150px;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  .btn{
+    background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 12px;
+  }
+  .btn:hover{border-color:var(--accent)}
+  main{
+    display:grid;gap:10px;padding:10px;min-height:0;
+    grid-template-columns:540px 1fr;
+    grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);
+  }
+  section{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;min-height:0;display:flex;flex-direction:column;
+  }
+  h2{margin:0 0 8px;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700}
+  h2 b{color:var(--text)}
+
+  /* panel 1 */
+  #provider{grid-row:1}
+  .modeLine{font-size:15px;margin-bottom:8px}
+  .modeLine code{background:var(--blue-bg);color:var(--blue-fg);padding:2px 8px;border-radius:5px;font-weight:700;font-size:16px}
+  #modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;overflow:auto;min-height:0}
+  .mode{
+    text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:8px;
+    padding:5px 8px;line-height:1.2;
+  }
+  .mode:hover{border-color:var(--accent)}
+  .mode .n{display:block;font-weight:700;font-size:16px;font-family:ui-monospace,Consolas,monospace}
+  .mode .d{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+  .mode.active{border-color:var(--accent);background:var(--blue-bg)}
+  .mode{position:relative}
+  .mode.active::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--blue-fg)}
+  .mode:disabled{opacity:.6;cursor:wait}
+
+  /* panel 2 */
+  #app{grid-row:1}
+  .appTop{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .appTop select{
+    background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;
+    padding:4px 8px;font-size:16px;
+  }
+  .sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
+  .side{display:flex;flex-direction:column;min-height:0}
+  .side h3{margin:0 0 6px;font-size:15px;font-weight:700}
+  .side h3 small{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px;font-family:ui-monospace,Consolas,monospace}
+  .card{
+    flex:1;min-height:0;border-radius:10px;padding:12px 14px;border:3px solid var(--line);
+    display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden;
+    background:var(--panel2);
+  }
+  .card .big{font-size:30px;font-weight:800;line-height:1.1}
+  .card .mid{font-size:22px;font-weight:700}
+  .card .small{font-size:14.5px;opacity:.95;word-break:break-word}
+  .card .err{font-family:ui-monospace,Consolas,monospace;font-size:17px;font-weight:700;word-break:break-word}
+  .card.ok{background:var(--green-bg);border-color:var(--green);color:var(--green-fg)}
+  .card.bad{background:var(--red-bg);border-color:var(--red);color:var(--red-fg)}
+  .card.warn{background:var(--amber-bg);border-color:var(--amber);color:var(--amber-fg)}
+  .card.info{background:var(--blue-bg);border-color:var(--blue);color:var(--blue-fg)}
+  .card.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red-fg)}
+  .card.idle{color:var(--muted)}
+  .badge{
+    display:inline-block;align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:800;
+    letter-spacing:.5px;text-transform:uppercase;background:var(--green);color:#04130a;
+  }
+  .badge.warn{background:var(--amber);color:#201400}
+  .badge.info{background:var(--blue);color:#02101f}
+  .badge.bad{background:var(--red);color:#2a0504}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+
+  /* panel 3 */
+  #healer{grid-column:1 / -1;grid-row:2}
+  .counters{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .ctr{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 12px;display:flex;align-items:baseline;gap:7px}
+  .ctr b{font-size:22px}
+  .ctr span{font-size:13px;color:var(--muted)}
+  .ctr.healed b{color:var(--green-fg)} .ctr.refused b{color:var(--amber-fg)} .ctr.nd b{color:var(--blue-fg)}
+  .healerBody{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;flex:1;min-height:0}
+  .col{display:flex;flex-direction:column;min-height:0}
+  .col h4{margin:0 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  #log,#fixes{overflow:auto;min-height:0;flex:1;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+  .ev{display:grid;grid-template-columns:64px 138px 1fr;gap:8px;padding:3px 8px;border-bottom:1px solid #1d242c;font-size:14.5px;align-items:baseline}
+  .ev .t{color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-size:13px}
+  .ev .k{font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+  .ev.drift .k{color:var(--red-fg)} .ev.healed .k{color:var(--green-fg)}
+  .ev.heal_rejected .k{color:var(--amber-fg)} .ev.not_drift .k{color:var(--blue-fg)}
+  .ev.adapter_failed .k,.ev.rollback .k{color:var(--amber-fg)} .ev.patch .k{color:var(--blue-fg)}
+  .ev code{background:#222b35;border-radius:4px;padding:0 4px;font-size:13.5px}
+  .empty{padding:10px;color:var(--muted);font-size:14px}
+  .fix{padding:5px 8px;border-bottom:1px solid #1d242c;font-size:14px}
+  .fix.active{background:var(--green-bg)}
+  .fix .h{display:flex;gap:8px;align-items:center;font-weight:800}
+  .fix .tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--green);color:#04130a;text-transform:uppercase}
+  .fix .tag.off{background:#2b333c;color:var(--muted)}
+  .fix .m{color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-word}
+  .fixBar{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .btn.roll{background:var(--amber-bg);border-color:var(--amber);color:var(--amber-fg);font-weight:800;font-size:15px;padding:6px 16px}
+  .btn.roll:hover{background:var(--amber);color:#201400}
+  #toast{font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Living API</h1>
+  <span class="sub">same app · same broken provider · one side survives</span>
+  <span class="spacer"></span>
+  <span class="conn"><span id="dotP" class="dot"></span>provider :9000</span>
+  <span class="conn"><span id="dotX" class="dot"></span>proxy :8000</span>
+  <span id="tokenBox">
+    <input id="tokenInput" type="password" placeholder="admin token" autocomplete="off">
+    <button class="btn" id="tokenSave">Set</button>
+  </span>
+</header>
+
+<main>
+  <!-- 1. PROVIDER -->
+  <section id="provider">
+    <h2>1 · <b>The provider</b> (break it)</h2>
+    <div class="modeLine">Current mode: <code id="curMode">…</code></div>
+    <div id="modes"></div>
+  </section>
+
+  <!-- 2. APP -->
+  <section id="app">
+    <h2>2 · <b>Careem app</b>, side by side</h2>
+    <div class="appTop">
+      <label for="place">Place:</label>
+      <select id="place">
+        <option>DXB-01</option><option>SHJ-07</option><option>AUH-03</option>
+      </select>
+      <button class="btn" id="rerun">Send request again</button>
+    </div>
+    <div class="sides">
+      <div class="side">
+        <h3>WITHOUT Living API <small>:9000/geocode</small></h3>
+        <div id="cardL" class="card idle"><div class="mid">Waiting…</div></div>
+      </div>
+      <div class="side">
+        <h3>WITH Living API <small>:8000/proxy/geocode</small></h3>
+        <div id="cardR" class="card idle"><div class="mid">Waiting…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HEALER -->
+  <section id="healer">
+    <h2>3 · <b>What the healer did</b> <span id="live" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(live, every 1.5 s)</span></h2>
+    <div class="counters" id="counters"></div>
+    <div class="healerBody">
+      <div class="col"><h4>Event log (newest first)</h4><div id="log"></div></div>
+      <div class="col">
+        <h4>Saved fixes</h4>
+        <div id="fixes"></div>
+        <div class="fixBar"><button class="btn roll" id="rollback">Roll back</button><span id="toast"></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const PROVIDER = "http://localhost:9000";
+const PROXY    = "http://localhost:8000";
+const ENDPOINT = "GET /geocode";
+
+const MODE_INFO = {
+  none:        "Original shape. Passes through.",
+  rename:      "city → province. Heal.",
+  nest:        "lat, lng moved into location. Heal.",
+  type:        "distance_km becomes text \"12.93\". Heal.",
+  unit:        "distance_km → distance_m (metres). Heal ×0.001.",
+  combo:       "Rename + nest + metres. Heal.",
+  remove:      "city deleted. Refuse (502).",
+  ambiguous:   "city → province AND locality. Refuse.",
+  decoy:       "city → town, plus fake city_code. Heal.",
+  silent_unit: "Same name, but metres. Heal.",
+  auth:        "401 expired key. Not drift.",
+  outage:      "503 server down. Not drift."
+};
+const DEFAULT_MODES = Object.keys(MODE_INFO);
+
+const $ = id => document.getElementById(id);
+let currentMode = null;
+let runSeq = 0;
+let busy = false;
+
+/* ---------- token (never in code; kept in sessionStorage) ---------- */
+function getToken(){ try { return sessionStorage.getItem("livingApiToken") || ""; } catch(e){ return ""; } }
+function setToken(v){ try { sessionStorage.setItem("livingApiToken", v); } catch(e){} }
+function authHeaders(){ return { "Authorization": "Bearer " + getToken() }; }
+function renderTokenBox(){
+  const has = !!getToken();
+  $("tokenInput").style.display = has ? "none" : "";
+  $("tokenSave").textContent = has ? "Change token" : "Set";
+}
+$("tokenSave").onclick = () => {
+  const inp = $("tokenInput");
+  if (getToken() && inp.style.display === "none"){ setToken(""); renderTokenBox(); inp.focus(); return; }
+  if (inp.value.trim()){ setToken(inp.value.trim()); inp.value = ""; renderTokenBox(); pollHealer(); }
+};
+$("tokenInput").addEventListener("keydown", e => { if (e.key === "Enter") $("tokenSave").click(); });
+
+/* ---------- the imitated Careem app (client/careem.py) ---------- */
+function careemApp(response, data) {
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${JSON.stringify(data)}`);
+  for (const k of ["city"])        if (typeof data[k] !== "string") throw new Error(`KeyError: '${k}'`);
+  for (const k of ["lat", "lng"])  if (typeof data[k] !== "number") throw new Error(`KeyError: '${k}'`);
+  if (typeof data.distance_km !== "number")
+    throw new Error(`TypeError: distance_km is ${JSON.stringify(data.distance_km)}`);
+  return { city: data.city, fee: (5 + 1.75 * data.distance_km).toFixed(2) };
+}
+
+async function callApp(url){
+  const r = await fetch(url, { cache: "no-store" });
+  let data; const txt = await r.text();
+  try { data = JSON.parse(txt); } catch(e){ data = { raw: txt.slice(0, 200) }; }
+  return { r, data };
+}
+
+/* ---------- card rendering ---------- */
+function setCard(el, cls, parts){
+  el.className = "card " + cls;
+  el.replaceChildren();
+  for (const [tag, text, c] of parts){
+    const d = document.createElement("div");
+    d.className = c; d.textContent = text; el.appendChild(d);
+  }
+}
+function badge(el, text, cls){
+  const b = document.createElement("span");
+  b.className = "badge " + (cls || ""); b.textContent = text;
+  el.insertBefore(b, el.firstChild);
+}
+
+function renderLeft(res){
+  const el = $("cardL");
+  if (res.netError){
+    return setCard(el, "bad", [["d","✗ Provider unreachable","big"],["d",res.netError,"small"]]);
+  }
+  try {
+    const out = careemApp(res.r, res.data);
+    const absurd = Number(out.fee) > 1000;       // silent_unit: no crash, but nonsense
+    if (absurd){
+      setCard(el, "wrong", [["d","⚠ " + out.city,"mid"],["d","Fee: AED " + out.fee,"big"],
+        ["d","No crash, but the fee is WRONG (distance in metres).","small"]]);
+      badge(el, "Silently wrong", "bad");
+    } else {
+      setCard(el, "ok", [["d","✓ " + out.city,"mid"],["d","Fee: AED " + out.fee,"big"]]);
+    }
+  } catch(e){
+    setCard(el, "bad", [["d","✗ App crashed","big"],["d",e.message,"err"]]);
+  }
+}
+
+function renderRight(res){
+  const el = $("cardR");
+  if (res.netError){
+    return setCard(el, "bad", [["d","✗ Proxy unreachable","big"],["d",res.netError,"small"]]);
+  }
+  const { r, data } = res;
+  const healed   = r.headers.get("X-Living-API-Healed");
+  const category = r.headers.get("X-Living-API-Category");
+  const repaired = r.headers.get("X-Living-API-Request-Repaired");
+
+  if (r.status === 502 && data && data.error === "upstream_schema_drift"){
+    const reason = (data.detail && data.detail.reason) || "unknown";
+    setCard(el, "warn", [["d","Refused to guess","big"],
+      ["d","Reason: " + reason,"mid"],
+      ["d","The data is gone. Failing loudly beats inventing a value. (HTTP 502)","small"]]);
+    return badge(el, "Safe refusal", "warn");
+  }
+  if (category === "auth" || category === "server_error"){
+    setCard(el, "info", [["d","Provider problem, not drift","big"],
+      ["d","Passed through untouched: HTTP " + r.status + " (" + category + ")","mid"],
+      ["d", typeof data.detail === "string" ? data.detail : JSON.stringify(data),"small"]]);
+    return badge(el, "Not drift", "info");
+  }
+  try {
+    const out = careemApp(r, data);
+    const absurd = Number(out.fee) > 1000;
+    setCard(el, absurd ? "wrong" : "ok", [["d","✓ " + out.city,"mid"],["d","Fee: AED " + out.fee,"big"]]);
+    if (healed) badge(el, "Healed by fix #" + healed, "");
+    if (repaired) {
+      const s = document.createElement("div"); s.className = "small";
+      s.textContent = "Request was also repaired."; el.appendChild(s);
+    }
+  } catch(e){
+    setCard(el, "bad", [["d","✗ App crashed","big"],["d",e.message,"err"]]);
+  }
+}
+
+/* ---------- run both requests ---------- */
+async function runBoth(){
+  const my = ++runSeq;
+  const place = encodeURIComponent($("place").value);
+  const get = async url => { try { return await callApp(url); } catch(e){ return { netError: String(e.message || e) }; } };
+  const [L, R] = await Promise.all([
+    get(`${PROVIDER}/geocode?place_id=${place}`),
+    get(`${PROXY}/proxy/geocode?place_id=${place}`)
+  ]);
+  if (my !== runSeq) return;               // a newer run superseded this one
+  renderLeft(L); renderRight(R);
+  pollHealer();                            // show the effect in panel 3 straight away
+}
+$("place").onchange = runBoth;
+$("rerun").onclick = runBoth;
+
+/* ---------- panel 1: provider modes ---------- */
+function renderModes(modes){
+  const box = $("modes"); box.replaceChildren();
+  for (const m of modes){
+    const b = document.createElement("button");
+    b.className = "mode"; b.dataset.mode = m;
+    b.innerHTML = '<span class="n"></span><span class="d"></span>';
+    b.querySelector(".n").textContent = m;
+    b.querySelector(".d").textContent = MODE_INFO[m] || "";
+    b.onclick = () => setMode(m);
+    box.appendChild(b);
+  }
+  markMode();
+}
+function markMode(){
+  $("curMode").textContent = currentMode == null ? "…" : currentMode;
+  for (const b of $("modes").children) b.classList.toggle("active", b.dataset.mode === currentMode);
+}
+async function loadModes(){
+  try {
+    const r = await fetch(`${PROVIDER}/admin/drift`, { cache: "no-store" });
+    const d = await r.json();
+    currentMode = d.mode; renderModes(d.modes || DEFAULT_MODES);
+    dot("dotP", true);
+  } catch(e){
+    dot("dotP", false); renderModes(DEFAULT_MODES);
+    $("curMode").textContent = "provider offline";
+  }
+}
+async function setMode(m){
+  if (busy) return; busy = true;
+  for (const b of $("modes").children) b.disabled = true;
+  try {
+    const r = await fetch(`${PROVIDER}/admin/drift`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: m })
+    });
+    const d = await r.json();
+    currentMode = d.mode || m; dot("dotP", true);
+  } catch(e){ dot("dotP", false); }
+  for (const b of $("modes").children) b.disabled = false;
+  busy = false; markMode();
+  await runBoth();
+}
+
+/* ---------- panel 3 ---------- */
+function dot(id, ok){ const d = $(id); d.classList.toggle("ok", ok); d.classList.toggle("bad", !ok); }
+function hhmmss(ts){ return new Date(ts * 1000).toLocaleTimeString("en-GB"); }
+function code(t){ const c = document.createElement("code"); c.textContent = t; return c; }
+function fragment(...xs){
+  const f = document.createDocumentFragment();
+  for (const x of xs) f.append(typeof x === "string" ? document.createTextNode(x) : x);
+  return f;
+}
+function mapLabel(m){
+  let s = `${m.target} ← ${m.source}`;
+  if (m.transform && m.transform !== "identity") s += ` (×${m.factor})`;
+  return s;
+}
+function describeEvent(ev){
+  const d = ev.detail || {};
+  switch (ev.kind){
+    case "drift": {
+      const errs = (d.errors || []).map(e => {
+        const what = e.kind === "magnitude" ? "value jumped (units changed?)" : e.kind;
+        return fragment(code(e.field), " ", what);
+      });
+      const f = fragment("Provider changed: ");
+      errs.forEach((e, i) => { if (i) f.append(", "); f.append(e); });
+      if (!errs.length) f.append(JSON.stringify(d));
+      return f;
+    }
+    case "healed": {
+      const ms = d.mappings || [];
+      const f = fragment("Fixed: ");
+      ms.filter(m => m.source !== m.target || m.transform !== "identity").forEach((m, i) => {
+        if (i) f.append(", "); f.append(code(mapLabel(m)));
+      });
+      if (!ms.length) f.append("saved adapter applied");
+      const conf = ms.length ? Math.min(...ms.map(m => m.confidence ?? 1)) : null;
+      if (conf != null) f.append(` (confidence ${conf.toFixed(2)})`);
+      return f;
+    }
+    case "heal_rejected":
+      return fragment("Refused: not confident enough", d.reason ? " (" + d.reason + ")" : "");
+    case "not_drift":
+      return fragment("Provider error (", code(String(d.category || d.status)), "), left alone");
+    case "adapter_failed":
+      return fragment("A saved fix", d.adapter != null ? " (#" + d.adapter + ")" : "", " stopped working");
+    case "rollback":
+      return fragment("Rolled back to fix #", String(d.to ?? "?"));
+    case "patch":
+      return fragment("Permanent fix written for developers", d.file ? " (" + d.file + ")" : "");
+    default:
+      return fragment(ev.kind + " " + JSON.stringify(d));
+  }
+}
+function renderEvents(list){
+  const box = $("log"); box.replaceChildren();
+  if (!list.length){ box.innerHTML = '<div class="empty">No events yet.</div>'; return; }
+  for (const ev of list){
+    const row = document.createElement("div"); row.className = "ev " + ev.kind;
+    const t = document.createElement("span"); t.className = "t"; t.textContent = hhmmss(ev.ts);
+    const k = document.createElement("span"); k.className = "k"; k.textContent = ev.kind.replace("_", " ");
+    const d = document.createElement("span"); d.append(describeEvent(ev));
+    row.append(t, k, d); box.appendChild(row);
+  }
+}
+function renderStats(s){
+  const items = [
+    ["requests", s.requests, ""], ["passed", s.passed, ""], ["healed", s.healed, "healed"],
+    ["refused", s.failed, "refused"], ["not drift", s.not_drift, "nd"]
+  ];
+  const box = $("counters"); box.replaceChildren();
+  for (const [label, v, cls] of items){
+    const c = document.createElement("div"); c.className = "ctr " + cls;
+    const b = document.createElement("b"); b.textContent = v ?? 0;
+    const sp = document.createElement("span"); sp.textContent = label;
+    c.append(b, sp); box.appendChild(c);
+  }
+}
+function renderFixes(list){
+  const box = $("fixes"); box.replaceChildren();
+  if (!list.length){ box.innerHTML = '<div class="empty">No fixes saved yet.</div>'; return; }
+  for (const a of list){
+    const d = document.createElement("div"); d.className = "fix" + (a.active ? " active" : "");
+    const h = document.createElement("div"); h.className = "h";
+    const n = document.createElement("span"); n.textContent = "#" + a.id;
+    const tag = document.createElement("span"); tag.className = "tag" + (a.active ? "" : " off");
+    tag.textContent = a.active ? "active" : "inactive";
+    h.append(n, tag);
+    const m = document.createElement("div"); m.className = "m";
+    m.textContent = (a.mappings || []).map(mapLabel).join(", ");
+    d.append(h, m); box.appendChild(d);
+  }
+}
+
+let polling = false;
+async function pollHealer(){
+  if (polling) return; polling = true;
+  try {
+    const h = authHeaders();
+    const [s, e, a] = await Promise.all([
+      fetch(`${PROXY}/admin/stats`, { headers: h, cache: "no-store" }),
+      fetch(`${PROXY}/admin/events?limit=20`, { headers: h, cache: "no-store" }),
+      fetch(`${PROXY}/admin/adapters`, { headers: h, cache: "no-store" })
+    ]);
+    dot("dotX", true);
+    if (s.status === 401 || e.status === 401 || a.status === 401){
+      $("log").innerHTML = '<div class="empty">Enter the admin token (top right) to see the live log.</div>';
+      $("tokenInput").style.display = ""; $("tokenSave").textContent = "Set";
+      return;
+    }
+    renderStats(await s.json());
+    renderEvents(await e.json());
+    renderFixes(await a.json());
+  } catch(err){
+    dot("dotX", false);
+  } finally { polling = false; }
+}
+
+$("rollback").onclick = async () => {
+  const t = $("toast"); t.textContent = "Rolling back…";
+  try {
+    const r = await fetch(`${PROXY}/admin/rollback?endpoint=${encodeURIComponent(ENDPOINT)}`,
+      { method: "POST", headers: authHeaders() });
+    t.textContent = r.ok ? "Rolled back to the previous fix." : "Roll back failed (HTTP " + r.status + ").";
+  } catch(e){ t.textContent = "Roll back failed: proxy unreachable."; }
+  setTimeout(() => { t.textContent = ""; }, 4000);
+  pollHealer(); runBoth();
+};
+
+/* ---------- boot ---------- */
+(async function(){
+  renderTokenBox();
+  if (!getToken()){
+    // ask once; the token only ever lives in sessionStorage
+    const v = (typeof prompt === "function") ? prompt("Admin token for the Living API demo:") : "";
+    if (v && v.trim()){ setToken(v.trim()); renderTokenBox(); }
+  }
+  await loadModes();
+  await runBoth();
+  setInterval(pollHealer, 1500);
+  setInterval(() => { if (!busy) fetch(`${PROVIDER}/admin/drift`, {cache:"no-store"}).then(r=>r.json()).then(d=>{ if (d.mode !== currentMode){ currentMode = d.mode; markMode(); } dot("dotP", true); }).catch(()=>dot("dotP", false)); }, 3000);
+})();
+</script>
+</body>
+</html>
