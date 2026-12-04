@@ -13,10 +13,13 @@ Drift modes (POST /admin/drift {"mode": ...}):
   silent_unit distance_km keeps its name but is now in metres (passes a pure shape check!)
   relabel    distance_km -> route_length_km, sent as text "12.93": the rule engine cannot link the names,
              so in hybrid mode this is the change the language model has to work out
+  custom     rename ONE field to a name typed on the demo page, optionally sent as text:
+             {"mode": "custom", "field": "distance_km", "name": "route_length_km", "as_text": true}
   auth       401 - a credential problem, NOT drift (must not be "healed")
   outage     503 - a server problem, NOT drift
 """
 import os
+import re
 
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,7 +29,9 @@ app = FastAPI(title="Mock Maps upstream")
 # Demo-only fake provider: let a local demo page call it (and flip drift modes) from the browser.
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("MOCK_CORS_ORIGINS", "*").split(","),
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
-STATE = {"mode": "none"}
+STATE = {"mode": "none", "custom": None}
+FIELDS = ("city", "lat", "lng", "distance_km")
+NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,39}$")
 CITIES = {"DXB-01": ("Dubai", 25.2048, 55.2708), "SHJ-07": ("Sharjah", 25.3463, 55.4209),
           "AUH-03": ("Abu Dhabi", 24.4539, 54.3773)}
 
@@ -51,6 +56,10 @@ def render(place_id: str, mode: str) -> dict:
     if mode == "decoy":
         c = base.pop("city")
         base["town"], base["city_code"] = c, place_id.split("-")[0]
+    if mode == "custom" and STATE["custom"]:
+        c = STATE["custom"]
+        v = base.pop(c["field"])
+        base[c["name"]] = (f"{v:.2f}" if isinstance(v, float) else str(v)) if c["as_text"] else v
     if mode == "relabel":
         base["route_length_km"] = f"{base.pop('distance_km'):.2f}"
     if mode == "silent_unit":
@@ -68,19 +77,31 @@ def geocode(place_id: str = Query("DXB-01")):
 
 
 MODES = ["none", "rename", "nest", "type", "unit", "combo", "remove", "ambiguous", "decoy", "silent_unit",
-         "relabel", "auth", "outage"]
+         "relabel", "auth", "outage"]          # plus "custom", set from the page's "try your own" box
 
 
 @app.post("/admin/drift")
 def set_drift(body: dict):
     mode = body.get("mode", "none")
+    if mode == "custom":
+        field, name = body.get("field"), str(body.get("name", "")).strip()
+        if field not in FIELDS:
+            return JSONResponse({"detail": f"field must be one of {list(FIELDS)}"}, status_code=400)
+        if not NAME.match(name):
+            return JSONResponse({"detail": "name: letters, digits and _ only, up to 40, not starting with a digit"},
+                                status_code=400)
+        if name == field or name in FIELDS or name == "place_id":
+            return JSONResponse({"detail": f"'{name}' is already a field; pick a new name"}, status_code=400)
+        STATE["custom"] = {"field": field, "name": name, "as_text": bool(body.get("as_text"))}
+        STATE["mode"] = "custom"
+        return {"mode": "custom", "custom": STATE["custom"]}
     if mode not in MODES:
         return JSONResponse({"detail": f"unknown mode; use one of {MODES}"}, status_code=400)
     STATE["mode"] = mode
-    return STATE
+    return {"mode": mode}
 
 
 @app.get("/admin/drift")
 def get_drift():
     """Current mode and all modes, so a demo page can build its buttons."""
-    return {"mode": STATE["mode"], "modes": MODES}
+    return {"mode": STATE["mode"], "modes": MODES, "custom": STATE["custom"]}

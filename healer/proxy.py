@@ -454,8 +454,16 @@ def credentials():
 @app.get("/admin/stats", dependencies=admin)
 def stats():
     h = STATS["heal_ms"]
+    from . import llm
+    try:
+        eng = llm.engine()
+    except Exception:  # noqa: BLE001 - a misconfigured engine is reported, not raised, here
+        eng = "unavailable"
     return {**{k: v for k, v in STATS.items() if k != "heal_ms"},
-            "heals": len(h), "avg_heal_ms": round(sum(h) / len(h), 1) if h else None}
+            "heals": len(h), "avg_heal_ms": round(sum(h) / len(h), 1) if h else None,
+            "config": {"engine": eng, "min_confidence": MIN_CONF, "approval_below": APPROVAL_BELOW,
+                       "rules_first": os.getenv("HEALER_RULES_FIRST", "1").lower() not in ("0", "false", "no", "off"),
+                       "samples": llm.samples()}}
 
 
 @app.get("/admin/events", dependencies=admin)

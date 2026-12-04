@@ -281,9 +281,15 @@ def llm_mapping(contract, broken, payload, last_good, model: str | None = None, 
         conf = 0.0 if key[0] is None or key[2] is None else min(agreement, max(0.0, model_conf))
         m = {**winners[0], "confidence": round(conf, 3), "agreement": round(agreement, 3),
              "model_confidence": round(model_conf, 3), "samples": k,
+             "votes": [{"source": src, "transform": tr, "factor": f, "n": c}
+                       for (src, tr, f), c in counts.most_common(4)],
+             "failed_samples": k - len(votes),
+             "checks": [],                      # what the code checked, in order: for the demo's decision view
              "rationale": (f"{n}/{k} samples agree [votes: {_votes_text(counts)}]; model said {model_conf:.2f}. "
                            f"{winners[0].get('rationale', '')}")[:360]}
-        if agreement + 1e-9 < min_agree:
+        ok_agree = agreement + 1e-9 >= min_agree
+        m["checks"].append({"rule": "answers agree", "ok": ok_agree, "note": f"{n}/{k}" + (", all must agree" if min_agree >= 1 else f", need {min_agree:.0%}")})
+        if not ok_agree:
             m.update(confidence=0.0, rationale=f"only {n}/{k} samples agree (need {min_agree:.2f}); " + m["rationale"])
         r = rules.get(t)
         if r and m["confidence"] > 0 and m.get("source"):
@@ -291,23 +297,38 @@ def llm_mapping(contract, broken, payload, last_good, model: str | None = None, 
             if r.get("source") and r["confidence"] >= 0.75 and rkey != key:
                 m.update(confidence=0.0, rationale=f"independent rule check is confident in '{r['source']}' "
                                                    f"({r['confidence']:.2f}); disagreement goes to a human")
+                m["checks"].append({"rule": "rules don't object", "ok": False,
+                                    "note": f"rules are sure it is {r['source']}"})
             elif str(r.get("rationale", "")).startswith("ambiguous"):
                 # Kept even when the rules' best pick equals the model's: the doubt may be about that very
                 # pick (tests/test_llm.py::test_crosscheck_caps_when_rules_see_two_candidates).
                 m.update(confidence=min(m["confidence"], 0.4), rationale="rule check sees two credible sources; "
                                                                          + m["rationale"])
+                m["checks"].append({"rule": "rules don't object", "ok": False, "note": "two fields could fit"})
+            else:
+                m["checks"].append({"rule": "rules don't object", "ok": True, "note": ""})
         result.append(m)
 
     used = Counter(m["source"] for m in result if m.get("source"))
     for m in result:
-        if m.get("source") and used[m["source"]] > 1:
+        if not m.get("source"):
+            continue
+        checks = m.setdefault("checks", [])
+        if used[m["source"]] > 1:
             m.update(confidence=0.0, rationale=f"source '{m['source']}' proposed for two fields (code rule)")
-        elif m.get("source") and names.suspicious(m["source"]):
+            checks.append({"rule": "one field per source", "ok": False, "note": f"{m['source']} used twice"})
+        elif names.suspicious(m["source"]):
             m.update(confidence=0.0, rationale="look-alike (non-ASCII) field name; never matched automatically "
                                                "(code rule)")
+            checks.append({"rule": "plain field name", "ok": False, "note": "look-alike characters"})
         elif m.get("confidence", 0) > 0 and not _scale_allowed(m, contract, broken, payload, last_good):
             m.update(confidence=0.0, rationale=f"unit conversion x{m.get('factor')} is not a known linear "
                                                "conversion or an observed scale change; needs a human (code rule)")
+            checks.append({"rule": "unit conversion is known", "ok": False, "note": f"x{m.get('factor')}"})
+        else:
+            checks.append({"rule": "one field per source", "ok": True, "note": ""})
+            if m.get("transform") == "scale":
+                checks.append({"rule": "unit conversion is known", "ok": True, "note": f"x{m.get('factor')}"})
     return result
 
 
@@ -347,16 +368,32 @@ def _rules_first(contract, broken, payload, last_good, eng) -> tuple[list[dict],
     kept = kept + human                      # no model call for what only a human can settle
     rest = [e for e in broken if e["field"] not in done and e["field"] not in skip]
     if not rest:
+        for m in kept:
+            m["decided_by"] = "rules" if m.get("source") else "code"
         return kept, "rules"
     try:
         asked = llm_mapping(contract, rest, payload, last_good, eng=eng)
     except Exception as e:  # noqa: BLE001
         print(f"[reasoner] {eng} failed: {e}")
-        return kept + _refuse(_targets(rest), f"{eng} failed: {str(e)[:120]}"), f"rules+{eng}-error"
+        for m in kept:
+            m["decided_by"] = "rules" if m.get("source") else "code"
+        failed = _refuse(_targets(rest), f"{eng} failed: {str(e)[:120]}")
+        for m in failed:
+            m["decided_by"] = "model"
+        return kept + failed, f"rules+{eng}-error"
     used = {m["source"] for m in kept if m.get("source")}
+    view = {m["target"]: m for m in rules}
+    for m in kept:
+        m["decided_by"] = "rules" if m.get("source") else "code"
     for m in asked:
+        m["decided_by"] = "model"
+        r = view.get(m["target"])
+        if r:
+            m["rules_view"] = {"source": r.get("source"), "confidence": r.get("confidence")}
         if m.get("source") and m["source"] in used:
             m.update(confidence=0.0, rationale=f"source '{m['source']}' already used by the rules (code rule)")
+            m.setdefault("checks", []).append({"rule": "one field per source", "ok": False,
+                                               "note": f"rules already used {m['source']}"})
     return kept + asked, (f"rules+{eng}" if any(m.get("source") for m in kept) else eng)
 
 

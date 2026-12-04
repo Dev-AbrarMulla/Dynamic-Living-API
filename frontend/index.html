@@ -44,7 +44,7 @@
   main{
     display:grid;gap:10px;padding:10px;min-height:0;
     grid-template-columns:540px 1fr;
-    grid-template-rows:minmax(0,0.95fr) minmax(0,1.05fr);
+    grid-template-rows:minmax(0,1.3fr) minmax(0,0.7fr);
   }
   section{
     background:var(--panel);border:1px solid var(--line);border-radius:10px;
@@ -74,6 +74,39 @@
     padding:3px;font-size:13px}
   #moreModes:hover{border-color:var(--accent);color:var(--text)}
 
+  /* try your own change */
+  #custom{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+  #custom h4{margin:0 0 5px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  #custom .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}
+  #custom select,#custom input[type=text]{background:var(--bg);color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:3px 6px;font:14px ui-monospace,Consolas,monospace}
+  #custom input[type=text]{width:150px}
+  #custom label{color:var(--muted);display:flex;gap:4px;align-items:center}
+  #custom .btn{padding:3px 12px;font-weight:700}
+  #custom .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  #customMsg{font-size:13px;color:var(--red-fg)}
+
+  /* how the proxy decided: a 5-step pipeline under the two cards */
+  #trace{display:grid;grid-template-columns:minmax(0,.8fr) 12px minmax(0,1.25fr) 12px minmax(0,1.25fr) 12px minmax(0,1.45fr) 12px minmax(0,.85fr);align-items:stretch;
+    margin-top:8px;height:196px;flex:none}
+  #trace .arr{align-self:center;text-align:center;color:var(--muted);font-size:16px}
+  .step{border:2px solid var(--line);border-radius:9px;padding:5px 8px;background:var(--panel2);overflow:hidden;
+    display:flex;flex-direction:column;min-width:0;transition:border-color .25s,background .25s,opacity .25s}
+  .step .st{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);
+    display:flex;justify-content:space-between;gap:4px}
+  .step .sb{font-size:12.8px;line-height:1.28;margin-top:3px;overflow:hidden}
+  .step .sb div{margin-bottom:2px;word-break:break-word}
+  .step code{background:#222b35;border-radius:4px;padding:0 3px;font-size:12.5px}
+  .step.idle{opacity:.45}
+  .step.skip{opacity:.5;border-style:dashed}
+  .step.ok{border-color:var(--green);background:var(--green-bg)} .step.ok .st{color:var(--green-fg)}
+  .step.warn{border-color:var(--amber);background:var(--amber-bg)} .step.warn .st{color:var(--amber-fg)}
+  .step.info{border-color:var(--blue);background:var(--blue-bg)} .step.info .st{color:var(--blue-fg)}
+  .step.ai{border-color:#a371f7;background:#2a1f45} .step.ai .st{color:#d2b8ff}
+  .step.run{border-color:#a371f7;animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{background:#2a1f45}}
+  .mk-y{color:var(--green-fg);font-weight:800} .mk-n{color:var(--amber-fg);font-weight:800}
+
   /* panel 2 */
   #app{grid-row:1}
   .headRow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -93,7 +126,7 @@
     display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden;
     background:var(--panel2);
   }
-  .card .big{font-size:30px;font-weight:800;line-height:1.1}
+  .card .big{font-size:28px;font-weight:800;line-height:1.1}
   .card .mid{font-size:22px;font-weight:700}
   .card .small{font-size:14.5px;opacity:.95;word-break:break-word}
   .card .fixLine{font-family:ui-monospace,Consolas,monospace;font-size:14px;opacity:.95;word-break:break-word}
@@ -121,6 +154,8 @@
   .ctr span{font-size:13px;color:var(--muted)}
   .ctr.healed b{color:var(--green-fg)} .ctr.refused b{color:var(--amber-fg)} .ctr.nd b{color:var(--blue-fg)}
   .healerBody{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;flex:1;min-height:0}
+  #healer .counters{margin-bottom:6px} #healer h2{margin-bottom:6px}
+  #healer .ctr{padding:1px 10px} #healer .ctr b{font-size:18px}
   .col{display:flex;flex-direction:column;min-height:0}
   .col h4{margin:0 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
   #log,#fixes{overflow:auto;min-height:0;flex:1;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -176,6 +211,19 @@
     <h2>1 · <b>The provider</b> (break it)</h2>
     <div class="modeLine">Current mode: <code id="curMode">…</code></div>
     <div id="modes"></div>
+    <div id="custom">
+      <h4>Try your own change</h4>
+      <div class="row">
+        rename
+        <select id="cField"><option>distance_km</option><option>city</option><option>lat</option><option>lng</option></select>
+        to <input type="text" id="cName" placeholder="new_name" maxlength="40" spellcheck="false">
+        <label><input type="checkbox" id="cText" checked> as text</label>
+        <button class="btn" id="cApply">Apply</button>
+      </div>
+      <div class="hint">Try a synonym (<code>dist_km</code>), a new name (<code>route_length_km</code>) or nonsense
+        (<code>banana</code>). Numbers sent as text can't be matched by value, so only the name counts.</div>
+      <div id="customMsg"></div>
+    </div>
   </section>
 
   <!-- 2. APP -->
@@ -200,6 +248,7 @@
         <div id="cardR" class="card idle"><div class="mid">Waiting…</div></div>
       </div>
     </div>
+    <div id="trace" title="How the proxy decided, for the last request"></div>
   </section>
 
   <!-- 3. HEALER -->
@@ -384,6 +433,8 @@ async function fillFixLine(line, id){
 /* ---------- run both requests ---------- */
 async function runBoth(){
   const my = ++runSeq;
+  const t0 = Date.now() / 1000;
+  traceWorking(my);
   const place = encodeURIComponent($("place").value);
   const get = async url => { try { return await callApp(url); } catch(e){ return { netError: String(e.message || e) }; } };
   const [L, R] = await Promise.all([
@@ -393,6 +444,7 @@ async function runBoth(){
   if (my !== runSeq) return;               // a newer run superseded this one
   renderLeft(L); renderRight(R);
   pollHealer();                            // show the effect in panel 3 straight away
+  traceFrom(R, t0, my);
 }
 $("place").onchange = runBoth;
 $("rerun").onclick = runBoth;
@@ -420,9 +472,12 @@ function renderModes(modes){
   }
   markMode();
 }
+let currentCustom = null;
 function markMode(){
-  $("curMode").textContent = currentMode == null ? "…" : currentMode;
-  if (currentMode && !PRIMARY.includes(currentMode) && !$("modes").classList.contains("showExtra")){
+  $("curMode").textContent = currentMode == null ? "…"
+    : currentMode === "custom" && currentCustom
+      ? `custom: ${currentCustom.field} → ${currentCustom.name}${currentCustom.as_text ? " (text)" : ""}` : currentMode;
+  if (currentMode && currentMode !== "custom" && !PRIMARY.includes(currentMode) && !$("modes").classList.contains("showExtra")){
     const t = $("moreModes"); if (t) t.click();          // an extra change is active: show it
   }
   for (const b of $("modes").querySelectorAll(".mode")) b.classList.toggle("active", b.dataset.mode === currentMode);
@@ -431,7 +486,7 @@ async function loadModes(){
   try {
     const r = await fetch(`${PROVIDER}/admin/drift`, { cache: "no-store" });
     const d = await r.json();
-    currentMode = d.mode; renderModes(d.modes || DEFAULT_MODES);
+    currentMode = d.mode; currentCustom = d.custom || null; renderModes(d.modes || DEFAULT_MODES);
     dot("dotP", true);
   } catch(e){
     dot("dotP", false); renderModes(DEFAULT_MODES);
@@ -452,6 +507,180 @@ async function setMode(m){
   for (const b of $("modes").querySelectorAll(".mode")) b.disabled = false;
   busy = false; markMode();
   await runBoth();
+}
+
+$("cField").onchange = () => { $("cText").checked = $("cField").value !== "city"; };
+$("cName").addEventListener("keydown", e => { if (e.key === "Enter") $("cApply").click(); });
+$("cApply").onclick = async () => {
+  const body = { mode: "custom", field: $("cField").value, name: $("cName").value.trim(), as_text: $("cText").checked };
+  $("customMsg").textContent = "";
+  if (busy) return; busy = true;
+  try {
+    const r = await fetch(`${PROVIDER}/admin/drift`, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                     body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok){ $("customMsg").textContent = d.detail || ("HTTP " + r.status); busy = false; return; }
+    currentMode = "custom"; currentCustom = d.custom; dot("dotP", true);
+  } catch(e){ dot("dotP", false); $("customMsg").textContent = "Provider unreachable."; busy = false; return; }
+  busy = false; markMode();
+  await runBoth();
+};
+
+/* ---------- how the proxy decided: 5 steps under the cards ---------- */
+let CONFIG = null;
+function modelName(){
+  const e = CONFIG && CONFIG.engine;
+  return e === "gemini" ? "Gemini" : e === "anthropic" ? "Claude" : "AI model";
+}
+function modelOn(){ return !!CONFIG && !["heuristic", "unavailable"].includes(CONFIG.engine); }
+function line(...xs){ const d = document.createElement("div"); d.append(fragment(...xs)); return d; }
+function mark(ok){ const s = document.createElement("span"); s.className = ok ? "mk-y" : "mk-n"; s.textContent = ok ? "✓ " : "✗ "; return s; }
+const STEP_TITLES = () => ["1 · Detect", "2 · Rules", "3 · " + modelName(), "4 · Code checks", "5 · Result"];
+function drawTrace(steps, animate){
+  const box = $("trace"); box.replaceChildren();
+  const titles = STEP_TITLES();
+  steps.forEach((st, i) => {
+    if (i){ const a = document.createElement("div"); a.className = "arr"; a.textContent = "→"; box.appendChild(a); }
+    const el = document.createElement("div"); el.className = "step " + (animate ? "idle" : st.cls);
+    const t = document.createElement("div"); t.className = "st";
+    const tl = document.createElement("span"); tl.textContent = titles[i]; t.appendChild(tl);
+
+    const b = document.createElement("div"); b.className = "sb";
+    for (const l of st.lines || []) b.appendChild(typeof l === "string" ? line(l) : l);
+    el.append(t, b); el.title = b.textContent; box.appendChild(el);
+    if (animate) setTimeout(() => { el.className = "step " + st.cls; }, 140 * i);
+  });
+}
+function traceWorking(my){
+  drawTrace([{ cls: "run", lines: ["checking the response…"] }, { cls: "idle" }, { cls: "idle" }, { cls: "idle" },
+             { cls: "idle" }], false);
+  setTimeout(() => {                        // the rules answer in milliseconds: a long wait means the model is thinking
+    if (my !== runSeq || !modelOn() || !document.querySelector("#trace .step.run")) return;
+    drawTrace([{ cls: "warn", lines: ["the response changed"] }, { cls: "warn", lines: ["not sure about a field…"] },
+               { cls: "run", lines: [`asking ${modelName()} ${CONFIG.samples} times…`] }, { cls: "idle" }, { cls: "idle" }],
+              false);
+  }, 900);
+}
+const skip = txt => ({ cls: "skip", lines: [txt] });
+function pct(x){ return Number(x ?? 0).toFixed(2); }
+async function traceFrom(res, t0, my){
+  try { await traceSteps(res, t0, my); }
+  catch(err){ console.warn("trace", err); traceFallback(res); }
+}
+function traceFallback(res){
+  const ok = res.r && res.r.ok;
+  drawTrace([{ cls: "warn", lines: ["the response changed"] }, skip("see panel 3"), skip("see panel 3"), skip("see panel 3"),
+             { cls: ok ? "ok" : "warn", lines: [ok ? "served ✓" : "refused · " + (res.r ? res.r.status : "?")] }], false);
+}
+async function traceSteps(res, t0, my){
+  if (res.netError) return drawTrace([skip("—"), skip("—"), skip("—"), skip("—"), { cls: "warn", lines: ["proxy unreachable"] }]);
+  const { r, data } = res;
+  const cat = r.headers.get("X-Living-API-Category");
+  if (cat) return drawTrace([{ cls: "info", lines: [`HTTP ${r.status}: a provider problem, not a schema change`] },
+    skip("not needed"), skip("not needed"), skip("nothing to check"),
+    { cls: "info", lines: ["passed through untouched"], tag: String(r.status) }], true);
+  if (r.status === 200 && !r.headers.get("X-Living-API-Healed"))
+    return drawTrace([{ cls: "ok", lines: ["matches the contract and value rules"] }, skip("not needed"),
+      skip("not needed"), skip("nothing to fix"), { cls: "ok", lines: ["served as it came"] }], true);
+  let g = null, groups = [];
+  for (let attempt = 0; attempt < 3 && !g; attempt++){
+    if (attempt) await new Promise(ok => setTimeout(ok, 300));
+    let evs = [];
+    try {
+      const e = await fetch(`${PROXY}/admin/events?limit=250`, { headers: authHeaders(), cache: "no-store" });
+      if (e.ok) evs = await e.json();
+    } catch(err){}
+    if (my !== runSeq) return;
+    groups = groupEvents(evs).filter(x => x.drift);
+    g = groups.find(x => x.ts >= t0 - 2) || groups[0] || null;
+  }
+  if (!g) return traceFallback(res);
+  const detect = { cls: "warn", lines: [line(changeText((g.drift.detail || {}).errors))] };
+  const pick = k => g.evs.find(e => e.kind === k);
+  let e;
+  if ((e = pick("reused")))
+    return drawTrace([detect, skip(`saved fix #${e.detail.adapter} already covers this`), skip("not needed"),
+      { cls: "ok", lines: [line(mark(true), "saved fix re-checked on this response")] },
+      { cls: "ok", lines: ["served", `saved fix #${e.detail.adapter}`] }], true);
+  if ((e = pick("refused_again"))){
+    const why = (e.detail || {}).reason;
+    const same = JSON.stringify((g.drift.detail || {}).errors);
+    const first = groups.find(x => x !== g && JSON.stringify((x.drift.detail || {}).errors) === same &&
+                                   x.evs.some(v => v.kind === "heal_rejected" || v.kind === "held_for_review"));
+    if (first) return traceDecision(first, first.evs.find(v => v.kind === "heal_rejected" || v.kind === "held_for_review"),
+                             `remembered from ${hhmmss(first.ts)}`);
+    return drawTrace([detect, skip("decided a moment ago"), skip("not asked again"),
+      skip(why === "pending_approval" ? "waiting for a human" : "same decision as before"),
+      { cls: "warn", lines: [why === "pending_approval" ? "held for a human" : "refused · 502"] }], true);
+  }
+  e = pick("healed") || pick("held_for_review") || pick("heal_rejected");
+  if (!e) return drawTrace([detect, skip("…"), skip("…"), skip("…"), skip("…")], true);
+  return traceDecision(g, e, "");
+}
+function traceDecision(g, e, note){
+  const detect = { cls: "warn", lines: [line(changeText((g.drift.detail || {}).errors))] };
+  const d = e.detail || {}, ms = d.mappings || [], engine = String(d.engine || "");
+  const rulesOnly = engine === "heuristic" || engine === "rules";
+  const who = m => m.decided_by || (rulesOnly || /^rules/.test(engine) ? "rules" : "model");
+  const min = CONFIG ? CONFIG.min_confidence : 0.6;
+
+  // 2 · rules
+  const rl = [], rm = ms.filter(m => who(m) === "rules"), mm = ms.filter(m => who(m) === "model"),
+        cm = ms.filter(m => who(m) === "code");
+  for (const m of rm) rl.push(line(mark(m.source && m.confidence >= min), code(m.source ? mapLabel(m) : m.target),
+                                   ` ${pct(m.confidence)}`));
+  for (const m of cm) rl.push(line(mark(false), code(m.target), ": a value rule broke, a human must decide"));
+  for (const m of mm){
+    const v = m.rules_view;
+    rl.push(line(code(m.target), v && v.source ? `: best guess ${v.source} ${pct(v.confidence)}, not sure` : ": no idea",
+                 ` → ask ${modelName()}`));
+  }
+  const rulesStep = !rm.length && !cm.length && !mm.some(m => m.rules_view)
+    ? skip("rules-first is off: every field goes to the model")
+    : { cls: mm.length || cm.length || rm.some(m => !(m.source && m.confidence >= min)) ? "warn" : "ok", lines: rl,
+        tag: mm.length ? `${mm.length} handed on` : "" };
+
+  // 3 · model
+  let modelStep;
+  if (mm.length){
+    const ml = [];
+    if (/-error$/.test(engine)) ml.push(line(mark(false), `${modelName()} unavailable: refuse`));
+    for (const m of mm){
+      if (!m.votes){ ml.push(line(code(m.target), ": ", m.rationale || "no answer")); continue; }
+      const vs = m.votes.map(v => `${v.source || "data gone"} ×${v.n}`).join(", ");
+      ml.push(line(code(m.target), ` ← ${vs}`));
+      ml.push(line(`agree ${Math.round(m.agreement * m.samples)}/${m.samples} · says ${pct(m.model_confidence)}`
+                   + ` → ${pct(m.confidence)}`));
+    }
+    modelStep = { cls: "ai", lines: ml, tag: `${(mm[0] && mm[0].samples) || ""} answers` };
+  } else {
+    modelStep = skip(!modelOn() ? "off: rules-only mode" : cm.length && !rm.length ? "not allowed: a human decides"
+                                : "not needed: the rules were sure");
+  }
+
+  // 4 · code checks
+  const cl = [];
+  const seen = new Set();
+  for (const m of ms) for (const c of m.checks || []){
+    const k = c.rule + c.ok; if (seen.has(k)) continue; seen.add(k);
+    cl.push(line(mark(c.ok), c.rule, c.note ? ` · ${c.note}` : ""));
+  }
+  const live = ms.filter(m => m.source);
+  const weakest = ms.length ? Math.min(...ms.map(m => m.confidence ?? 0)) : 0;
+  if (ms.length) cl.push(line(mark(live.length === ms.length && weakest >= min), `confidence ${pct(weakest)} · needs ${pct(min)}`));
+  if (e.kind === "healed") cl.push(line(mark(true), "result fits contract + value rules"));
+  if (e.kind === "heal_rejected" && d.reason === "validation") cl.push(line(mark(false), "result breaks the contract or value rules"));
+  if (e.kind === "held_for_review") cl.push(line(mark(false), d.why === "rolled_back" ? "rolled back before: needs approval"
+                                                             : `below review level ${d.needs}`));
+  const checkStep = { cls: e.kind === "healed" ? "ok" : "warn", lines: cl.length ? cl : ["—"] };
+
+  // 5 · result
+  const resStep = e.kind === "healed"
+    ? { cls: "ok", lines: ["served ✓", `fix #${d.adapter}`, "by " + (byWho(engine) || engine)] }
+    : e.kind === "held_for_review" ? { cls: "warn", lines: ["held for a human", "approve in panel 3"] }
+    : { cls: "warn", lines: ["refused · 502", "no guess served"] };
+  if (note) resStep.lines.push(note);
+  drawTrace([detect, rulesStep, modelStep, checkStep, resStep], true);
 }
 
 /* ---------- panel 3 ---------- */
@@ -477,7 +706,8 @@ function refusalWhy(detail){
   if (!ms.length) return (detail && detail.reason) || "not confident enough";
   const m = ms.reduce((a, b) => ((b.confidence ?? 1) < (a.confidence ?? 1) ? b : a));
   const r = String(m.rationale || "");
-  if (!m.source) return `no field in the new response carries ${m.target}`;
+  if (!m.source) return m.decided_by === "model" ? `${modelName()} found no field that carries ${m.target}`
+                                                 : `no field in the new response carries ${m.target}`;
   if (/^ambiguous|two credible/.test(r)) return `two fields could be ${m.target}; it won't pick one`;
   if (/samples agree \(need/.test(r) || /^only \d/.test(r)) return `the AI's answers disagreed about ${m.target}`;
   if (/code rule/.test(r)) return r.replace(/\s*\(code rule\)/, "");
@@ -736,7 +966,9 @@ async function pollHealer(){
       $("tokenInput").style.display = ""; $("tokenSave").textContent = "Set";
       return;
     }
-    renderStats(await s.json());
+    const st = await s.json();
+    if (st.config){ const first = !CONFIG; CONFIG = st.config; if (first && !$("trace").children.length) drawTrace([{cls:"idle"},{cls:"idle"},{cls:"idle"},{cls:"idle"},{cls:"idle"}], false); }
+    renderStats(st);
     renderEvents(await e.json());
     renderFixes(await a.json(), p.ok ? await p.json() : []);
     const line = document.querySelector("#cardR .fixLine");          // fill it in if the first try missed
@@ -769,6 +1001,7 @@ $("rollback").onclick = async () => {
     if (v && v.trim()){ setToken(v.trim()); renderTokenBox(); }
   }
   await loadModes();
+  await pollHealer();                      // learn the engine first, so step 3 is named correctly
   await runBoth();
   setInterval(pollHealer, 1500);
   setInterval(() => { if (!busy) fetch(`${PROVIDER}/admin/drift`, {cache:"no-store"}).then(r=>r.json()).then(d=>{ if (d.mode !== currentMode){ currentMode = d.mode; markMode(); } dot("dotP", true); }).catch(()=>dot("dotP", false)); }, 3000);

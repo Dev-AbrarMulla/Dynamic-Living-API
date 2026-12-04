@@ -76,3 +76,39 @@ def test_relabel_needs_the_model(monkeypatch):
     assert engine == "gemini" and maps[0]["confidence"] == 0.9
     healed, problems = Registry(":memory:").try_adapter(bad, maps, C, [good], R, {"distance_km": good["distance_km"]})
     assert problems == [] and healed["distance_km"] == good["distance_km"]
+
+
+def test_custom_change_from_the_demo_page():
+    c = TestClient(mock_maps.app)
+    r = c.post("/admin/drift", json={"mode": "custom", "field": "distance_km", "name": "trip_len", "as_text": True})
+    assert r.status_code == 200 and c.get("/admin/drift").json()["custom"]["name"] == "trip_len"
+    body = c.get("/geocode").json()
+    assert "distance_km" not in body and isinstance(body["trip_len"], str) and float(body["trip_len"]) > 0
+    c.post("/admin/drift", json={"mode": "custom", "field": "city", "name": "emirate", "as_text": False})
+    assert c.get("/geocode").json()["emirate"] == "Dubai"
+    for bad in ({"field": "city", "name": "lat"}, {"field": "city", "name": "9x"}, {"field": "city", "name": "a b"},
+                {"field": "place_id", "name": "x"}, {"field": "city", "name": "x" * 41}, {"field": "city", "name": "city"}):
+        assert c.post("/admin/drift", json={"mode": "custom", **bad}).status_code == 400
+    c.post("/admin/drift", json={"mode": "none"})
+
+
+def test_decision_trace_is_recorded(monkeypatch):
+    """The demo's step view reads these fields: who decided, what the rules thought, the votes, the checks."""
+    from healer import llm, reasoner
+    from healer.contract import DEFAULT_CONTRACT as C, violations
+
+    good, bad = mock_maps.render("DXB-01", "none"), mock_maps.render("DXB-01", "combo")
+    bad["route_length_km"] = f"{bad.pop('distance_m') / 1000:.2f}"          # rules can fix all but distance
+    errs = violations(bad, C)
+    answer = {"mappings": [{"target": "distance_km", "source": "route_length_km", "transform": "to_float",
+                            "factor": 1, "confidence": 0.8, "rationale": "renamed"}]}
+    monkeypatch.setattr(llm, "complete_json", lambda *a, **k: answer)
+    maps, engine = reasoner._rules_first(C, errs, bad, good, "gemini")
+    by = {m["target"]: m for m in maps}
+    assert engine == "rules+gemini"
+    assert by["city"]["decided_by"] == "rules"
+    d = by["distance_km"]
+    assert d["decided_by"] == "model" and d["rules_view"]["source"] == "route_length_km"
+    assert d["votes"] == [{"source": "route_length_km", "transform": "to_float", "factor": 1.0, "n": 3}]
+    assert [c["rule"] for c in d["checks"]][:2] == ["answers agree", "rules don't object"]
+    assert all(c["ok"] for c in d["checks"]) and d["confidence"] == 0.8
