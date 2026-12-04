@@ -176,7 +176,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `healer/request_repair.py` | repair of requests the provider started rejecting |
 | `healer/patcher.py` | code patch and pull request generation |
 | `healer/security.py`, `healer/names.py` | upstream allow-list, path guard, credential vault, redaction; name matching |
-| `upstream/mock_maps.py` | demo provider with 12 switchable drift modes |
+| `upstream/mock_maps.py` | demo provider: switchable changes, custom renames, the editable live response, real-API replays |
 | `upstream/scenario_api.py` | scenario provider used by the evaluation |
 | `client/careem.py` | demo client: reads `city`, `lat`, `lng`, `distance_km`, computes a delivery fee |
 | `eval/` | evaluation runners, real-world loader, fake model server, result files and write-ups |
@@ -199,29 +199,43 @@ pip install -r requirements.txt
 python -m pytest -q                   # 151 passed
 .\scripts\start_demo.ps1 -Fresh       # starts provider (:9000), proxy (:8000), demo page (:5500), opens the browser
 ```
-VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
-default; `-Engine gemini` runs the hybrid with Gemini, reading `GEMINI_API_KEY` from `.env`; `-ReviewBelow 0.8`
-turns on human review. The demo admin token is `dev`. Check `http://localhost:8000/health/live` returns
-`{"ok":true}`. Close any old server windows before `-Fresh`: the proxy learns "normal" from the first responses
-it sees, so the provider must be healthy when it starts.
+VS Code activates `.venv` by itself in new terminals once it exists. The demo admin token is `dev`.
 
-**Demo page:** `start_demo.ps1` serves it on `http://localhost:5500` and opens it (token `dev`); `-NoPage` skips
-it. Without the script: `cd frontend; python -m http.server 5500`. The script refuses to start while old demo
-windows are still running.
-Panel 1 breaks the provider, either with a ready-made change or with **"Try your own change"** (rename any field
-to a name the audience suggests). Its **"Edit JSON"** tab shows a fuller, realistic provider response (address, country, ETA, rating: fields the
-app ignores, which also act as distractors) as editable JSON: change
-anything (rename, nest, delete, change a value, several at once) and Send (Ctrl+Enter), or edit
-`upstream/live_response.json` in VS Code and save; broken JSON keeps the last valid version and reports the line.
-Its **"Real APIs"** tab replays 8 real version changes from the
-real-world set (Google Drive v2→v3 `fileSize → size`, NetBox `instance_count → device_count`, two that must be
-refused, and the one our rules get wrong): the proxy learns the old version, the API switches to the new one, and
-the page shows whether the result was right. Real field names, placeholder values; each run is a fresh decision.
-The list only says which field the app reads, so the change is revealed live, and each case is then marked with
-what happened in this run. **Presenter keys:** 1–7 pick the changes, A approves, X rejects, B rolls back. Panel 2 shows the same app with and without the proxy, and under it **how the
-proxy decided**, in five steps: what was detected, what the rules concluded, what the model answered (its votes
-across samples, or "not needed" when the rules were sure), which code checks passed, and the result. Panel 3
-shows one line per change, the saved fixes, any fix waiting for review, and Roll back.
+**Launcher options** (close any old demo windows first; the launcher refuses to start while they run):
+
+| Command | What you get |
+|---|---|
+| `.\scripts\start_demo.ps1 -Fresh` | rules only: no key, no internet, instant |
+| `.\scripts\start_demo.ps1 -Fresh -Engine gemini` | the hybrid: rules first, Gemini for the rest (`GEMINI_API_KEY` in `.env`) |
+| add `-ReviewBelow 0.85` | fixes below 0.85 confidence wait for a person (Approve / Reject) |
+| add `-ModelOnly` | Gemini for every change, for comparison |
+| add `-PrRepo owner/name` | a GitHub pull request for every fix (needs the `gh` CLI, logged in) |
+| add `-NoPage` | servers only, without the demo page |
+
+`-Fresh` forgets saved fixes and patches and resets the edited JSON. The proxy learns "normal" from the first
+responses it sees, so start it while the provider is healthy. Without the launcher:
+`cd frontend; python -m http.server 5500` serves the page.
+
+**The demo page** (`http://localhost:5500`, opened by the launcher):
+
+- **Panel 1, the provider.** Three tabs:
+  - **Changes**: ready-made changes (rename, combo, silent unit change, `relabel` that needs the model, removal,
+    expired key; more behind "More changes") and **Try your own change**, which renames one field to a name the
+    audience suggests.
+  - **Edit JSON**: a realistic provider response (address, country, ETA, rating: fields the app ignores, which
+    also act as distractors). Change anything and Send (Ctrl+Enter), or edit `upstream/live_response.json` in
+    VS Code and save. Broken JSON keeps the last valid version and reports the line; Reset restores the original.
+  - **Real APIs**: 8 real version changes from the real-world set (Google Drive v2→v3 `fileSize → size`, NetBox
+    `instance_count → device_count`, two that must be refused, and the one our rules get wrong). The proxy learns
+    the old version, the API switches to the new one, and the page judges the result against the known answer.
+    The list only names the field the app reads, so the change is revealed live; real field names, placeholder
+    values; every run is a fresh decision.
+- **Panel 2, the app with and without the proxy**, and under it **how the proxy decided** in five steps: what was
+  detected, what the rules concluded, what the model answered (its votes, or "not needed"), which code checks
+  passed, and the result, with how long the fix took.
+- **Panel 3, what the healer did**: one line per change, the fixes waiting for review (Approve / Reject), the
+  saved fixes for the API on screen, Roll back, and a link to each pull request when `-PrRepo` is on.
+- **Presenter keys:** 1–7 pick the changes, A approves, X rejects, B rolls back.
 
 **macOS / Linux**
 ```bash
