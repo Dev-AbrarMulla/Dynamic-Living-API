@@ -44,7 +44,7 @@
   main{
     display:grid;gap:10px;padding:10px;min-height:0;
     grid-template-columns:540px 1fr;
-    grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);
+    grid-template-rows:minmax(0,0.95fr) minmax(0,1.05fr);
   }
   section{
     background:var(--panel);border:1px solid var(--line);border-radius:10px;
@@ -69,14 +69,21 @@
   .mode{position:relative}
   .mode.active::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--blue-fg)}
   .mode:disabled{opacity:.6;cursor:wait}
+  .mode.extra{display:none} #modes.showExtra .mode.extra{display:block}
+  #moreModes{grid-column:1 / -1;background:none;border:1px dashed var(--line);border-radius:8px;color:var(--muted);
+    padding:3px;font-size:13px}
+  #moreModes:hover{border-color:var(--accent);color:var(--text)}
 
   /* panel 2 */
   #app{grid-row:1}
-  .appTop{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .headRow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .headRow h2{margin:0;flex:1}
+  .appTop{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
   .appTop select{
     background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;
-    padding:4px 8px;font-size:16px;
+    padding:2px 6px;font-size:14px;
   }
+  .appTop .btn{padding:2px 10px;font-size:14px}
   .sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
   .side{display:flex;flex-direction:column;min-height:0}
   .side h3{margin:0 0 6px;font-size:15px;font-weight:700}
@@ -89,6 +96,7 @@
   .card .big{font-size:30px;font-weight:800;line-height:1.1}
   .card .mid{font-size:22px;font-weight:700}
   .card .small{font-size:14.5px;opacity:.95;word-break:break-word}
+  .card .fixLine{font-family:ui-monospace,Consolas,monospace;font-size:14px;opacity:.95;word-break:break-word}
   .card .err{font-family:ui-monospace,Consolas,monospace;font-size:17px;font-weight:700;word-break:break-word}
   .card.ok{background:var(--green-bg);border-color:var(--green);color:var(--green-fg)}
   .card.bad{background:var(--red-bg);border-color:var(--red);color:var(--red-fg)}
@@ -136,7 +144,11 @@
   .btn.roll{background:var(--amber-bg);border-color:var(--amber);color:var(--amber-fg);font-weight:800;font-size:15px;padding:6px 16px}
   .btn.roll:hover{background:var(--amber);color:#201400}
   #toast{font-size:13.5px;color:var(--muted)}
-  .ev.held_for_review .k,.ev.rejected_by_reviewer .k{color:var(--amber-fg)} .ev.approved .k{color:var(--green-fg)}
+  .ev.fixed .k,.ev.approved .k{color:var(--green-fg)} .ev.refused .k,.ev.review .k,.ev.rejected .k{color:var(--amber-fg)}
+  .ev.changed .k{color:var(--red-fg)} .ev.manual .k{color:var(--amber-fg)}
+  .ev .arrow{color:var(--muted);margin:0 4px}
+  details.old summary{padding:5px 8px;color:var(--muted);font-size:13.5px;cursor:pointer}
+  details.old .fix{opacity:.7}
   .review{padding:6px 8px;border-bottom:1px solid #1d242c;background:var(--amber-bg)}
   .review .h{font-weight:800;color:var(--amber-fg);font-size:14px}
   .review .m{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;margin:2px 0 5px;word-break:break-word}
@@ -168,13 +180,15 @@
 
   <!-- 2. APP -->
   <section id="app">
-    <h2>2 · <b>Careem app</b>, side by side</h2>
-    <div class="appTop">
-      <label for="place">Place:</label>
-      <select id="place">
-        <option>DXB-01</option><option>SHJ-07</option><option>AUH-03</option>
-      </select>
-      <button class="btn" id="rerun">Send request again</button>
+    <div class="headRow">
+      <h2>2 · <b>Careem app</b>, side by side</h2>
+      <div class="appTop">
+        <label for="place">place</label>
+        <select id="place">
+          <option>DXB-01</option><option>SHJ-07</option><option>AUH-03</option>
+        </select>
+        <button class="btn" id="rerun" title="Send the request again">↻</button>
+      </div>
     </div>
     <div class="sides">
       <div class="side">
@@ -193,9 +207,9 @@
     <h2>3 · <b>What the healer did</b> <span id="live" style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(live, every 1.5 s)</span></h2>
     <div class="counters" id="counters"></div>
     <div class="healerBody">
-      <div class="col"><h4>Event log (newest first)</h4><div id="log"></div></div>
+      <div class="col"><h4>What happened (newest first)</h4><div id="log"></div></div>
       <div class="col">
-        <h4>Waiting for review · saved fixes</h4>
+        <h4 id="fixesHead">Saved fixes</h4>
         <div id="fixes"></div>
         <div class="fixBar"><button class="btn roll" id="rollback">Roll back</button><span id="toast"></span></div>
       </div>
@@ -209,20 +223,23 @@ const PROVIDER = "http://localhost:9000";
 const PROXY    = "http://localhost:8000";
 const ENDPOINT = "GET /geocode";
 
+/* The changes used in the presentation come first; the rest sit behind "More changes". */
 const MODE_INFO = {
-  none:        "Original shape. Passes through.",
-  rename:      "city → province. Heal.",
-  nest:        "lat, lng moved into location. Heal.",
-  type:        "distance_km becomes text \"12.93\". Heal.",
-  unit:        "distance_km → distance_m (metres). Heal ×0.001.",
-  combo:       "Rename + nest + metres. Heal.",
-  remove:      "city deleted. Refuse (502).",
-  ambiguous:   "city → province AND locality. Refuse.",
-  decoy:       "city → town, plus fake city_code. Heal.",
-  silent_unit: "Same name, but metres. Heal.",
-  auth:        "401 expired key. Not drift.",
-  outage:      "503 server down. Not drift."
+  none:        "The original response.",
+  rename:      "city renamed to province.",
+  combo:       "Rename, nesting and metres at once.",
+  silent_unit: "Same name, value now in metres.",
+  relabel:     "distance_km → route_length_km, as text.",
+  remove:      "city deleted.",
+  auth:        "Provider: key expired (401).",
+  nest:        "lat, lng moved into location.",
+  type:        "distance_km sent as text.",
+  unit:        "distance_km → distance_m (metres).",
+  ambiguous:   "city → province and locality.",
+  decoy:       "city → town, plus a city_code.",
+  outage:      "Provider down (503)."
 };
+const PRIMARY = ["none", "rename", "combo", "silent_unit", "relabel", "remove", "auth"];
 const DEFAULT_MODES = Object.keys(MODE_INFO);
 
 const $ = id => document.getElementById(id);
@@ -332,7 +349,12 @@ function renderRight(res){
     const out = careemApp(r, data);
     const absurd = Number(out.fee) > 1000;
     setCard(el, absurd ? "wrong" : "ok", [["d","✓ " + out.city,"mid"],["d","Fee: AED " + out.fee,"big"]]);
-    if (healed) badge(el, "Healed by fix #" + healed, "");
+    if (healed){
+      badge(el, "Healed by fix #" + healed, "");
+      const line = document.createElement("div"); line.className = "fixLine"; line.dataset.id = healed;
+      el.appendChild(line);
+      fillFixLine(line, Number(healed));
+    }
     if (repaired) {
       const s = document.createElement("div"); s.className = "small";
       s.textContent = "Request was also repaired."; el.appendChild(s);
@@ -340,6 +362,20 @@ function renderRight(res){
   } catch(e){
     setCard(el, "bad", [["d","✗ App crashed","big"],["d",e.message,"err"]]);
   }
+}
+
+/* the fix behind a healed response, in one line: "city ← province · by rules" */
+let ADAPTERS = {};
+function changedOnly(ms){ return (ms || []).filter(m => m.source !== m.target || m.transform !== "identity"); }
+async function fillFixLine(line, id){
+  if (!ADAPTERS[id]){
+    try {
+      const r = await fetch(`${PROXY}/admin/adapters`, { headers: authHeaders(), cache: "no-store" });
+      if (r.ok) for (const a of await r.json()) ADAPTERS[a.id] = a;
+    } catch(e){}
+  }
+  const a = ADAPTERS[id]; if (!a) return;
+  line.textContent = "Fixed: " + changedOnly(a.mappings).map(mapLabel).join(", ") + "  ·  by " + (byWho(a.engine) || a.engine);
 }
 
 /* ---------- run both requests ---------- */
@@ -361,20 +397,32 @@ $("rerun").onclick = runBoth;
 /* ---------- panel 1: provider modes ---------- */
 function renderModes(modes){
   const box = $("modes"); box.replaceChildren();
-  for (const m of modes){
+  const ordered = [...PRIMARY.filter(m => modes.includes(m)), ...modes.filter(m => !PRIMARY.includes(m))];
+  const extras = ordered.filter(m => !PRIMARY.includes(m));
+  for (const m of ordered){
     const b = document.createElement("button");
-    b.className = "mode"; b.dataset.mode = m;
+    b.className = "mode" + (PRIMARY.includes(m) ? "" : " extra"); b.dataset.mode = m;
     b.innerHTML = '<span class="n"></span><span class="d"></span>';
     b.querySelector(".n").textContent = m;
     b.querySelector(".d").textContent = MODE_INFO[m] || "";
     b.onclick = () => setMode(m);
     box.appendChild(b);
+    if (m === PRIMARY[PRIMARY.length - 1] && extras.length){
+      const t = document.createElement("button"); t.id = "moreModes";
+      t.textContent = `More changes (${extras.length}) ▾`;
+      t.onclick = () => { const on = box.classList.toggle("showExtra");
+                          t.textContent = `${on ? "Fewer" : "More"} changes (${extras.length}) ${on ? "▴" : "▾"}`; };
+      box.appendChild(t);
+    }
   }
   markMode();
 }
 function markMode(){
   $("curMode").textContent = currentMode == null ? "…" : currentMode;
-  for (const b of $("modes").children) b.classList.toggle("active", b.dataset.mode === currentMode);
+  if (currentMode && !PRIMARY.includes(currentMode) && !$("modes").classList.contains("showExtra")){
+    const t = $("moreModes"); if (t) t.click();          // an extra change is active: show it
+  }
+  for (const b of $("modes").querySelectorAll(".mode")) b.classList.toggle("active", b.dataset.mode === currentMode);
 }
 async function loadModes(){
   try {
@@ -389,7 +437,7 @@ async function loadModes(){
 }
 async function setMode(m){
   if (busy) return; busy = true;
-  for (const b of $("modes").children) b.disabled = true;
+  for (const b of $("modes").querySelectorAll(".mode")) b.disabled = true;
   try {
     const r = await fetch(`${PROVIDER}/admin/drift`, {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -398,7 +446,7 @@ async function setMode(m){
     const d = await r.json();
     currentMode = d.mode || m; dot("dotP", true);
   } catch(e){ dot("dotP", false); }
-  for (const b of $("modes").children) b.disabled = false;
+  for (const b of $("modes").querySelectorAll(".mode")) b.disabled = false;
   busy = false; markMode();
   await runBoth();
 }
@@ -496,22 +544,103 @@ function describeEvent(ev){
     case "adapter_failed":
       return fragment("A saved fix", d.adapter != null ? " (#" + d.adapter + ")" : "", " stopped working");
     case "rollback":
-      return fragment("Rolled back to fix #", String(d.to ?? "?"));
+      return d.to == null ? fragment("Rolled back: no earlier fix, so this change gets a fresh decision")
+                          : fragment("Rolled back to fix #", String(d.to));
     case "patch":
       return fragment("Permanent fix written for developers", d.file ? " (" + d.file + ")" : "");
     default:
       return fragment(ev.kind + " " + JSON.stringify(d));
   }
 }
+/* what changed, in a few words */
+function changeText(errors){
+  const by = {};
+  for (const e of errors || []) (by[e.kind] = by[e.kind] || []).push(e);
+  const parts = [];
+  if (by.missing) parts.push(fragment(...by.missing.flatMap((e, i) => [i ? ", " : "", code(e.field)]), " missing"));
+  for (const e of by.type || [])      parts.push(fragment(code(e.field), " has a new type"));
+  for (const e of by.magnitude || []) parts.push(fragment(code(e.field), " jumped" + (e.factor ? ` ×${1 / e.factor}` : "")));
+  for (const e of by.sign || [])      parts.push(fragment(code(e.field), " flipped sign"));
+  for (const e of by.range || [])     parts.push(fragment(code(e.field), " outside its limits"));
+  for (const e of by.unstable || [])  parts.push(fragment(code(e.field), ` changed for the same request (${e.was} → ${e.value})`));
+  const f = fragment();
+  parts.forEach((p, i) => { if (i) f.append("; "); f.append(p); });
+  return f;
+}
+/* one row per provider change: what changed → what the proxy did */
+function outcome(evs){
+  const pick = k => evs.find(e => e.kind === k);
+  const patch = pick("patch") ? " · patch written" : "";
+  let e;
+  if ((e = pick("healed"))){
+    const d = e.detail || {}, ms = changedOnly(d.mappings);
+    const conf = (d.mappings || []).length ? Math.min(...d.mappings.map(m => m.confidence ?? 1)) : null;
+    const f = fragment("fixed: ");
+    ms.forEach((m, i) => { if (i) f.append(", "); f.append(code(mapLabel(m))); });
+    if (conf != null) f.append(` (confidence ${conf.toFixed(2)})`);
+    const w = whoTag(d.engine); if (w) f.append(" ", w);
+    f.append(patch);
+    return ["fixed", "fixed", f];
+  }
+  if ((e = pick("held_for_review"))){
+    const d = e.detail || {};
+    const f = fragment("held for a human: ");
+    changedOnly(d.mappings).forEach((m, i) => { if (i) f.append(", "); f.append(code(mapLabel(m))); });
+    f.append(` (confidence ${Number(d.weakest_confidence).toFixed(2)}, needs ${d.needs})`);
+    const w = whoTag(d.engine); if (w) f.append(" ", w);
+    return ["review", "review", f];
+  }
+  if ((e = pick("heal_rejected"))){
+    const f = fragment("refused: ", refusalWhy(e.detail || {}));
+    const w = whoTag((e.detail || {}).engine); if (w) f.append(" ", w);
+    return ["refused", "refused", f];
+  }
+  if ((e = pick("reused")))  return ["fixed", "fixed", fragment(`same change as before: saved fix #${e.detail.adapter} reused`)];
+  if ((e = pick("refused_again"))){
+    const r = (e.detail || {}).reason;
+    return r === "pending_approval" ? ["review", "review", fragment("still waiting for a human")]
+         : r === "rejected_by_reviewer" ? ["refused", "refused", fragment("refused: a reviewer rejected this fix")]
+         : ["refused", "refused", fragment("refused again (decided a moment ago)")];
+  }
+  return ["changed", "changed", fragment("…")];
+}
+function groupEvents(list){
+  const chron = [...list].reverse(), rows = [];
+  let cur = null;
+  chron.forEach((ev, i) => {
+    const prev = chron[i - 1];
+    if (ev.kind === "drift"){ cur = { ts: ev.ts, drift: ev, evs: [] }; rows.push(cur); return; }
+    if (ev.kind === "adapter_failed") return;                              // internal step
+    if (ev.kind === "rollback" && prev && prev.kind === "adapter_failed") return;   // automatic, not the button
+    if (["healed", "heal_rejected", "held_for_review", "reused", "refused_again", "patch"].includes(ev.kind) && cur){
+      cur.evs.push(ev); return;
+    }
+    if (ev.kind === "patch") return;
+    rows.push({ ts: ev.ts, single: ev }); cur = null;
+  });
+  return rows.reverse();
+}
 function renderEvents(list){
   const box = $("log"); box.replaceChildren();
-  if (!list.length){ box.innerHTML = '<div class="empty">No events yet.</div>'; return; }
-  for (const ev of list){
-    const row = document.createElement("div"); row.className = "ev " + ev.kind;
-    const t = document.createElement("span"); t.className = "t"; t.textContent = hhmmss(ev.ts);
+  const rows = groupEvents(list).slice(0, 14);
+  if (!rows.length){ box.innerHTML = '<div class="empty">Nothing yet. Break the provider (panel 1).</div>'; return; }
+  for (const g of rows){
+    const row = document.createElement("div");
+    const t = document.createElement("span"); t.className = "t"; t.textContent = hhmmss(g.ts);
     const k = document.createElement("span"); k.className = "k";
-    k.textContent = ({ held_for_review: "review", rejected_by_reviewer: "rejected" })[ev.kind] || ev.kind.replace("_", " ");
-    const d = document.createElement("span"); d.append(describeEvent(ev));
+    const d = document.createElement("span");
+    if (g.drift){
+      const [cls, label, what] = outcome(g.evs);
+      row.className = "ev " + cls; k.textContent = label;
+      const a = document.createElement("span"); a.className = "arrow"; a.textContent = "→";
+      d.append(changeText((g.drift.detail || {}).errors), a, what);
+    } else {
+      const ev = g.single;
+      row.className = "ev " + (ev.kind === "rollback" ? "manual" : ev.kind === "rejected_by_reviewer" ? "rejected" : ev.kind);
+      k.textContent = ({ not_drift: "not drift", rejected_by_reviewer: "rejected", rollback: "roll back" })[ev.kind]
+                      || ev.kind.replace("_", " ");
+      d.append(describeEvent(ev));
+    }
     row.append(t, k, d); box.appendChild(row);
   }
 }
@@ -544,6 +673,7 @@ function renderFixes(list, pending){
   const sig = JSON.stringify([list, pending]);
   if (sig === fixesSig) return;            // unchanged: keep the buttons in place so a click is never lost
   fixesSig = sig;
+  $("fixesHead").textContent = (pending || []).length ? "Waiting for review · saved fixes" : "Saved fixes";
   const box = $("fixes"); box.replaceChildren();
   for (const p of (pending || [])){
     const d = document.createElement("div"); d.className = "review";
@@ -558,20 +688,30 @@ function renderFixes(list, pending){
     no.onclick = () => decide(p.id, "reject");
     d.append(h, m, ok, no); box.appendChild(d);
   }
+  for (const a of list) ADAPTERS[a.id] = a;
   if (!list.length){
     if (!(pending || []).length) box.innerHTML = '<div class="empty">No fixes saved yet.</div>';
     return;
   }
-  for (const a of list){
+  const active = list.filter(a => a.active), old = list.filter(a => !a.active);
+  let target = box;
+  for (const a of [...active, ...old]){
+    if (a === old[0]){
+      const det = document.createElement("details"); det.className = "old";
+      const sum = document.createElement("summary");
+      sum.textContent = `${old.length} earlier fix${old.length > 1 ? "es" : ""} (not in use)`;
+      det.appendChild(sum); box.appendChild(det); target = det;
+    }
     const d = document.createElement("div"); d.className = "fix" + (a.active ? " active" : "");
     const h = document.createElement("div"); h.className = "h";
     const n = document.createElement("span"); n.textContent = "#" + a.id;
     const tag = document.createElement("span"); tag.className = "tag" + (a.active ? "" : " off");
     tag.textContent = a.active ? "active" : "inactive";
     h.append(n, tag);
+    const w = whoTag(a.engine); if (w) h.append(w);
     const m = document.createElement("div"); m.className = "m";
-    m.textContent = (a.mappings || []).map(mapLabel).join(", ");
-    d.append(h, m); box.appendChild(d);
+    m.textContent = changedOnly(a.mappings).map(mapLabel).join(", ");
+    d.append(h, m); target.appendChild(d);
   }
 }
 
@@ -582,7 +722,7 @@ async function pollHealer(){
     const h = authHeaders();
     const [s, e, a, p] = await Promise.all([
       fetch(`${PROXY}/admin/stats`, { headers: h, cache: "no-store" }),
-      fetch(`${PROXY}/admin/events?limit=20`, { headers: h, cache: "no-store" }),
+      fetch(`${PROXY}/admin/events?limit=80`, { headers: h, cache: "no-store" }),
       fetch(`${PROXY}/admin/adapters`, { headers: h, cache: "no-store" }),
       fetch(`${PROXY}/admin/proposals?status=pending`, { headers: h, cache: "no-store" })
     ]);
@@ -595,6 +735,8 @@ async function pollHealer(){
     renderStats(await s.json());
     renderEvents(await e.json());
     renderFixes(await a.json(), p.ok ? await p.json() : []);
+    const line = document.querySelector("#cardR .fixLine");          // fill it in if the first try missed
+    if (line && !line.textContent) fillFixLine(line, Number(line.dataset.id));
   } catch(err){
     dot("dotX", false);
   } finally { polling = false; }

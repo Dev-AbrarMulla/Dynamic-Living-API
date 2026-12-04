@@ -188,12 +188,19 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 111 passed
+python -m pytest -q                   # 131 passed
 .\scripts\start_demo.ps1 -Fresh       # opens the demo provider (:9000) and the proxy (:8000)
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
-default; `-Engine gemini` uses Gemini with `$env:GEMINI_API_KEY` from the current window. The demo admin token is
-`dev`. Check `http://localhost:8000/health/live` returns `{"ok":true}`.
+default; `-Engine gemini` runs the hybrid with Gemini, reading `GEMINI_API_KEY` from `.env`; `-ReviewBelow 0.8`
+turns on human review. The demo admin token is `dev`. Check `http://localhost:8000/health/live` returns
+`{"ok":true}`. Close any old server windows before `-Fresh`: the proxy learns "normal" from the first responses
+it sees, so the provider must be healthy when it starts.
+
+**Demo page:** `cd frontend; python -m http.server 5500`, then open `http://localhost:5500` (token `dev`).
+Panel 1 breaks the provider, panel 2 shows the same app with and without the proxy, panel 3 shows one line per
+change (what changed, what the proxy did, and whether the rules or the model decided), the saved fixes, any fix
+waiting for review, and Roll back.
 
 **macOS / Linux**
 ```bash
@@ -219,8 +226,10 @@ curl -X POST localhost:9000/admin/drift -H "content-type: application/json" -d '
 python client/careem.py
 curl -H "Authorization: Bearer dev" localhost:8000/admin/events
 ```
-Drift modes: `none rename nest type unit combo remove ambiguous decoy silent_unit auth outage`
-(`GET localhost:9000/admin/drift` lists them).
+Drift modes: `none rename nest type unit combo remove ambiguous decoy silent_unit relabel auth outage`
+(`GET localhost:9000/admin/drift` lists them). `relabel` (`distance_km` renamed `route_length_km` and sent as
+text) is the one the rule engine cannot link, so with `-Engine gemini` it is the change the model has to work
+out; with the rule engine alone it is refused.
 
 ## 8. Configuration
 All settings are environment variables; `.env.example` lists them with comments. Copy it to `.env` and fill
@@ -378,7 +387,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 130 tests:
+`python -m pytest -q` runs 131 tests:
 
 | File | Covers |
 |---|---|
@@ -390,7 +399,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_dataset.py`, `test_realworld.py` | dataset pipeline, labelling tool, real-world case loading |
 | `test_value_rules.py` | bounds, same-request stability, swapped lat/lng and miles refused over HTTP |
 | `test_approval.py` | held fixes, approve, reject, decided only once, token required |
-| `test_demo_support.py` | CORS opt-in, demo drift modes |
+| `test_demo_support.py` | CORS opt-in, demo drift modes, the `relabel` change going to the model |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
 
 A `StarletteDeprecationWarning` about `httpx` may appear in the summary. It comes from the FastAPI/Starlette test

@@ -11,6 +11,8 @@ Drift modes (POST /admin/drift {"mode": ...}):
   ambiguous  city -> two plausible fields ("province", "locality")  (must stop, not guess)
   decoy      city -> "town", plus a misleading new "city_code"
   silent_unit distance_km keeps its name but is now in metres (passes a pure shape check!)
+  relabel    distance_km -> route_length_km, sent as text "12.93": the rule engine cannot link the names,
+             so in hybrid mode this is the change the language model has to work out
   auth       401 - a credential problem, NOT drift (must not be "healed")
   outage     503 - a server problem, NOT drift
 """
@@ -49,6 +51,8 @@ def render(place_id: str, mode: str) -> dict:
     if mode == "decoy":
         c = base.pop("city")
         base["town"], base["city_code"] = c, place_id.split("-")[0]
+    if mode == "relabel":
+        base["route_length_km"] = f"{base.pop('distance_km'):.2f}"
     if mode == "silent_unit":
         base["distance_km"] = round(dist * 1000, 1)
     return base
@@ -64,7 +68,7 @@ def geocode(place_id: str = Query("DXB-01")):
 
 
 MODES = ["none", "rename", "nest", "type", "unit", "combo", "remove", "ambiguous", "decoy", "silent_unit",
-         "auth", "outage"]
+         "relabel", "auth", "outage"]
 
 
 @app.post("/admin/drift")

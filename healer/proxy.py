@@ -317,6 +317,10 @@ def _check_response(key: str, cfg: dict, r: httpx.Response, extra: dict | None =
         return _out(r, extra)
     reg.log(key, "drift", {"errors": errs})
     healed, info = _heal(key, payload, contract, errs, rules, previous)
+    if info.get("reused") or info.get("rolled_back"):        # a saved fix answered: say so in the log
+        reg.log(key, "reused", {"adapter": info["adapter"]})
+    elif info.get("cached"):                                  # a decision made earlier for this exact change
+        reg.log(key, "refused_again", {k: info[k] for k in ("reason", "proposal") if k in info})
     if healed is None:
         STATS["failed"] += 1
         return JSONResponse({"error": "upstream_schema_drift", "detail": redact(info), "violations": errs},

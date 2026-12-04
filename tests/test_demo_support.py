@@ -54,3 +54,25 @@ def test_mock_provider_answers_browser_preflight():
     r = TestClient(mock_maps.app).options("/admin/drift", headers={"Origin": "http://localhost:5173",
                                                                   "Access-Control-Request-Method": "POST"})
     assert r.headers.get("access-control-allow-origin") in ("*", "http://localhost:5173")
+
+
+def test_relabel_needs_the_model(monkeypatch):
+    """The demo's 'relabel' change: the rule engine cannot link route_length_km to distance_km, so in hybrid
+    mode it goes to the model; a correct model answer passes every code check and is labelled by engine."""
+    from healer import llm, reasoner
+    from healer.adapter import Registry
+    from healer.contract import DEFAULT_CONTRACT as C, DEFAULT_VALUE_RULES as R, violations
+
+    good, bad = mock_maps.render("DXB-01", "none"), mock_maps.render("DXB-01", "relabel")
+    errs = violations(bad, C)
+    assert [e["field"] for e in errs] == ["distance_km"]
+    assert reasoner.heuristic_mapping(C, errs, bad, good)[0]["confidence"] < 0.6      # rules alone refuse
+
+    answer = {"mappings": [{"target": "distance_km", "source": "route_length_km", "transform": "to_float",
+                            "factor": 1, "confidence": 0.9, "rationale": "renamed, now text"}]}
+    monkeypatch.setattr(llm, "complete_json", lambda *a, **k: answer)
+    monkeypatch.setenv("HEALER_RULES_FIRST", "1")
+    maps, engine = reasoner._rules_first(C, errs, bad, good, "gemini")
+    assert engine == "gemini" and maps[0]["confidence"] == 0.9
+    healed, problems = Registry(":memory:").try_adapter(bad, maps, C, [good], R, {"distance_km": good["distance_km"]})
+    assert problems == [] and healed["distance_km"] == good["distance_km"]
