@@ -413,3 +413,27 @@ def test_hybrid_is_the_default_when_a_model_is_used(monkeypatch):
     monkeypatch.setattr(llm, "complete_json", lambda *a, **k: (_ for _ in ()).throw(AssertionError("model called")))
     out, eng = reasoner.propose(C, ERRS, BAD, GOOD)
     assert eng == "rules" and out[0]["source"] == "province"
+
+
+# ----------------------------------------------------------------------------- same value, unrelated name
+STATE = {"state": "Dubai", "lat": 25.2, "lng": 55.3, "distance_km": 12.4}      # city -> state, same value
+
+
+def test_same_value_unrelated_name_is_weak_evidence():
+    out = reasoner.heuristic_mapping(C, ERRS, STATE, GOOD)
+    assert out[0]["source"] == "state" and out[0]["confidence"] == 0.7 and out[0]["evidence"] == "value_only"
+    syn = reasoner.heuristic_mapping(C, ERRS, {**STATE, "province": STATE["state"]} | {"state": None}, GOOD)
+    assert syn[0]["source"] == "province" and syn[0]["confidence"] >= 0.85 and "evidence" not in syn[0]
+
+
+def test_hybrid_asks_the_model_for_a_second_opinion(monkeypatch):
+    scripted(monkeypatch, [{"mappings": [m(None, 0.0)]}] * 3)          # the model: "state is not the city"
+    out, eng = reasoner._rules_first(C, ERRS, STATE, GOOD, "openai")
+    assert eng == "openai" and out[0]["source"] is None and out[0]["decided_by"] == "model"
+    assert out[0]["rules_view"] == {"source": "state", "confidence": 0.7, "why": "same value, unrelated name"}
+
+
+def test_hybrid_accepts_when_the_model_agrees(monkeypatch):
+    scripted(monkeypatch, [{"mappings": [m("state", 0.8)]}] * 3)
+    out, eng = reasoner._rules_first(C, ERRS, STATE, GOOD, "openai")
+    assert eng == "openai" and out[0]["source"] == "state" and out[0]["confidence"] == 0.8

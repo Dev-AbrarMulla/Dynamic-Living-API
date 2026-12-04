@@ -70,6 +70,10 @@ def _guess_transform(target_type: str, target: str, source: str, value: Any, old
     return "identity", 1, True
 
 
+# A field whose only evidence is "same value as before" (its name is unrelated) is weak evidence.
+VALUE_NEEDS_NAME = 0.6        # name similarity needed before an identical value counts as strong evidence
+VALUE_ONLY_CONFIDENCE = 0.7   # otherwise: passes the 0.6 floor alone, is held by review at 0.85, goes to the model
+
 # Violations whose cause cannot be a rename or a recognised unit change: no engine may propose a fix.
 HUMAN_ONLY = {
     "sign": "sign flipped vs every known-good value; needs a human",
@@ -106,18 +110,33 @@ def heuristic_mapping(contract: dict[str, str], broken: list[dict], payload: dic
             if src in claimed or src in contract or names.suspicious(src):
                 continue
             tr, f, ok = _guess_transform(contract[target], target, src, val, old_flat.get(target))
-            score = _name_score(target, src) * (1.0 if ok else 0.3)
+            name = _name_score(target, src)
+            score = name * (1.0 if ok else 0.3)
+            value_only = False
             if old_flat.get(target) is not None and val == old_flat.get(target):
-                score = max(score, 0.85)  # identical value to last good response: strong signal
+                # identical value to the last good response: strong enough to compare candidates and to veto
+                # a model that picks another field. On its own (unrelated name) it is weak evidence for
+                # APPROVING a fix; see the cap after the ambiguity check below.
+                value_only = name < VALUE_NEEDS_NAME and score < 0.85
+                score = max(score, 0.85)
             if not best or score > best["confidence"]:
                 runner_up = best["confidence"] if best else runner_up
                 best = {"target": target, "source": src, "transform": tr, "factor": f,
-                        "confidence": round(score, 3), "rationale": "heuristic name/type/value match"}
+                        "confidence": round(score, 3),
+                        "rationale": "same value as before, but the names are unrelated" if value_only
+                        else "heuristic name/type/value match"}
+                if value_only:
+                    best["evidence"] = "value_only"
             elif score > runner_up:
                 runner_up = score
         if best and best["confidence"] - runner_up < 0.1 and runner_up >= 0.5:
             best["confidence"] = round(min(best["confidence"], 0.4), 3)  # two credible sources: don't guess
             best["rationale"] = f"ambiguous: runner-up candidate scored {runner_up:.2f}"
+        elif best and best.get("evidence") == "value_only":
+            # Same value, unrelated name ("city" -> "state" holding "Dubai"): the value may agree by
+            # coincidence, and a saved fix is reused on every later request, where it may not. Enough for
+            # rules-only mode; the hybrid asks the model for a second opinion; review at 0.85 holds it.
+            best["confidence"] = VALUE_ONLY_CONFIDENCE
         if best:
             claimed.add(best["source"])
             out.append(best)
@@ -294,7 +313,7 @@ def llm_mapping(contract, broken, payload, last_good, model: str | None = None, 
         r = rules.get(t)
         if r and m["confidence"] > 0 and m.get("source"):
             rkey = _effect_key(r, payload)
-            if r.get("source") and r["confidence"] >= 0.75 and rkey != key:
+            if r.get("source") and (r["confidence"] >= 0.75 or r.get("evidence") == "value_only") and rkey != key:
                 m.update(confidence=0.0, rationale=f"independent rule check is confident in '{r['source']}' "
                                                    f"({r['confidence']:.2f}); disagreement goes to a human")
                 m["checks"].append({"rule": "rules don't object", "ok": False,
@@ -360,7 +379,9 @@ def _rules_first(contract, broken, payload, last_good, eng) -> tuple[list[dict],
     checks as always, plus one more: a source the rules already used cannot be used again."""
     gate = float(os.getenv("HEALER_MIN_CONFIDENCE", "0.6"))
     rules = heuristic_mapping(contract, broken, payload, last_good)
-    kept = [m for m in rules if m.get("source") and m.get("confidence", 0) >= gate]
+    # a rules answer resting only on "same value as before" is not kept: the model gives a second opinion
+    kept = [m for m in rules if m.get("source") and m.get("confidence", 0) >= gate
+            and m.get("evidence") != "value_only"]
     done = {m["target"] for m in kept}
     human = [m for m in rules if m["target"] not in done and
              next(e["kind"] for e in broken if e["field"] == m["target"]) in HUMAN_ONLY]
@@ -390,6 +411,8 @@ def _rules_first(contract, broken, payload, last_good, eng) -> tuple[list[dict],
         r = view.get(m["target"])
         if r:
             m["rules_view"] = {"source": r.get("source"), "confidence": r.get("confidence")}
+            if r.get("evidence") == "value_only":
+                m["rules_view"]["why"] = "same value, unrelated name"
         if m.get("source") and m["source"] in used:
             m.update(confidence=0.0, rationale=f"source '{m['source']}' already used by the rules (code rule)")
             m.setdefault("checks", []).append({"rule": "one field per source", "ok": False,

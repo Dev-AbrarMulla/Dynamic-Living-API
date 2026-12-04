@@ -88,7 +88,10 @@ versions until they are switched off.
    `min(agreement, model's own confidence)`: the model can lower its score but never raise it. Votes are compared
    by what a mapping *does* to the actual value, so "copy" and "copy as int" on a value that already is an int
    count as the same answer.
-4. **Check** (code). All samples must agree by default. An independent rule engine can veto a mapping it is
+4. **Check** (code). A rules answer that rests only on "same value as before" with an unrelated name (`city` →
+   `state`, both "Dubai") is weak evidence: the value can agree by coincidence and a saved fix is reused on every
+   later request. It scores 0.70, the hybrid asks the model for a second opinion, and review at 0.85 holds it.
+   All samples must agree by default. An independent rule engine can veto a mapping it is
    confident is wrong. Hard rules: a source may feed only one field, sign flips and value-rule breaks go to a
    human, and "the data is gone" means stop.
 5. **Validate** (`healer/adapter.py`). The mapping is applied and the result re-checked against the contract,
@@ -193,7 +196,7 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 148 passed
+python -m pytest -q                   # 151 passed
 .\scripts\start_demo.ps1 -Fresh       # starts provider (:9000), proxy (:8000), demo page (:5500), opens the browser
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
@@ -413,7 +416,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 148 tests:
+`python -m pytest -q` runs 151 tests:
 
 | File | Covers |
 |---|---|

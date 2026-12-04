@@ -937,11 +937,12 @@ function traceDecision(g, e, note){
   const rl = [], rm = ms.filter(m => who(m) === "rules"), mm = ms.filter(m => who(m) === "model"),
         cm = ms.filter(m => who(m) === "code");
   for (const m of rm) rl.push(line(mark(m.source && m.confidence >= min), m.source ? mapNodes(m) : field(m.target),
-                                   ` ${pct(m.confidence)}`));
+                                   ` ${pct(m.confidence)}` + (m.evidence === "value_only" ? " (same value only)" : "")));
   for (const m of cm) rl.push(line(mark(false), field(m.target), ": a value rule broke, a human must decide"));
   for (const m of mm){
     const v = m.rules_view;
-    rl.push(line(field(m.target), v && v.source ? `: best guess ${shortPath(v.source)} ${pct(v.confidence)}, not sure` : ": no idea",
+    rl.push(line(field(m.target), v && v.source ? `: best guess ${shortPath(v.source)} ${pct(v.confidence)}`
+                 + (v.why ? ` (${v.why})` : ", not sure") : ": no idea",
                  ` → ask ${modelName()}`));
   }
   const rulesStep = !rm.length && !cm.length && !mm.some(m => m.rules_view)

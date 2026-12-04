@@ -17,7 +17,8 @@ HERE = pathlib.Path(__file__).parent
 RUNS_178 = [  # label, file, note
     ("Rule engine, with value rules", "results_all_heuristic.json", "current code"),
     ("Gemini only, first run", "results_all_gemini_gemini-final.json", "before the two code rules; 2 timeouts"),
-    ("Hybrid: rules + Gemini", "results_all_gemini_hybrid_final.json", "before value rules"),
+    ("Hybrid: rules + Gemini", "results_all_gemini_hybrid_final.json",
+     "before value rules and the same-value second opinion (5 fields would now also ask Gemini)"),
 ]
 RUNS_REAL = [
     ("Rule engine", "results_realworld_heuristic.json", ""),
