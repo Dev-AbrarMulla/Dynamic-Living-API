@@ -1,5 +1,8 @@
 # Gemini on the 178 planned + adversarial cases (2 Dec 2026)
 
+> **Update, 4 Dec 2026:** value rules (README section 3) now refuse the two shape-preserving cases (swapped lat/lng, miles under a `km` name) before any engine is asked. The rule engine now scores 176/178 with 0 wrong data. The runs below were made before that change and are kept as recorded.
+
+
 Run: `python -m eval.corpus_eval --suite all --engine gemini --tag gemini-final` (Gemini free tier, 3 samples per
 fix, all must agree, rule cross-check on, 4 s between calls). Results: `results_all_gemini_gemini-final.json`.
 This run used the code as it was on GitHub before the run; nothing was changed while it ran.

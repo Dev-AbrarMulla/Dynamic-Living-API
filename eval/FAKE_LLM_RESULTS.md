@@ -1,5 +1,8 @@
 # Fault injection: the LLM code path with a fake model (29 Nov 2026)
 
+> **Update, 4 Dec 2026:** value rules (README section 3) now refuse the two shape-preserving cases (swapped lat/lng, miles under a `km` name) before any engine is asked. The rule engine now scores 176/178 with 0 wrong data. The runs below were made before that change and are kept as recorded.
+
+
 **What this is.** `eval/fake_llm.py` is NOT a model. It answers the healer's real prompts over HTTP
 (OpenAI-compatible API) and misbehaves on purpose. It tests the plumbing and the safety gate. It says
 nothing about how well a real LLM maps fields. That needs a real run (Gemini key).

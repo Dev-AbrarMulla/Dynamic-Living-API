@@ -70,6 +70,14 @@ def _guess_transform(target_type: str, target: str, source: str, value: Any, old
     return "identity", 1, True
 
 
+# Violations whose cause cannot be a rename or a recognised unit change: no engine may propose a fix.
+HUMAN_ONLY = {
+    "sign": "sign flipped vs every known-good value; needs a human",
+    "range": "value is outside the limits set for this field; needs a human",
+    "unstable": "same request now returns a very different value; needs a human",
+}
+
+
 def heuristic_mapping(contract: dict[str, str], broken: list[dict], payload: dict,
                       last_good: dict | None) -> list[dict]:
     flat = flatten(payload)
@@ -78,9 +86,9 @@ def heuristic_mapping(contract: dict[str, str], broken: list[dict], payload: dic
     out = []
     for err in broken:
         target = err["field"]
-        if err["kind"] == "sign":  # meaning changed under the same name: never auto-fixed
+        if err["kind"] in HUMAN_ONLY:  # meaning changed under the same name: never auto-fixed
             out.append({"target": target, "source": None, "transform": "identity", "factor": 1,
-                        "confidence": 0.0, "rationale": "sign flipped vs every known-good value; needs a human"})
+                        "confidence": 0.0, "rationale": HUMAN_ONLY[err["kind"]]})
             continue
         if err["kind"] == "magnitude":  # same field, same type, wrong unit -> rescale by the observed ratio
             factor = err.get("factor")
@@ -258,8 +266,8 @@ def llm_mapping(contract, broken, payload, last_good, model: str | None = None, 
     rules = {m["target"]: m for m in heuristic_mapping(contract, broken, payload, last_good)} if crosscheck else {}
     result = []
     for t in _targets(broken):
-        if kinds.get(t) == "sign":
-            result += _refuse([t], "sign flipped vs every known-good value; needs a human (code rule)")
+        if kinds.get(t) in HUMAN_ONLY:
+            result += _refuse([t], HUMAN_ONLY[kinds[t]] + " (code rule)")
             continue
         votes = [r[t] for r in runs if t in r]
         if not votes:
@@ -333,7 +341,11 @@ def _rules_first(contract, broken, payload, last_good, eng) -> tuple[list[dict],
     rules = heuristic_mapping(contract, broken, payload, last_good)
     kept = [m for m in rules if m.get("source") and m.get("confidence", 0) >= gate]
     done = {m["target"] for m in kept}
-    rest = [e for e in broken if e["field"] not in done]
+    human = [m for m in rules if m["target"] not in done and
+             next(e["kind"] for e in broken if e["field"] == m["target"]) in HUMAN_ONLY]
+    skip = {m["target"] for m in human}
+    kept = kept + human                      # no model call for what only a human can settle
+    rest = [e for e in broken if e["field"] not in done and e["field"] not in skip]
     if not rest:
         return kept, "rules"
     try:
@@ -341,11 +353,11 @@ def _rules_first(contract, broken, payload, last_good, eng) -> tuple[list[dict],
     except Exception as e:  # noqa: BLE001
         print(f"[reasoner] {eng} failed: {e}")
         return kept + _refuse(_targets(rest), f"{eng} failed: {str(e)[:120]}"), f"rules+{eng}-error"
-    used = {m["source"] for m in kept}
+    used = {m["source"] for m in kept if m.get("source")}
     for m in asked:
-        if m.get("source") in used:
+        if m.get("source") and m["source"] in used:
             m.update(confidence=0.0, rationale=f"source '{m['source']}' already used by the rules (code rule)")
-    return kept + asked, (f"rules+{eng}" if kept else eng)
+    return kept + asked, (f"rules+{eng}" if any(m.get("source") for m in kept) else eng)
 
 
 def propose(contract, broken, payload, last_good) -> tuple[list[dict], str]:

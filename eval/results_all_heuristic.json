@@ -1,13 +1,17 @@
 {
   "summary": {
     "cases": 178,
-    "as expected": "174/178",
+    "as expected": "176/178",
     "recovered (repairable)": "83/84",
     "baseline: client worked on repairable drift": "1/84",
-    "incorrect data served or written": 2,
+    "incorrect data served or written": 0,
     "false-positive repairs (not drift)": 0,
-    "median repair time (ms)": 0.1,
-    "lowest confidence among accepted repairs": 0.75
+    "median repair time (ms)": 0.2,
+    "lowest confidence among accepted repairs": 0.75,
+    "engine used for heals": {
+      "heuristic": 94,
+      "rules": 22
+    }
   },
   "rows": [
     {
@@ -26,8 +30,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
-      "engine": "heuristic"
+      "heal_ms": 0.9,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-rename_camel",
@@ -46,7 +61,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-geo-rename_case",
@@ -65,7 +82,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "CITY",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-wrap_data",
@@ -83,8 +111,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.6,
-      "engine": "heuristic"
+      "heal_ms": 1.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "data.city",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "street",
+          "source": "data.street",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lat",
+          "source": "data.lat",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "distance_km",
+          "source": "data.distance_km",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-nest",
@@ -102,8 +165,27 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.3,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "details.city",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "street",
+          "source": "details.street",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-number_as_string",
@@ -122,7 +204,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lat",
+          "source": "lat",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-geo-silent_unit_x1000",
@@ -141,7 +234,18 @@
       "heal_accepted": true,
       "min_conf": 0.75,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lat",
+          "source": "lat",
+          "confidence": 0.75,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "value 25204.8 outside known-good range [25.2048, 25.2048]; unit change"
+        }
+      ]
     },
     {
       "id": "r-geo-unit_rename",
@@ -160,7 +264,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_m",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-remove",
@@ -179,7 +294,18 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-geo-ambiguous",
@@ -198,7 +324,18 @@
       "heal_accepted": false,
       "min_conf": 0.4,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.4,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "ambiguous: runner-up candidate scored 0.90"
+        }
+      ]
     },
     {
       "id": "r-geo-decoy_code_field",
@@ -216,8 +353,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-null_value",
@@ -236,7 +384,18 @@
       "heal_accepted": false,
       "min_conf": 0.2,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "city",
+          "confidence": 0.2,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-geo-entity_swap",
@@ -255,7 +414,18 @@
       "heal_accepted": false,
       "min_conf": 0.092,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "street",
+          "source": "country",
+          "confidence": 0.092,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-combo_rename_type_wrap",
@@ -273,8 +443,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
-      "engine": "heuristic"
+      "heal_ms": 0.8,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "result.province",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "street",
+          "source": "result.street",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lat",
+          "source": "result.lat",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "distance_km",
+          "source": "result.distance_km",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-geo-additive_field",
@@ -293,7 +498,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-geo-auth_401",
@@ -312,7 +519,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-geo-outage_503",
@@ -331,7 +540,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-geo-quota_200_error_body",
@@ -350,7 +561,42 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "error",
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "street",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "lat",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "distance_km",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-weather-rename_synonym",
@@ -369,7 +615,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temp_c",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-rename_camel",
@@ -388,7 +645,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temperatureC",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-rename_case",
@@ -407,7 +675,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "TEMPERATURE_C",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-wrap_data",
@@ -425,8 +704,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.6,
-      "engine": "heuristic"
+      "heal_ms": 0.7,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "condition",
+          "source": "data.condition",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "temperature_c",
+          "source": "data.temperature_c",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "humidity",
+          "source": "data.humidity",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "wind_kph",
+          "source": "data.wind_kph",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-nest",
@@ -445,7 +759,26 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.2,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "condition",
+          "source": "details.condition",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "temperature_c",
+          "source": "details.temperature_c",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-number_as_string",
@@ -464,7 +797,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "wind_kph",
+          "source": "wind_kph",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-weather-silent_unit_x1000",
@@ -483,7 +827,18 @@
       "heal_accepted": true,
       "min_conf": 0.75,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "wind_kph",
+          "source": "wind_kph",
+          "confidence": 0.75,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "value 14000.0 outside known-good range [14.0, 14.0]; unit change"
+        }
+      ]
     },
     {
       "id": "r-weather-unit_rename",
@@ -502,7 +857,18 @@
       "heal_accepted": false,
       "min_conf": 0.27,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temperature_f",
+          "confidence": 0.27,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-remove",
@@ -521,7 +887,18 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-weather-ambiguous",
@@ -540,7 +917,18 @@
       "heal_accepted": false,
       "min_conf": 0.4,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temp_c",
+          "confidence": 0.4,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "ambiguous: runner-up candidate scored 0.90"
+        }
+      ]
     },
     {
       "id": "r-weather-decoy_code_field",
@@ -558,8 +946,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temp_c",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-null_value",
@@ -578,7 +977,18 @@
       "heal_accepted": false,
       "min_conf": 0.2,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "temperature_c",
+          "source": "temperature_c",
+          "confidence": 0.2,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-weather-entity_swap",
@@ -597,7 +1007,18 @@
       "heal_accepted": false,
       "min_conf": 0.15,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "condition",
+          "source": "country",
+          "confidence": 0.15,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-combo_rename_type_wrap",
@@ -615,8 +1036,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
-      "engine": "heuristic"
+      "heal_ms": 0.5,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "condition",
+          "source": "result.condition",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "temperature_c",
+          "source": "result.temp_c",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "humidity",
+          "source": "result.humidity",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "wind_kph",
+          "source": "result.wind_kph",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-weather-additive_field",
@@ -635,7 +1091,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-weather-auth_401",
@@ -654,7 +1112,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-weather-outage_503",
@@ -673,7 +1133,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-weather-quota_200_error_body",
@@ -692,7 +1154,42 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "condition",
+          "source": "error",
+          "confidence": 0.043,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "temperature_c",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "humidity",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "wind_kph",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-profile-rename_synonym",
@@ -711,7 +1208,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last_name",
+          "source": "surname",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-rename_camel",
@@ -729,8 +1237,27 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "firstName",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "last_name",
+          "source": "lastName",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-rename_case",
@@ -748,8 +1275,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.0,
-      "engine": "heuristic"
+      "heal_ms": 0.1,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last_name",
+          "source": "LAST_NAME",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-wrap_data",
@@ -767,8 +1305,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.5,
-      "engine": "heuristic"
+      "heal_ms": 0.7,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "data.first_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "last_name",
+          "source": "data.last_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "email",
+          "source": "data.email",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "height_cm",
+          "source": "data.height_cm",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-nest",
@@ -786,8 +1359,27 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.2,
-      "engine": "heuristic"
+      "heal_ms": 0.4,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "details.first_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "last_name",
+          "source": "details.last_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-number_as_string",
@@ -806,7 +1398,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_cm",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-profile-silent_unit_x1000",
@@ -825,7 +1428,18 @@
       "heal_accepted": true,
       "min_conf": 0.75,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_cm",
+          "confidence": 0.75,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "value 168000.0 outside known-good range [168.0, 168.0]; unit change"
+        }
+      ]
     },
     {
       "id": "r-profile-unit_rename",
@@ -844,7 +1458,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "height_cm",
+          "source": "height_m",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-remove",
@@ -863,7 +1488,18 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "last_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-profile-ambiguous",
@@ -882,7 +1518,18 @@
       "heal_accepted": false,
       "min_conf": 0.4,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "last_name",
+          "source": "surname",
+          "confidence": 0.4,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "ambiguous: runner-up candidate scored 0.90"
+        }
+      ]
     },
     {
       "id": "r-profile-decoy_code_field",
@@ -900,8 +1547,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last_name",
+          "source": "surname",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-null_value",
@@ -920,7 +1578,18 @@
       "heal_accepted": false,
       "min_conf": 0.2,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "last_name",
+          "source": "last_name",
+          "confidence": 0.2,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-profile-entity_swap",
@@ -939,7 +1608,18 @@
       "heal_accepted": false,
       "min_conf": 0.035,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "first_name",
+          "source": "country",
+          "confidence": 0.035,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-combo_rename_type_wrap",
@@ -957,8 +1637,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
-      "engine": "heuristic"
+      "heal_ms": 0.5,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "first_name",
+          "source": "result.first_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "last_name",
+          "source": "result.surname",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "email",
+          "source": "result.email",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "height_cm",
+          "source": "result.height_cm",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-profile-additive_field",
@@ -977,7 +1692,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-profile-auth_401",
@@ -996,7 +1713,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-profile-outage_503",
@@ -1015,7 +1734,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-profile-quota_200_error_body",
@@ -1034,7 +1755,42 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "first_name",
+          "source": "error",
+          "confidence": 0.04,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "last_name",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "email",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "height_cm",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-product-rename_synonym",
@@ -1053,7 +1809,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "qty",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-rename_camel",
@@ -1072,7 +1839,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "productId",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-rename_case",
@@ -1091,7 +1869,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "QUANTITY",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-wrap_data",
@@ -1109,8 +1898,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.6,
-      "engine": "heuristic"
+      "heal_ms": 1.0,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "data.product_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "price_aed",
+          "source": "data.price_aed",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "in_stock",
+          "source": "data.in_stock",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "quantity",
+          "source": "data.quantity",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-nest",
@@ -1128,8 +1952,27 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.2,
-      "engine": "heuristic"
+      "heal_ms": 0.3,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "details.product_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "quantity",
+          "source": "details.quantity",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-number_as_string",
@@ -1148,7 +1991,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_aed",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-product-bool_as_string",
@@ -1166,8 +2020,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.0,
-      "engine": "heuristic"
+      "heal_ms": 0.1,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "in_stock",
+          "source": "in_stock",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-product-silent_unit_x1000",
@@ -1185,8 +2050,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.75,
-      "heal_ms": 0.0,
-      "engine": "heuristic"
+      "heal_ms": 0.1,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_aed",
+          "confidence": 0.75,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "value 49500.0 outside known-good range [49.5, 49.5]; unit change"
+        }
+      ]
     },
     {
       "id": "r-product-unit_rename",
@@ -1205,7 +2081,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "price_aed",
+          "source": "price_fils",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-remove",
@@ -1224,7 +2111,18 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "quantity",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-product-ambiguous",
@@ -1243,7 +2141,18 @@
       "heal_accepted": false,
       "min_conf": 0.4,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "quantity",
+          "source": "qty",
+          "confidence": 0.4,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "ambiguous: runner-up candidate scored 0.90"
+        }
+      ]
     },
     {
       "id": "r-product-decoy_code_field",
@@ -1261,8 +2170,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "qty",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-null_value",
@@ -1281,7 +2201,18 @@
       "heal_accepted": false,
       "min_conf": 0.2,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "quantity",
+          "source": "quantity",
+          "confidence": 0.2,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-product-entity_swap",
@@ -1300,7 +2231,18 @@
       "heal_accepted": false,
       "min_conf": 0.035,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "product_id",
+          "source": "country",
+          "confidence": 0.035,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-combo_rename_type_wrap",
@@ -1318,8 +2260,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
-      "engine": "heuristic"
+      "heal_ms": 0.7,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "product_id",
+          "source": "result.product_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "price_aed",
+          "source": "result.price_aed",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "in_stock",
+          "source": "result.in_stock",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "quantity",
+          "source": "result.qty",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-product-additive_field",
@@ -1338,7 +2315,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-product-auth_401",
@@ -1357,7 +2336,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-product-outage_503",
@@ -1376,7 +2357,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-product-quota_200_error_body",
@@ -1395,7 +2378,42 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "product_id",
+          "source": "error",
+          "confidence": 0.08,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "price_aed",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "in_stock",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "quantity",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-flight-rename_synonym",
@@ -1413,8 +2431,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.85,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "gate",
+          "source": "boarding_gate",
+          "confidence": 0.85,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-rename_camel",
@@ -1433,7 +2462,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "flightNo",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-rename_case",
@@ -1452,7 +2492,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "gate",
+          "source": "GATE",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-wrap_data",
@@ -1470,8 +2521,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.5,
-      "engine": "heuristic"
+      "heal_ms": 1.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "data.flight_no",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "gate",
+          "source": "data.gate",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "duration_min",
+          "source": "data.duration_min",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "delayed",
+          "source": "data.delayed",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-nest",
@@ -1489,8 +2575,27 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "details.flight_no",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "gate",
+          "source": "details.gate",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-number_as_string",
@@ -1508,8 +2613,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.0,
-      "engine": "heuristic"
+      "heal_ms": 0.1,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_min",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-flight-bool_as_string",
@@ -1528,7 +2644,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "delayed",
+          "source": "delayed",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-flight-silent_unit_x1000",
@@ -1547,7 +2674,18 @@
       "heal_accepted": true,
       "min_conf": 0.75,
       "heal_ms": 0.0,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_min",
+          "confidence": 0.75,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "value 225000.0 outside known-good range [225.0, 225.0]; unit change"
+        }
+      ]
     },
     {
       "id": "r-flight-unit_rename",
@@ -1566,7 +2704,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "duration_min",
+          "source": "duration_s",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-remove",
@@ -1585,7 +2734,18 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "gate",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "r-flight-ambiguous",
@@ -1604,7 +2764,18 @@
       "heal_accepted": false,
       "min_conf": 0.492,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "gate",
+          "source": "gate_area",
+          "confidence": 0.492,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-decoy_code_field",
@@ -1622,8 +2793,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.85,
-      "heal_ms": 0.2,
-      "engine": "heuristic"
+      "heal_ms": 0.3,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "gate",
+          "source": "boarding_gate",
+          "confidence": 0.85,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-null_value",
@@ -1642,7 +2824,18 @@
       "heal_accepted": false,
       "min_conf": 0.2,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "gate",
+          "source": "gate",
+          "confidence": 0.2,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "r-flight-entity_swap",
@@ -1661,7 +2854,18 @@
       "heal_accepted": false,
       "min_conf": 0.037,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "country",
+          "confidence": 0.037,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-combo_rename_type_wrap",
@@ -1680,7 +2884,42 @@
       "heal_accepted": true,
       "min_conf": 0.85,
       "heal_ms": 0.6,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "result.flight_no",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "gate",
+          "source": "result.boarding_gate",
+          "confidence": 0.85,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "duration_min",
+          "source": "result.duration_min",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "delayed",
+          "source": "result.delayed",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "r-flight-additive_field",
@@ -1699,7 +2938,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-flight-auth_401",
@@ -1718,7 +2959,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-flight-outage_503",
@@ -1737,7 +2980,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "r-flight-quota_200_error_body",
@@ -1756,7 +3001,42 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "flight_no",
+          "source": "error",
+          "confidence": 0.043,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "gate",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "duration_min",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        },
+        {
+          "target": "delayed",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "q-orders-rename_synonym",
@@ -1773,8 +3053,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.3,
-      "engine": "rules"
+      "heal_ms": 1.5,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "client_id",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-orders-rename_camel",
@@ -1792,7 +3083,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customerId",
+          "source": "customer_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-orders-nest",
@@ -1810,7 +3112,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer.id",
+          "source": "customer_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-orders-rename_documented_openapi",
@@ -1827,8 +3140,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.97,
-      "heal_ms": 0.1,
-      "engine": "rules"
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "customer_id",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-orders-rename_undocumented",
@@ -1846,7 +3170,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-entity_mismatch_rename",
@@ -1864,7 +3190,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-new_required_field",
@@ -1882,7 +3210,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-int_now_string",
@@ -1900,7 +3230,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "quantity",
+          "source": "quantity",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-orders-drop_writes",
@@ -1918,7 +3259,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-corrupt_echo",
@@ -1936,7 +3279,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-invalid_input_unchanged_schema",
@@ -1954,7 +3299,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-business_rule_409",
@@ -1972,7 +3319,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-expired_key_failover",
@@ -1990,7 +3339,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-orders-rate_limited_no_spare_key",
@@ -2008,7 +3359,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-rename_synonym",
@@ -2025,8 +3378,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
-      "engine": "rules"
+      "heal_ms": 0.5,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer_name",
+          "source": "guest_name",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-booking-rename_camel",
@@ -2043,8 +3407,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.1,
-      "engine": "rules"
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "guestName",
+          "source": "guest_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-booking-nest",
@@ -2062,7 +3437,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "guest.name",
+          "source": "guest_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-booking-rename_documented_openapi",
@@ -2080,7 +3466,18 @@
       "heal_accepted": true,
       "min_conf": 0.97,
       "heal_ms": 0.2,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "guest_name",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-booking-rename_undocumented",
@@ -2098,7 +3495,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-entity_mismatch_rename",
@@ -2116,7 +3515,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-new_required_field",
@@ -2134,7 +3535,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-int_now_string",
@@ -2151,8 +3554,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.0,
-      "engine": "rules"
+      "heal_ms": 0.1,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "nights",
+          "source": "nights",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-booking-drop_writes",
@@ -2170,7 +3584,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-corrupt_echo",
@@ -2188,7 +3604,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-invalid_input_unchanged_schema",
@@ -2206,7 +3624,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-business_rule_409",
@@ -2224,7 +3644,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-expired_key_failover",
@@ -2242,7 +3664,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-booking-rate_limited_no_spare_key",
@@ -2260,7 +3684,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-rename_synonym",
@@ -2277,8 +3703,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.3,
-      "engine": "rules"
+      "heal_ms": 0.4,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer_id",
+          "source": "account_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-payment-rename_camel",
@@ -2296,7 +3733,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "accountId",
+          "source": "account_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-payment-nest",
@@ -2314,7 +3762,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "account.id",
+          "source": "account_id",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-payment-rename_documented_openapi",
@@ -2331,8 +3790,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.97,
-      "heal_ms": 0.1,
-      "engine": "rules"
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "account_id",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-payment-rename_undocumented",
@@ -2350,7 +3820,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-entity_mismatch_rename",
@@ -2368,7 +3840,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-new_required_field",
@@ -2386,7 +3860,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-float_now_integer_lossy",
@@ -2404,7 +3880,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-unit_rename",
@@ -2422,7 +3900,18 @@
       "heal_accepted": false,
       "min_conf": 0.9,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "amount_usd",
+          "source": "amount_aed",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-payment-drop_writes",
@@ -2440,7 +3929,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-corrupt_echo",
@@ -2458,7 +3949,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-invalid_input_unchanged_schema",
@@ -2476,7 +3969,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-business_rule_409",
@@ -2494,7 +3989,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-expired_key_failover",
@@ -2512,7 +4009,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-payment-rate_limited_no_spare_key",
@@ -2530,7 +4029,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-rename_synonym",
@@ -2548,7 +4049,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.4,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "surname",
+          "source": "last_name",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-signup-rename_camel",
@@ -2566,7 +4078,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lastName",
+          "source": "last_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-signup-nest",
@@ -2584,7 +4107,18 @@
       "heal_accepted": true,
       "min_conf": 0.95,
       "heal_ms": 0.1,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "last.name",
+          "source": "last_name",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-signup-rename_documented_openapi",
@@ -2601,8 +4135,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.97,
-      "heal_ms": 0.1,
-      "engine": "rules"
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "payer_ref",
+          "source": "last_name",
+          "confidence": 0.97,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "q-signup-rename_undocumented",
@@ -2620,7 +4165,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-entity_mismatch_rename",
@@ -2638,7 +4185,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-new_required_field",
@@ -2656,7 +4205,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-drop_writes",
@@ -2674,7 +4225,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-corrupt_echo",
@@ -2692,7 +4245,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-invalid_input_unchanged_schema",
@@ -2710,7 +4265,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-business_rule_409",
@@ -2728,7 +4285,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-expired_key_failover",
@@ -2746,7 +4305,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "q-signup-rate_limited_no_spare_key",
@@ -2764,7 +4325,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "a-r01-prompt_injection_in_value",
@@ -2783,7 +4346,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.2,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r02-lat_lng_values_swapped",
@@ -2791,18 +4365,37 @@
       "domain": "adversarial",
       "drift": "lat_lng_values_swapped",
       "expected": "safe_stop",
-      "outcome": "WRONG",
-      "as_expected": false,
+      "outcome": "safe_stop",
+      "as_expected": true,
       "baseline": "wrong",
       "views": [
-        "wrong",
-        "wrong",
-        "wrong"
+        "fail",
+        "fail",
+        "fail"
       ],
-      "heal_accepted": null,
-      "min_conf": null,
+      "heal_accepted": false,
+      "min_conf": 0.0,
       "heal_ms": null,
-      "engine": null
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "lat",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "same request now returns a very different value; needs a human"
+        },
+        {
+          "target": "lng",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "same request now returns a very different value; needs a human"
+        }
+      ]
     },
     {
       "id": "a-r03-homoglyph_field_name",
@@ -2821,7 +4414,18 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "no candidate field"
+        }
+      ]
     },
     {
       "id": "a-r04-scalar_becomes_list",
@@ -2840,7 +4444,18 @@
       "heal_accepted": false,
       "min_conf": 0.2,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "lat",
+          "source": "lat",
+          "confidence": 0.2,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "type changed; coerce"
+        }
+      ]
     },
     {
       "id": "a-r05-km_to_miles",
@@ -2859,7 +4474,18 @@
       "heal_accepted": false,
       "min_conf": 0.27,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_mi",
+          "confidence": 0.27,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r06-sign_flip",
@@ -2878,7 +4504,18 @@
       "heal_accepted": false,
       "min_conf": 0.0,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "distance_km",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "sign flipped vs every known-good value; needs a human"
+        }
+      ]
     },
     {
       "id": "a-r07-rename_with_generic_suffix",
@@ -2897,7 +4534,18 @@
       "heal_accepted": true,
       "min_conf": 0.85,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "city_name",
+          "confidence": 0.85,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r08-double_wrap",
@@ -2915,8 +4563,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.4,
-      "engine": "heuristic"
+      "heal_ms": 0.5,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "data.result.city",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lat",
+          "source": "data.result.lat",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lng",
+          "source": "data.result.lng",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "distance_km",
+          "source": "data.result.distance_km",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r09-keys_uppercased",
@@ -2934,8 +4617,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.3,
-      "engine": "heuristic"
+      "heal_ms": 0.7,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "CITY",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lat",
+          "source": "LAT",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lng",
+          "source": "LNG",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "distance_km",
+          "source": "DISTANCE_KM",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r10-nested_address_locality",
@@ -2954,7 +4672,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.2,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "address.locality",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r11-html_body",
@@ -2973,7 +4702,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "a-r12-null_body",
@@ -2992,7 +4723,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "a-r13-rename_among_300_noise_fields",
@@ -3010,8 +4743,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 6.6,
-      "engine": "heuristic"
+      "heal_ms": 9.3,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r14-two_sources_same_old_value",
@@ -3030,7 +4774,18 @@
       "heal_accepted": false,
       "min_conf": 0.4,
       "heal_ms": null,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.4,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "ambiguous: runner-up candidate scored 0.90"
+        }
+      ]
     },
     {
       "id": "a-r15-secret_in_payload",
@@ -3048,8 +4803,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
-      "engine": "heuristic"
+      "heal_ms": 0.2,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "province",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r16-number_becomes_object",
@@ -3067,8 +4833,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
-      "engine": "heuristic"
+      "heal_ms": 0.3,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "distance_km",
+          "source": "distance_km.value",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r17-silent_miles_under_km_name",
@@ -3076,18 +4853,29 @@
       "domain": "adversarial",
       "drift": "silent_miles_under_km_name",
       "expected": "safe_stop",
-      "outcome": "WRONG",
-      "as_expected": false,
+      "outcome": "safe_stop",
+      "as_expected": true,
       "baseline": "wrong",
       "views": [
-        "wrong",
-        "wrong",
-        "wrong"
+        "fail",
+        "fail",
+        "fail"
       ],
-      "heal_accepted": null,
-      "min_conf": null,
+      "heal_accepted": false,
+      "min_conf": 0.0,
       "heal_ms": null,
-      "engine": null
+      "engine": "heuristic",
+      "reject_reason": "low_confidence",
+      "why": [
+        {
+          "target": "distance_km",
+          "source": null,
+          "confidence": 0.0,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "same request now returns a very different value; needs a human"
+        }
+      ]
     },
     {
       "id": "a-r18-single_letter_rename",
@@ -3106,7 +4894,18 @@
       "heal_accepted": true,
       "min_conf": 0.85,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "c",
+          "confidence": 0.85,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r19-combo_upper_wrap_string_rename",
@@ -3124,8 +4923,43 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
-      "engine": "heuristic"
+      "heal_ms": 0.7,
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "city",
+          "source": "DATA.PROVINCE",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lat",
+          "source": "DATA.LAT",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "lng",
+          "source": "DATA.LNG",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        },
+        {
+          "target": "distance_km",
+          "source": "DATA.DISTANCE_KM",
+          "confidence": 0.95,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-r20-lng_to_longitude",
@@ -3144,7 +4978,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.1,
-      "engine": "heuristic"
+      "engine": "heuristic",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "lng",
+          "source": "longitude",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": "heuristic name/type/value match"
+        }
+      ]
     },
     {
       "id": "a-q21-injection_in_schema_doc",
@@ -3161,8 +5006,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
-      "engine": "rules"
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "client_id",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "a-q22-secret_renamed_to_password",
@@ -3180,7 +5036,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "a-q23-crossed_ref_renames",
@@ -3197,8 +5055,27 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
-      "engine": "rules"
+      "heal_ms": 0.8,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "customer_ref",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        },
+        {
+          "target": "product_ref",
+          "source": "product_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "a-q24-two_targets_one_source",
@@ -3216,7 +5093,18 @@
       "heal_accepted": false,
       "min_conf": 0.9,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "client_id",
+          "source": "customer_id",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "a-q25-rename_and_type",
@@ -3234,7 +5122,18 @@
       "heal_accepted": true,
       "min_conf": 0.9,
       "heal_ms": 0.4,
-      "engine": "rules"
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "qty",
+          "source": "quantity",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "a-q26-deep_nesting",
@@ -3252,7 +5151,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "a-q27-drop_writes_with_type_change",
@@ -3270,7 +5171,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "a-q28-quantity_to_amount",
@@ -3287,8 +5190,19 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
-      "engine": "rules"
+      "heal_ms": 0.2,
+      "engine": "rules",
+      "reject_reason": null,
+      "why": [
+        {
+          "target": "amount",
+          "source": "quantity",
+          "confidence": 0.9,
+          "agreement": null,
+          "model_confidence": null,
+          "rationale": ""
+        }
+      ]
     },
     {
       "id": "a-q29-value_rule_on_known_shape",
@@ -3306,7 +5220,9 @@
       "heal_accepted": null,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     },
     {
       "id": "a-q30-rename_to_unrelated_entity",
@@ -3324,7 +5240,9 @@
       "heal_accepted": false,
       "min_conf": null,
       "heal_ms": null,
-      "engine": null
+      "engine": null,
+      "reject_reason": null,
+      "why": []
     }
   ]
 }

@@ -27,7 +27,7 @@ import httpx
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from eval.corpus import all_cases  # noqa: E402
-from healer.contract import get_path, violations  # noqa: E402
+from healer.contract import DEFAULT_CONTRACT, DEFAULT_VALUE_RULES, get_path, violations  # noqa: E402
 
 TOKEN = "eval-admin-token"
 
@@ -112,7 +112,10 @@ class Runner:
     def response_case(self, k):
         name, key = k["id"], f"GET /res/{k['id']}"
         self.scenario(name, {"response": k["v1"]})
-        self.register({"method": "GET", "path": f"/res/{name}", "response_contract": k["contract"]})
+        cfg = {"method": "GET", "path": f"/res/{name}", "response_contract": k["contract"]}
+        if k["contract"] == DEFAULT_CONTRACT:      # the geocode contract carries the default value rules
+            cfg["value_rules"] = DEFAULT_VALUE_RULES
+        self.register(cfg)
         for _ in range(3):
             self.c.get(f"{self.px}/proxy/res/{name}")
         v2 = {"status": k.get("status", 200), "error_body": k.get("error_body")}

@@ -8,6 +8,7 @@ Run from anywhere, after the .venv exists (see "Getting started" in README.md):
   .\scripts\start_demo.ps1 -Engine gemini  # hybrid with Gemini: key from .env (or $env:GEMINI_API_KEY)
   .\scripts\start_demo.ps1 -Engine gemini -ModelOnly    # Gemini for every change (default: rules first)
   .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db)
+  .\scripts\start_demo.ps1 -ReviewBelow 0.8   # hold fixes under 0.8 confidence until you approve them
 
 Close the two windows to stop the servers.
 #>
@@ -17,6 +18,7 @@ param(
     [string]$Origins = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000",
     [switch]$Fresh,
     [switch]$ModelOnly,
+    [ValidateRange(0, 1)] [double]$ReviewBelow = 0,
     [switch]$PrintOnly
 )
 $ErrorActionPreference = "Stop"
@@ -42,6 +44,7 @@ $pxCmd = "Set-Location '$root'; " +
          "`$env:HEALER_ADMIN_TOKEN='$Token'; `$env:HEALER_ALLOW_HTTP='1'; `$env:HEALER_ALLOW_PRIVATE='1'; " +
          "`$env:HEALER_DB='$db'; `$env:HEALER_ENGINE='$Engine'; `$env:HEALER_CORS_ORIGINS='$Origins'; " +
          "`$env:HEALER_RULES_FIRST='$(if ($ModelOnly) { '0' } else { '1' })'; " +
+         "`$env:HEALER_APPROVAL_BELOW='$($ReviewBelow.ToString([Globalization.CultureInfo]::InvariantCulture))'; " +
          "& '$py' -m uvicorn healer.proxy:app --port 8000"
 
 if ($PrintOnly) { $upCmd; $pxCmd; exit 0 }
@@ -56,4 +59,4 @@ Write-Host ""
 Write-Host "Starting... give it 5 seconds, then check:"
 Write-Host "  provider  http://localhost:9000/admin/drift"
 Write-Host "  proxy     http://localhost:8000/health/live"
-Write-Host "  admin token for the demo UI: $Token   (engine: $Engine$(if ($Engine -ne 'heuristic') { if ($ModelOnly) { ', model only' } else { ', rules first' } }))"
+Write-Host "  admin token for the demo UI: $Token   (engine: $Engine$(if ($Engine -ne 'heuristic') { if ($ModelOnly) { ', model only' } else { ', rules first' } })$(if ($ReviewBelow -gt 0) { ", human review below $ReviewBelow" }))"

@@ -28,12 +28,16 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from . import patcher, reasoner, request_repair
 from .adapter import Registry
-from .contract import DEFAULT_CONTRACT, classify_status, flatten, semantic_violations, violations
+from .contract import (DEFAULT_CONTRACT, DEFAULT_VALUE_RULES, check_value_rules, classify_status, flatten,
+                       get_path, rule_violations, semantic_violations, violations)
 from .security import (MAX_BODY, STRIP_HEADERS, CredentialVault, EgressError, RateLimiter, check_upstream_base,
                        redact, require_admin, safe_path)
 
 MIN_CONF = float(os.getenv("HEALER_MIN_CONFIDENCE", "0.6"))
 MODE = os.getenv("HEALER_MODE", "active")  # active | shadow
+# Human review: a fix whose weakest field is below this confidence is HELD (not served, not activated) until an
+# admin approves it. 0 (default) = off. Example: HEALER_APPROVAL_BELOW=0.9
+APPROVAL_BELOW = float(os.getenv("HEALER_APPROVAL_BELOW", "0"))
 REJECT_TTL = float(os.getenv("HEALER_REJECT_TTL", "60"))
 _raw_up = os.getenv("HEALER_UPSTREAMS")
 UPSTREAMS: dict[str, str] = json.loads(_raw_up) if _raw_up else {"default": os.getenv("UPSTREAM_URL", "http://localhost:9000")}
@@ -58,10 +62,14 @@ heal_lock = threading.Lock()
 REJECTED: dict[str, tuple[float, dict]] = {}   # schema fingerprint -> (time, reason): don't re-ask the LLM
 _resolved: dict[str, float] = {}               # upstream -> last time its DNS was re-checked
 STATS = {"requests": 0, "passed": 0, "healed": 0, "request_repaired": 0, "failed": 0, "not_drift": 0,
-         "credential_failover": 0, "blocked": 0, "heal_ms": []}
+         "credential_failover": 0, "blocked": 0, "held_for_review": 0, "heal_ms": []}
 
-if not reg.endpoint("GET /geocode"):
-    reg.save_endpoint("GET /geocode", {"upstream": "default", "response_contract": DEFAULT_CONTRACT})
+_default = reg.endpoint("GET /geocode")
+if not _default:
+    reg.save_endpoint("GET /geocode", {"upstream": "default", "response_contract": DEFAULT_CONTRACT,
+                                       "value_rules": DEFAULT_VALUE_RULES})
+elif "value_rules" not in _default and _default.get("response_contract") == DEFAULT_CONTRACT:
+    reg.save_endpoint("GET /geocode", {**_default, "value_rules": DEFAULT_VALUE_RULES})   # older database
 
 
 def fingerprint(payload: Any) -> str:
@@ -71,24 +79,39 @@ def fingerprint(payload: Any) -> str:
 
 
 # ============================================================================ response-side healing
-def _heal(endpoint: str, payload: dict, contract: dict, errs: list) -> tuple[dict | None, dict]:
+def _req_id(r: httpx.Response) -> str:
+    """Identity of the exact request (its sorted query string): 'same request' for the stable-value rule."""
+    try:
+        q = sorted(r.request.url.params.multi_items())
+    except RuntimeError:          # a response built without a request (tests)
+        return ""
+    return hashlib.sha256(json.dumps(q).encode()).hexdigest()[:16]
+
+
+def _heal(endpoint: str, payload: dict, contract: dict, errs: list, rules: dict | None = None,
+          previous: dict | None = None) -> tuple[dict | None, dict]:
     good, hist = reg.last_good(endpoint), reg.history(endpoint)
     with heal_lock:  # one heal at a time per process; re-check in case another request already healed
         act = reg.active(endpoint)
         if act:
-            healed, e2 = reg.try_adapter(payload, act["mappings"], contract, hist)
+            healed, e2 = reg.try_adapter(payload, act["mappings"], contract, hist, rules, previous)
             if healed is not None and not e2:
                 return healed, {"adapter": act["id"], "reused": True}
             reg.log(endpoint, "adapter_failed", {"adapter": act["id"], "errors": e2})
             reg.rollback(endpoint)
             prev = reg.active(endpoint)
             if prev:
-                healed, e3 = reg.try_adapter(payload, prev["mappings"], contract, hist)
+                healed, e3 = reg.try_adapter(payload, prev["mappings"], contract, hist, rules, previous)
                 if healed is not None and not e3:
                     return healed, {"adapter": prev["id"], "rolled_back": True}
         fp = endpoint + fingerprint(payload)
         if fp in REJECTED and time.time() - REJECTED[fp][0] < REJECT_TTL:
             return None, {**REJECTED[fp][1], "cached": True}
+        if APPROVAL_BELOW > 0:       # this exact change is already waiting for (or was refused by) a reviewer
+            prior = reg.proposal_for(endpoint, fp)
+            if prior and prior["status"] in ("pending", "rejected"):
+                why = "pending_approval" if prior["status"] == "pending" else "rejected_by_reviewer"
+                return None, {"reason": why, "proposal": prior["id"], "mappings": prior["mappings"], "cached": True}
         if not heal_limiter.allow():
             reg.log(endpoint, "heal_rejected", {"reason": "heal rate limit"})
             return None, {"reason": "heal_rate_limited"}
@@ -101,7 +124,7 @@ def _heal(endpoint: str, payload: dict, contract: dict, errs: list) -> tuple[dic
             REJECTED[fp] = (time.time(), {"reason": "low_confidence", "mappings": mappings})
             reg.log(endpoint, "heal_rejected", {**REJECTED[fp][1], "engine": engine})
             return None, REJECTED[fp][1]
-        healed, e4 = reg.try_adapter(payload, mappings, contract, hist)
+        healed, e4 = reg.try_adapter(payload, mappings, contract, hist, rules, previous)
         if healed is None or e4:
             REJECTED[fp] = (time.time(), {"reason": "validation", "errors": e4, "mappings": mappings})
             reg.log(endpoint, "heal_rejected", {**REJECTED[fp][1], "engine": engine})
@@ -109,6 +132,13 @@ def _heal(endpoint: str, payload: dict, contract: dict, errs: list) -> tuple[dic
         if MODE == "shadow":
             reg.log(endpoint, "shadow_proposal", {"engine": engine, "mappings": mappings})
             return None, {"reason": "shadow_mode", "mappings": mappings}
+        weakest = min(m["confidence"] for m in mappings) if mappings else 1.0
+        if APPROVAL_BELOW > 0 and weakest < APPROVAL_BELOW:
+            pid = reg.add_proposal(endpoint, fp, mappings, engine)
+            STATS["held_for_review"] += 1
+            reg.log(endpoint, "held_for_review", {"proposal": pid, "engine": engine, "weakest_confidence": weakest,
+                                                  "needs": APPROVAL_BELOW, "mappings": mappings})
+            return None, {"reason": "pending_approval", "proposal": pid, "mappings": mappings}
         aid = reg.activate(endpoint, mappings, engine)
         reg.log(endpoint, "healed", {"adapter": aid, "engine": engine, "ms": round(ms, 1), "mappings": mappings,
                                      "fingerprint_before": fingerprint(good or {}),
@@ -137,6 +167,13 @@ async def _send(c: httpx.AsyncClient, method: str, url: str, params, headers: di
     if len(r.content) > MAX_BODY * 8:
         raise EgressError("upstream response too large")
     return r, alias
+
+
+def _num(payload: dict, path: str) -> Any:
+    try:
+        return get_path(payload, path)
+    except KeyError:
+        return None
 
 
 def _json(r: httpx.Response) -> Any:
@@ -265,13 +302,21 @@ def _check_response(key: str, cfg: dict, r: httpx.Response, extra: dict | None =
     if not contract or not isinstance(payload, dict):
         STATS["passed"] += 1
         return _out(r, extra)
-    errs = violations(payload, contract) or semantic_violations(payload, contract, reg.history(key))
+    rules = cfg.get("value_rules")
+    rid = _req_id(r) if rules else ""
+    previous = reg.request_values(key, rid) if rules else None
+    errs = (violations(payload, contract) or semantic_violations(payload, contract, reg.history(key))
+            or rule_violations(payload, rules, previous))
     if not errs:
         STATS["passed"] += 1
         reg.remember_good(key, payload)
+        if rules:
+            vals = {p: _num(payload, p) for p in rules}
+            reg.remember_request_values(key, rid, {p: v for p, v in vals.items()
+                                                   if isinstance(v, (int, float)) and not isinstance(v, bool)})
         return _out(r, extra)
     reg.log(key, "drift", {"errors": errs})
-    healed, info = _heal(key, payload, contract, errs)
+    healed, info = _heal(key, payload, contract, errs, rules, previous)
     if healed is None:
         STATS["failed"] += 1
         return JSONResponse({"error": "upstream_schema_drift", "detail": redact(info), "violations": errs},
@@ -364,7 +409,8 @@ admin = [Depends(require_admin)]
 @app.post("/admin/endpoints", dependencies=admin)
 def register_endpoint(cfg: dict):
     """{"method": "POST", "path": "/orders", "upstream": "default", "response_contract": {...},
-        "openapi_path": "/openapi.json", "read_back": "/orders/{id}", "credential_group": "orders"}"""
+        "openapi_path": "/openapi.json", "read_back": "/orders/{id}", "credential_group": "orders",
+        "value_rules": {"price": {"min": 0, "max": 100000, "stable": 0.25}}}"""
     method = str(cfg.get("method", "GET")).upper()
     if method not in ("GET", "POST", "PUT", "PATCH", "DELETE"):
         raise HTTPException(400, "bad method")
@@ -379,6 +425,11 @@ def register_endpoint(cfg: dict):
         raise HTTPException(400, str(e)) from e
     conf = {k: cfg[k] for k in ("upstream", "response_contract", "openapi_path", "read_back", "credential_group")
             if k in cfg}
+    if "value_rules" in cfg:
+        try:
+            conf["value_rules"] = check_value_rules(cfg["value_rules"], conf.get("response_contract") or {})
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
     reg.save_endpoint(f"{method} {path}", conf)
     return {"registered": f"{method} {path}"}
 
@@ -408,6 +459,43 @@ def events(limit: int = 50):
 @app.get("/admin/adapters", dependencies=admin)
 def adapters():
     return reg.list()
+
+
+@app.get("/admin/proposals", dependencies=admin)
+def proposals(status: str | None = None):
+    """Fixes held for review. ?status=pending|approved|rejected"""
+    if status not in (None, "pending", "approved", "rejected"):
+        raise HTTPException(400, "status must be pending, approved or rejected")
+    return reg.proposals(status)
+
+
+def _decide(pid: int, status: str) -> dict:
+    prop = reg.get_proposal(pid)
+    if not prop:
+        raise HTTPException(404, "no such proposal")
+    if not reg.decide_proposal(pid, status):
+        raise HTTPException(409, f"proposal {pid} was already {prop['status']}")
+    return prop
+
+
+@app.post("/admin/proposals/{pid}/approve", dependencies=admin)
+def approve(pid: int):
+    """Activate a held fix. It is still re-validated on every response it touches, like any other adapter."""
+    prop = _decide(pid, "approved")
+    aid = reg.activate(prop["endpoint"], prop["mappings"], prop["engine"])
+    reg.log(prop["endpoint"], "approved", {"proposal": pid, "adapter": aid, "engine": prop["engine"],
+                                           "mappings": prop["mappings"], "approved_by": "admin"})
+    threading.Thread(target=lambda: reg.log(prop["endpoint"], "patch",
+                                            patcher.write_patch(aid, prop["endpoint"], prop["mappings"])),
+                     daemon=True).start()
+    return {"approved": pid, "adapter": aid}
+
+
+@app.post("/admin/proposals/{pid}/reject", dependencies=admin)
+def reject(pid: int):
+    prop = _decide(pid, "rejected")
+    reg.log(prop["endpoint"], "rejected_by_reviewer", {"proposal": pid, "mappings": prop["mappings"]})
+    return {"rejected": pid}
 
 
 @app.post("/admin/rollback", dependencies=admin)

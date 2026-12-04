@@ -89,18 +89,35 @@ versions until they are switched off.
    by what a mapping *does* to the actual value, so "copy" and "copy as int" on a value that already is an int
    count as the same answer.
 4. **Check** (code). All samples must agree by default. An independent rule engine can veto a mapping it is
-   confident is wrong. Hard rules: a source may feed only one field, sign flips go to a human, and "the data is
-   gone" means stop.
-5. **Validate** (`healer/adapter.py`). The mapping is applied and the result re-checked against the contract and
-   the known value ranges. Anything that fails is discarded.
-6. **Serve, save or refuse.** Accepted fixes become adapter version *N* in SQLite and are reused instantly by later
+   confident is wrong. Hard rules: a source may feed only one field, sign flips and value-rule breaks go to a
+   human, and "the data is gone" means stop.
+5. **Validate** (`healer/adapter.py`). The mapping is applied and the result re-checked against the contract,
+   the value ranges seen in recent good responses, and the endpoint's **value rules** (below). Anything that
+   fails is discarded.
+6. **Human review (optional).** With `HEALER_APPROVAL_BELOW=0.8`, a fix whose weakest field scores under 0.8 is
+   **held**: nothing is served for that change until an admin approves it (`POST /admin/proposals/{id}/approve`
+   or the Approve button on the demo page). A rejected fix stays refused. Off by default.
+7. **Serve, save or refuse.** Accepted fixes become adapter version *N* in SQLite and are reused instantly by later
    requests (no model call). A saved fix that later fails is rolled back to the previous version. Unfixable
    changes return 502, and the failed attempt is cached briefly so the model is not called again and again.
-7. **Patch** (`healer/patcher.py`). The fix is written as code for developers and, if configured, opened as a pull
+8. **Patch** (`healer/patcher.py`). The fix is written as code for developers and, if configured, opened as a pull
    request with the `gh` CLI.
 
 **Shadow mode** (`HEALER_MODE=shadow`) runs detection and proposals without ever serving a fix, for trying the
 system safely in front of a real API.
+
+**Value rules.** Some changes keep the field name, the type and a believable magnitude, so the shape check and
+the range check both pass: latitude and longitude swapped (55.27 is a legal latitude), or kilometres silently
+replaced by miles (12.4 becomes 7.7). Each endpoint can carry `value_rules` per numeric field:
+
+```json
+{"lat": {"min": -90, "max": 90, "stable": 0.02}, "distance_km": {"min": 0, "max": 20100, "stable": 0.25}}
+```
+
+`min`/`max` are hard limits. `stable` says that **the same request** (same query) may not return a value that
+moved by more than that fraction since its last good answer. A break of either rule is never fixed by any
+engine: the proxy refuses and a human decides. The demo endpoint `GET /geocode` ships with rules for `lat`,
+`lng` and `distance_km`; other endpoints get them through `POST /admin/endpoints`.
 
 ## 4. Safety design
 The language model proposes; plain code decides.
@@ -115,6 +132,8 @@ The language model proposes; plain code decides.
   unless `HEALER_FALLBACK=heuristic` is set. Every heal records which engine produced it.
 - **Rate limits are waited out, not counted as refusals.** HTTP 429/5xx from the model are retried with backoff.
 - **Reversible.** Every fix is versioned; rollback is one API call.
+- **Human in the loop where it matters.** Value-rule breaks always go to a human; with `HEALER_APPROVAL_BELOW`
+  set, any fix below that confidence waits for an admin's approval before a single response is served.
 
 ## 5. Reasoning engines (GenAI)
 `healer/llm.py` provides one call, `complete_json(prompt, schema)`, over several providers, and validates every
@@ -222,6 +241,7 @@ terminal still wins). `.env` is git-ignored, so the key never gets committed. Th
 | `HEALER_FALLBACK` | `none` | behaviour when the model call fails (`none` = refuse) |
 | `HEALER_LLM_MIN_INTERVAL` | 0 | seconds between model calls (e.g. 4 for a 15-per-minute free tier) |
 | `HEALER_MODE` | `active` | `shadow` = detect and propose only |
+| `HEALER_APPROVAL_BELOW` | 0 (off) | hold fixes below this confidence until an admin approves them (e.g. 0.8) |
 | `HEALER_REJECT_TTL` | 60 | seconds an unfixable change is remembered |
 | `HEALER_PR_REPO`, `HEALER_PR_WORKDIR` | | enable pull requests via `gh` |
 | `HEALER_CORS_ORIGINS` | off | browser origins allowed to call the proxy (for a demo UI) |
@@ -253,10 +273,11 @@ the outcome, the engine used and *why* a fix was accepted or refused (sample vot
 
 **Results so far**
 
-Rule engine on the 178 planned and adversarial cases: **174 / 178 as expected**; it recovered 83 of 84 fixable
-changes, while without the proxy the client survived 1 of 84. The 2 wrong-data cases (swapped lat/lng, miles
-under a `km` name) are shape-preserving changes that need domain value ranges to detect. These cases were written by
-the team alongside the rules, so they favour the rule engine.
+Rule engine on the 178 planned and adversarial cases: **176 / 178 as expected, 0 wrong data served**; it
+recovered 83 of 84 fixable changes, while without the proxy the client survived 1 of 84. The two shape-preserving
+cases that used to serve wrong data (swapped lat/lng, miles under a `km` name) are now refused by the value
+rules (before value rules: 174 / 178, 2 wrong). These cases were written by the team alongside the rules, so they
+favour the rule engine.
 
 LLM code path under fault injection (`eval/fake_llm.py`, a fake model that misbehaves on purpose; details in
 `eval/FAKE_LLM_RESULTS.md`):
@@ -301,15 +322,18 @@ Gemini on the 178 planned and adversarial cases (details in `eval/GEMINI_178_RES
 
 | Engine | As expected | Fixed (of 84) | Wrong data served |
 |---|---|---|---|
-| rule engine | 174 / 178 | 83 | 2 |
+| rule engine, before value rules | 174 / 178 | 83 | 2 |
+| **rule engine, with value rules** | **176 / 178** | **83** | **0** |
 | Gemini, first run | 167 / 178 | 79 | 4 |
 | Gemini, after two code rules (affected cases re-run) | 172 / 178 | 81 | 2 |
 | **Hybrid: rules + Gemini** (default) | **175 / 178** | **84** | 2 |
 
 In the first run Gemini converted Fahrenheit to Celsius with a single factor (it needs an offset), converted
 miles to km (not in the known table), and trusted a look-alike field name. Two code rules added after that run
-now refuse all three; the re-run also cleared three timeouts. The 2 remaining wrong cases are the
-shape-preserving limits shared with the rule engine. The median first fix took 8.8 s with Gemini.
+now refuse all three; the re-run also cleared three timeouts. The 2 remaining wrong cases were the
+shape-preserving limits shared with the rule engine; value rules (added after these runs) now refuse both before
+any engine is asked, so they no longer depend on which engine runs. The Gemini rows were not re-run. The median
+first fix took 8.8 s with Gemini.
 
 ## 10. Real-world dataset (APIs.guru)
 `dataset/build_candidates.py` scans the APIs.guru directory for APIs with several published versions, compares
@@ -331,7 +355,9 @@ All admin endpoints need `Authorization: Bearer <HEALER_ADMIN_TOKEN>`.
 | `GET /admin/events?limit=N` | event log, newest first (`drift`, `healed`, `heal_rejected`, `not_drift`, `rollback`, `patch`, ...) |
 | `GET /admin/adapters` | saved fixes per endpoint, with the active version |
 | `POST /admin/rollback?endpoint=GET%20/geocode` | roll back to the previous version |
-| `GET/POST /admin/endpoints` | contracts per endpoint |
+| `GET /admin/proposals?status=pending` | fixes held for human review (`HEALER_APPROVAL_BELOW`) |
+| `POST /admin/proposals/{id}/approve`, `.../reject` | approve (activate) or reject a held fix; each can be decided once |
+| `GET/POST /admin/endpoints` | contracts and value rules per endpoint |
 | `GET /admin/credentials` | configured provider credentials (aliases only, never values) |
 | `ANY /proxy/{path}`, `ANY /u/{upstream}/{path}` | the proxied API |
 
@@ -352,7 +378,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 111 tests:
+`python -m pytest -q` runs 130 tests:
 
 | File | Covers |
 |---|---|
@@ -362,6 +388,8 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_security.py` | allow-list, path guard, tokens, redaction |
 | `test_llm.py` | provider layer, schema checks, rate limits, computed confidence, cross-check, no silent fallback |
 | `test_dataset.py`, `test_realworld.py` | dataset pipeline, labelling tool, real-world case loading |
+| `test_value_rules.py` | bounds, same-request stability, swapped lat/lng and miles refused over HTTP |
+| `test_approval.py` | held fixes, approve, reject, decided only once, token required |
 | `test_demo_support.py` | CORS opt-in, demo drift modes |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
 
@@ -371,14 +399,14 @@ client, not from this project, and does not affect the results.
 CI (`.github/workflows/tests.yml`) runs the tests and the 178-case evaluation on every push.
 
 ## 14. Limitations and next steps
-- **Meaning-preserving shape, wrong meaning.** Swapped values with identical names and types, or a unit changed
-  under the same name within a plausible range, cannot be detected without domain knowledge. Planned: per-field
-  value ranges and banned mappings in the contract.
+- **Meaning-preserving shape, wrong meaning.** Value rules catch these only for fields that have rules, and the
+  same-request check needs one earlier good answer to the same query; a first-ever request is checked against
+  the hard limits only. The proxy also trusts the responses it sees first, so it should start while the
+  provider is healthy.
 - **JSON only**, single objects: no list paths yet (82 of the 134 real-world candidates need them), no
   authentication-scheme or pagination changes.
 - **First-fix latency** of several seconds while the model is consulted; later requests reuse the saved fix.
 - **Single instance**: SQLite storage means one proxy process.
 - **Evaluation scope**: the planned and adversarial cases were written by the team; real-world values are
   placeholders; the real-world labels come from one reviewer, checked against documentation.
-- Next: contract value ranges, list-path support, and a comparison with
-  a local open model.
+- Next: list-path support, and a comparison with a local open model.

@@ -136,6 +136,13 @@
   .btn.roll{background:var(--amber-bg);border-color:var(--amber);color:var(--amber-fg);font-weight:800;font-size:15px;padding:6px 16px}
   .btn.roll:hover{background:var(--amber);color:#201400}
   #toast{font-size:13.5px;color:var(--muted)}
+  .ev.held_for_review .k,.ev.rejected_by_reviewer .k{color:var(--amber-fg)} .ev.approved .k{color:var(--green-fg)}
+  .review{padding:6px 8px;border-bottom:1px solid #1d242c;background:var(--amber-bg)}
+  .review .h{font-weight:800;color:var(--amber-fg);font-size:14px}
+  .review .m{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;margin:2px 0 5px;word-break:break-word}
+  .review .btn{font-weight:800;padding:3px 12px;margin-right:6px}
+  .btn.ok{background:var(--green-bg);border-color:var(--green);color:var(--green-fg)}
+  .btn.no{background:#2a1413;border-color:var(--red);color:var(--red-fg)}
 </style>
 </head>
 <body>
@@ -188,7 +195,7 @@
     <div class="healerBody">
       <div class="col"><h4>Event log (newest first)</h4><div id="log"></div></div>
       <div class="col">
-        <h4>Saved fixes</h4>
+        <h4>Waiting for review · saved fixes</h4>
         <div id="fixes"></div>
         <div class="fixBar"><button class="btn roll" id="rollback">Roll back</button><span id="toast"></span></div>
       </div>
@@ -301,6 +308,13 @@ function renderRight(res){
   const category = r.headers.get("X-Living-API-Category");
   const repaired = r.headers.get("X-Living-API-Request-Repaired");
 
+  const reason = data && data.detail && data.detail.reason;
+  if (r.status === 502 && data && data.error === "upstream_schema_drift" && reason === "pending_approval"){
+    setCard(el, "warn", [["d","Waiting for a human","big"],
+      ["d","Proposed fix: " + (data.detail.mappings || []).map(mapLabel).join(", "),"mid"],
+      ["d","Confidence is below the review threshold, so nothing is served until someone approves it (panel 3).","small"]]);
+    return badge(el, "Held for review", "warn");
+  }
   if (r.status === 502 && data && data.error === "upstream_schema_drift"){
     const why = refusalWhy(data.detail || {});
     setCard(el, "warn", [["d","Refused to guess","big"],
@@ -407,6 +421,7 @@ function mapLabel(m){
 }
 /* plain-English reason for a refusal */
 function refusalWhy(detail){
+  if (detail && detail.reason === "rejected_by_reviewer") return "a human reviewer rejected this fix";
   const ms = (detail && detail.mappings) || [];
   if (!ms.length) return (detail && detail.reason) || "not confident enough";
   const m = ms.reduce((a, b) => ((b.confidence ?? 1) < (a.confidence ?? 1) ? b : a));
@@ -438,7 +453,9 @@ function describeEvent(ev){
   switch (ev.kind){
     case "drift": {
       const errs = (d.errors || []).map(e => {
-        const what = e.kind === "magnitude" ? "value jumped (units changed?)" : e.kind;
+        const what = e.kind === "magnitude" ? "value jumped (units changed?)"
+          : e.kind === "range" ? "value outside its allowed limits"
+          : e.kind === "unstable" ? `changed for the same request (${e.was} → ${e.value})` : e.kind;
         return fragment(code(e.field), " ", what);
       });
       const f = fragment("Provider changed: ");
@@ -463,6 +480,17 @@ function describeEvent(ev){
       const w = whoTag(d.engine); if (w) f.append(" ", w);
       return f;
     }
+    case "held_for_review": {
+      const f = fragment("Held for a human: ");
+      (d.mappings || []).forEach((m, i) => { if (i) f.append(", "); f.append(code(mapLabel(m))); });
+      if (d.weakest_confidence != null) f.append(` (confidence ${Number(d.weakest_confidence).toFixed(2)}, needs ${d.needs})`);
+      const w = whoTag(d.engine); if (w) f.append(" ", w);
+      return f;
+    }
+    case "approved":
+      return fragment("Approved by a human; now fix #", String(d.adapter ?? "?"));
+    case "rejected_by_reviewer":
+      return fragment("Rejected by a human; the proxy keeps refusing this change");
     case "not_drift":
       return fragment("Provider error (", code(String(d.category || d.status)), "), left alone");
     case "adapter_failed":
@@ -481,7 +509,8 @@ function renderEvents(list){
   for (const ev of list){
     const row = document.createElement("div"); row.className = "ev " + ev.kind;
     const t = document.createElement("span"); t.className = "t"; t.textContent = hhmmss(ev.ts);
-    const k = document.createElement("span"); k.className = "k"; k.textContent = ev.kind.replace("_", " ");
+    const k = document.createElement("span"); k.className = "k";
+    k.textContent = ({ held_for_review: "review", rejected_by_reviewer: "rejected" })[ev.kind] || ev.kind.replace("_", " ");
     const d = document.createElement("span"); d.append(describeEvent(ev));
     row.append(t, k, d); box.appendChild(row);
   }
@@ -491,6 +520,7 @@ function renderStats(s){
     ["requests", s.requests, ""], ["passed", s.passed, ""], ["healed", s.healed, "healed"],
     ["refused", s.failed, "refused"], ["not drift", s.not_drift, "nd"]
   ];
+  if (s.held_for_review) items.push(["held for review", s.held_for_review, "refused"]);
   const box = $("counters"); box.replaceChildren();
   for (const [label, v, cls] of items){
     const c = document.createElement("div"); c.className = "ctr " + cls;
@@ -499,9 +529,39 @@ function renderStats(s){
     c.append(b, sp); box.appendChild(c);
   }
 }
-function renderFixes(list){
+async function decide(pid, verdict){
+  const t = $("toast"); t.textContent = verdict === "approve" ? "Approving…" : "Rejecting…";
+  try {
+    const r = await fetch(`${PROXY}/admin/proposals/${pid}/${verdict}`, { method: "POST", headers: authHeaders() });
+    t.textContent = r.ok ? (verdict === "approve" ? "Approved: the fix is now live." : "Rejected: the proxy keeps refusing.")
+                         : "Failed (HTTP " + r.status + ").";
+  } catch(e){ t.textContent = "Failed: proxy unreachable."; }
+  setTimeout(() => { t.textContent = ""; }, 4000);
+  pollHealer(); runBoth();
+}
+let fixesSig = "";
+function renderFixes(list, pending){
+  const sig = JSON.stringify([list, pending]);
+  if (sig === fixesSig) return;            // unchanged: keep the buttons in place so a click is never lost
+  fixesSig = sig;
   const box = $("fixes"); box.replaceChildren();
-  if (!list.length){ box.innerHTML = '<div class="empty">No fixes saved yet.</div>'; return; }
+  for (const p of (pending || [])){
+    const d = document.createElement("div"); d.className = "review";
+    const h = document.createElement("div"); h.className = "h";
+    const conf = Math.min(...(p.mappings || []).map(m => m.confidence ?? 1));
+    h.textContent = `Proposal #${p.id} · confidence ${conf.toFixed(2)} · ` + (byWho(p.engine) || "");
+    const m = document.createElement("div"); m.className = "m";
+    m.textContent = (p.mappings || []).map(mapLabel).join(", ");
+    const ok = document.createElement("button"); ok.className = "btn ok"; ok.textContent = "Approve";
+    ok.onclick = () => decide(p.id, "approve");
+    const no = document.createElement("button"); no.className = "btn no"; no.textContent = "Reject";
+    no.onclick = () => decide(p.id, "reject");
+    d.append(h, m, ok, no); box.appendChild(d);
+  }
+  if (!list.length){
+    if (!(pending || []).length) box.innerHTML = '<div class="empty">No fixes saved yet.</div>';
+    return;
+  }
   for (const a of list){
     const d = document.createElement("div"); d.className = "fix" + (a.active ? " active" : "");
     const h = document.createElement("div"); h.className = "h";
@@ -520,10 +580,11 @@ async function pollHealer(){
   if (polling) return; polling = true;
   try {
     const h = authHeaders();
-    const [s, e, a] = await Promise.all([
+    const [s, e, a, p] = await Promise.all([
       fetch(`${PROXY}/admin/stats`, { headers: h, cache: "no-store" }),
       fetch(`${PROXY}/admin/events?limit=20`, { headers: h, cache: "no-store" }),
-      fetch(`${PROXY}/admin/adapters`, { headers: h, cache: "no-store" })
+      fetch(`${PROXY}/admin/adapters`, { headers: h, cache: "no-store" }),
+      fetch(`${PROXY}/admin/proposals?status=pending`, { headers: h, cache: "no-store" })
     ]);
     dot("dotX", true);
     if (s.status === 401 || e.status === 401 || a.status === 401){
@@ -533,7 +594,7 @@ async function pollHealer(){
     }
     renderStats(await s.json());
     renderEvents(await e.json());
-    renderFixes(await a.json());
+    renderFixes(await a.json(), p.ok ? await p.json() : []);
   } catch(err){
     dot("dotX", false);
   } finally { polling = false; }

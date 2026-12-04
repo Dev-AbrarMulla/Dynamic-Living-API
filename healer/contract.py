@@ -105,6 +105,62 @@ def olds_signed(history: list[dict], path: str) -> list[float]:
     return out
 
 
+# Per-field value rules (optional, set per endpoint as "value_rules"):
+#   min / max : hard bounds the real world cannot exceed (latitude is within +-90, a distance is not negative)
+#   stable    : for the SAME request (same query), the value may move by at most this fraction of its last
+#               known-good value. Catches changes that keep the name, the type and a plausible magnitude:
+#               swapped lat/lng, kilometres silently replaced by miles.
+DEFAULT_VALUE_RULES: dict[str, dict[str, float]] = {
+    "lat": {"min": -90, "max": 90, "stable": 0.02},
+    "lng": {"min": -180, "max": 180, "stable": 0.02},
+    "distance_km": {"min": 0, "max": 20100, "stable": 0.25},
+}
+
+
+def check_value_rules(rules: Any, contract: dict[str, str]) -> dict[str, dict[str, float]]:
+    """Validate rules supplied by an admin: known numeric contract fields, numeric limits only."""
+    if not isinstance(rules, dict):
+        raise ValueError("value_rules must be an object")
+    clean: dict[str, dict[str, float]] = {}
+    for path, r in rules.items():
+        if contract.get(path) not in ("float", "int"):
+            raise ValueError(f"value_rules: '{path}' is not a numeric field of the contract")
+        if not isinstance(r, dict) or not r or set(r) - {"min", "max", "stable"}:
+            raise ValueError(f"value_rules['{path}'] may only hold min, max, stable")
+        for k, v in r.items():
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+                raise ValueError(f"value_rules['{path}'].{k} must be a number")
+        if "stable" in r and r["stable"] < 0:
+            raise ValueError(f"value_rules['{path}'].stable must be >= 0")
+        if "min" in r and "max" in r and r["min"] > r["max"]:
+            raise ValueError(f"value_rules['{path}']: min is above max")
+        clean[path] = dict(r)
+    return clean
+
+
+def rule_violations(payload: Any, rules: dict | None, previous: dict | None = None) -> list[dict]:
+    """Check numeric fields against their value rules. `previous` holds the last known-good values returned
+    for this exact request ({field: value}); it is what the `stable` rule compares against."""
+    if not rules:
+        return []
+    errs = []
+    for path, r in rules.items():
+        try:
+            v = get_path(payload, path)
+        except KeyError:
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            continue
+        if ("min" in r and v < r["min"]) or ("max" in r and v > r["max"]):
+            errs.append({"field": path, "kind": "range", "value": v, "min": r.get("min"), "max": r.get("max")})
+            continue
+        old = (previous or {}).get(path)
+        if "stable" in r and isinstance(old, (int, float)) and not isinstance(old, bool):
+            if abs(v - old) > r["stable"] * max(abs(old), 1.0):
+                errs.append({"field": path, "kind": "unstable", "value": v, "was": old, "allowed_change": r["stable"]})
+    return errs
+
+
 def classify_status(status: int) -> str:
     """Errors that are NOT schema drift must never be 'healed'."""
     if status < 400:
