@@ -20,6 +20,9 @@ K = 3 samples per heal, gate at 0.6. "Wrong data" = incorrect data served to or 
 | consistently wrong, says 0.99 | 1.0 | off | 142 | 64 | **18** |
 | consistently wrong, says 0.99 | 1.0 | on | 147 | 64 | **10** |
 
+Results: `results_all_openai_fake-<behaviour>-a<min agreement>-<cross-check>.json` (`-k1` = one sample,
+`fake-garbage` = not JSON).
+
 **Reading it**
 - Trusting the model's own confidence is unsafe: a sure-sounding wrong model got 18 to 21 wrong answers through.
 - Requiring all samples to agree cuts inconsistent errors (21 -> 9). The independent rule check cuts consistent
