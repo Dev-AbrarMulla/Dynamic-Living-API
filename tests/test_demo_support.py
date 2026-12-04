@@ -129,3 +129,28 @@ def test_real_api_replays():
     assert all(x["truth"] is None for x in cases if x["expected"] == "safe_stop")
     assert c.post("/admin/replay", json={"id": "nope", "stage": "after"}).status_code == 400
     assert c.get("/replay/nope/x").status_code == 404
+
+
+def test_edit_json_live_mode(tmp_path, monkeypatch):
+    """The demo's Edit JSON tab: the provider serves the edited file; broken JSON keeps the last valid version."""
+    monkeypatch.setattr(mock_maps, "LIVE_FILE", tmp_path / "live.json")
+    monkeypatch.setattr(mock_maps, "_live", {"valid": None, "error": None, "mtime": None})
+    c = TestClient(mock_maps.app)
+    start = c.get("/admin/live").json()
+    assert start["error"] is None and '"city": "Dubai"' in start["text"]
+    edited = '{"place_id": "DXB-01", "province": "Dubai", "lat": 25.2, "lng": 55.3, "distance_km": 12.93}'
+    r = c.post("/admin/live", json={"text": edited})
+    assert r.status_code == 200 and c.get("/admin/drift").json()["mode"] == "live"
+    assert c.get("/geocode").json()["province"] == "Dubai"
+    bad = c.post("/admin/live", json={"text": '{"a": 1,\n "b": }'})
+    assert bad.status_code == 400 and "line 2" in bad.json()["detail"]
+    assert c.get("/geocode").json()["province"] == "Dubai"                      # rejected edit changed nothing
+    (tmp_path / "live.json").write_text('{"broken": ', encoding="utf-8")         # a half-saved file in an editor
+    import os
+    os.utime(tmp_path / "live.json", ns=(1, 1))                                  # make sure the change is seen
+    assert "JSON error" in c.get("/admin/live").json()["error"]
+    assert c.get("/geocode").json()["province"] == "Dubai"                      # still the last valid version
+    for t in ("[1, 2]", "x" * 20_001):
+        assert c.post("/admin/live", json={"text": t}).status_code == 400
+    assert c.post("/admin/live/reset").json()["error"] is None and c.get("/geocode").json()["city"] == "Dubai"
+    c.post("/admin/drift", json={"mode": "none"})

@@ -81,8 +81,18 @@
   .tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 12px;
     font-weight:700;font-size:14px;cursor:pointer}
   .tab.on{border-color:var(--accent);color:var(--text);background:#16263a}
-  #paneDemo,#paneReal{display:flex;flex-direction:column;min-height:0;flex:1}
-  #paneReal[hidden],#paneDemo[hidden]{display:none}
+  #paneDemo,#paneReal,#paneLive{display:flex;flex-direction:column;min-height:0;flex:1}
+  #paneReal[hidden],#paneDemo[hidden],#paneLive[hidden]{display:none}
+  #liveNote{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  #liveNote code{font-size:12px}
+  #liveText{flex:1;min-height:120px;resize:none;background:#0b0f14;color:#e6edf3;border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;font:14px/1.45 ui-monospace,Consolas,monospace;tab-size:2;white-space:pre}
+  #liveText:focus{outline:none;border-color:var(--accent)}
+  .liveBar{display:flex;gap:6px;align-items:center;margin-top:6px}
+  .liveBar .btn{padding:3px 14px;font-weight:700}
+  #liveSend{background:#16263a;border-color:var(--accent)}
+  #liveMsg{font-size:13px;color:var(--muted);margin-left:4px}
+  #liveMsg.err{color:var(--red-fg)} #liveMsg.ok{color:var(--green-fg)}
   #realNote{font-size:12.5px;color:var(--muted);margin-bottom:6px}
   #realList{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:0}
   .rc{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;
@@ -244,8 +254,19 @@
   <section id="provider">
     <h2>1 · <b>The provider</b> (break it)</h2>
     <div class="tabs">
-      <button class="tab on" id="tabDemo">Demo provider</button>
-      <button class="tab" id="tabReal">Real API changes</button>
+      <button class="tab on" id="tabDemo">Changes</button>
+      <button class="tab" id="tabLive">Edit JSON</button>
+      <button class="tab" id="tabReal">Real APIs</button>
+    </div>
+    <div id="paneLive" hidden>
+      <div id="liveNote">What the provider sends. Edit anything, then <b>Send</b> (Ctrl+Enter), or edit
+        <code>upstream/live_response.json</code> in VS Code and save.</div>
+      <textarea id="liveText" spellcheck="false" autocomplete="off" aria-label="Provider response JSON"></textarea>
+      <div class="liveBar">
+        <button class="btn" id="liveSend">Send</button>
+        <button class="btn" id="liveReset">Reset</button>
+        <span id="liveMsg"></span>
+      </div>
     </div>
     <div id="paneReal" hidden>
       <div id="realNote">Real version changes from public API histories (APIs.guru). Each one: the proxy learns the
@@ -517,12 +538,26 @@ function getPath(o, path){
   for (const k of String(path).split(".")){ if (cur == null || typeof cur !== "object" || !(k in cur)) return undefined; cur = cur[k]; }
   return cur;
 }
-function showPane(real){
-  $("tabDemo").classList.toggle("on", !real); $("tabReal").classList.toggle("on", real);
-  $("paneDemo").hidden = real; $("paneReal").hidden = !real;
+let PANE = "demo";
+function showPane(which){
+  if (which === true) which = "real"; else if (which === false) which = "demo";
+  PANE = which;
+  for (const [t, p, k] of [["tabDemo", "paneDemo", "demo"], ["tabLive", "paneLive", "live"], ["tabReal", "paneReal", "real"]]){
+    $(t).classList.toggle("on", which === k); $(p).hidden = which !== k;
+  }
 }
-$("tabDemo").onclick = () => { if (busy) return; showPane(false); if (REPLAY){ exitReplay(); runBoth(); } };
-$("tabReal").onclick = () => { showPane(true); loadReal(); };
+$("tabDemo").onclick = () => { if (busy) return; showPane("demo"); if (REPLAY){ exitReplay(); runBoth(); } };
+$("tabReal").onclick = () => { showPane("real"); loadReal(); };
+$("tabLive").onclick = async () => {
+  if (busy) return;
+  showPane("live");
+  const wasReplay = !!REPLAY; exitReplay();
+  await loadLive(true);
+  if (currentMode !== "live" || wasReplay){
+    try { await post(`${PROVIDER}/admin/drift`, { mode: "live" }); currentMode = "live"; markMode(); } catch(e){}
+    await runBoth();
+  }
+};
 function exitReplay(){
   if (!REPLAY) return;
   REPLAY = null;
@@ -657,6 +692,62 @@ function renderReplayRight(res, c){
   setCard(el, "warn", [["d", `HTTP ${r.status}`, "mid"]]);
 }
 
+/* ---------- panel 1, tab "Edit JSON": the provider's response is a file you edit ---------- */
+let liveVersion = null, liveDirty = false;
+function liveMsg(text, cls){ const m = $("liveMsg"); m.textContent = text || ""; m.className = cls || ""; }
+async function loadLive(force){
+  try {
+    const d = await (await fetch(`${PROVIDER}/admin/live`, { cache: "no-store" })).json();
+    if (force || !liveDirty){ $("liveText").value = d.text; liveDirty = false; }
+    liveVersion = d.version;
+    liveMsg(d.error ? d.error + " (still sending the last valid version)" : "", d.error ? "err" : "");
+    return d;
+  } catch(e){ liveMsg("Provider unreachable.", "err"); }
+}
+async function liveSend(){
+  if (busy) return;
+  try {
+    const r = await fetch(`${PROVIDER}/admin/live`, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                    body: JSON.stringify({ text: $("liveText").value }) });
+    const d = await r.json();
+    if (!r.ok) return liveMsg(d.detail || ("HTTP " + r.status), "err");
+    liveVersion = d.version; liveDirty = false; currentMode = "live"; markMode();
+    liveMsg("Sent.", "ok");
+  } catch(e){ return liveMsg("Provider unreachable.", "err"); }
+  await runBoth();
+}
+$("liveSend").onclick = liveSend;
+$("liveReset").onclick = async () => {
+  if (busy) return;
+  try {
+    const d = await (await fetch(`${PROVIDER}/admin/live/reset`, { method: "POST" })).json();
+    $("liveText").value = d.text; liveVersion = d.version; liveDirty = false; currentMode = "live"; markMode();
+    liveMsg("Back to the original response.", "ok");
+  } catch(e){ return liveMsg("Provider unreachable.", "err"); }
+  await runBoth();
+};
+$("liveText").addEventListener("input", () => { liveDirty = true; liveMsg("Not sent yet.", ""); });
+$("liveText").addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); liveSend(); }
+  else if (e.key === "Tab"){                              // indent instead of leaving the box
+    e.preventDefault();
+    const t = e.target, a = t.selectionStart, b = t.selectionEnd;
+    t.value = t.value.slice(0, a) + "  " + t.value.slice(b); t.selectionStart = t.selectionEnd = a + 2;
+    liveDirty = true;
+  }
+});
+setInterval(async () => {                                 // picks up a save from VS Code
+  if (PANE !== "live" || busy || currentMode !== "live") return;
+  let d;
+  try { d = await (await fetch(`${PROVIDER}/admin/live`, { cache: "no-store" })).json(); } catch(e){ return; }
+  if (d.version === liveVersion) return;
+  liveVersion = d.version;
+  if (d.error) return liveMsg(d.error + " (still sending the last valid version)", "err");
+  if (liveDirty) return liveMsg("The file changed on disk. Send keeps your edit; Reset starts over.", "err");
+  $("liveText").value = d.text; liveMsg("Updated from the file.", "ok");
+  await runBoth();
+}, 1200);
+
 /* ---------- panel 1: provider modes ---------- */
 function renderModes(modes){
   const box = $("modes"); box.replaceChildren();
@@ -684,8 +775,10 @@ let currentCustom = null;
 function markMode(){
   $("curMode").textContent = currentMode == null ? "…"
     : currentMode === "custom" && currentCustom
-      ? `custom: ${currentCustom.field} → ${currentCustom.name}${currentCustom.as_text ? " (text)" : ""}` : currentMode;
-  if (currentMode && currentMode !== "custom" && !PRIMARY.includes(currentMode) && !$("modes").classList.contains("showExtra")){
+      ? `custom: ${currentCustom.field} → ${currentCustom.name}${currentCustom.as_text ? " (text)" : ""}`
+      : currentMode === "live" ? "edited JSON" : currentMode;
+  if (!REPLAY) document.querySelector(".appTop").style.visibility = currentMode === "live" ? "hidden" : "";
+  if (currentMode && !["custom", "live"].includes(currentMode) && !PRIMARY.includes(currentMode) && !$("modes").classList.contains("showExtra")){
     const t = $("moreModes"); if (t) t.click();          // an extra change is active: show it
   }
   for (const b of $("modes").querySelectorAll(".mode")) b.classList.toggle("active", b.dataset.mode === currentMode);
@@ -947,6 +1040,9 @@ function refusalWhy(detail){
   if (!ms.length) return (detail && detail.reason) || "not confident enough";
   const m = ms.reduce((a, b) => ((b.confidence ?? 1) < (a.confidence ?? 1) ? b : a));
   const r = String(m.rationale || "");
+  if (m.decided_by === "code" || /value is outside|very different value|sign flipped/.test(m.rationale || ""))
+    return `${shortPath(m.target)}: ` + String(m.rationale || "a value rule broke").replace(/ \(code rule\)$/, "")
+                                         .replace("; needs a human", "") + "; a person must check it";
   if (!m.source) return m.decided_by === "model" ? `${modelName()} found no field that carries ${shortPath(m.target)}`
                                                  : `no field in the new response carries ${shortPath(m.target)}`;
   if (/^ambiguous|two credible/.test(r)) return `two fields could be ${m.target}; it won't pick one`;

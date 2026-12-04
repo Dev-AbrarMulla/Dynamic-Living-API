@@ -10,3 +10,5 @@ venv/
 demo.db
 eval/*_INCOMPLETE.json
 .pr-workdir/
+upstream/live_response.json
+upstream/live_response.tmp

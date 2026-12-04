@@ -15,6 +15,8 @@ Drift modes (POST /admin/drift {"mode": ...}):
              so in hybrid mode this is the change the language model has to work out
   custom     rename ONE field to a name typed on the demo page, optionally sent as text:
              {"mode": "custom", "field": "distance_km", "name": "route_length_km", "as_text": true}
+  live       serve upstream/live_response.json exactly as written: edit it on the demo page ("Edit JSON") or
+             in an editor and save. Broken JSON keeps the last valid version and reports the error.
   auth       401 - a credential problem, NOT drift (must not be "healed")
 
 Real API replays (GET /replay/{case}/{run}): real version changes from APIs.guru (dataset/labelled.jsonl),
@@ -22,7 +24,9 @@ served "before" or "after" the change, for the demo page's "Real API changes" ta
 real-world evaluation (eval/realworld.py): real field names, placeholder values.
   outage     503 - a server problem, NOT drift
 """
+import json
 import os
+import pathlib
 import re
 
 from fastapi import FastAPI, Query
@@ -34,6 +38,49 @@ app = FastAPI(title="Mock Maps upstream")
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("MOCK_CORS_ORIGINS", "*").split(","),
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 STATE = {"mode": "none", "custom": None, "replay": {}}
+
+# ---------------------------------------------------------------- live mode: the response is a file you edit
+LIVE_FILE = pathlib.Path(__file__).with_name("live_response.json")
+LIVE_MAX = 20_000
+_live = {"valid": None, "error": None, "mtime": None}
+
+
+def live_default() -> str:
+    return json.dumps(render("DXB-01", "none"), indent=2) + "\n"
+
+
+def _write_live(text: str) -> None:
+    tmp = LIVE_FILE.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(LIVE_FILE)                          # atomic: an editor or a request never sees half a file
+
+
+def _parse(text: str) -> tuple[dict | None, str | None]:
+    if len(text) > LIVE_MAX:
+        return None, f"too long (over {LIVE_MAX} characters)"
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError as e:
+        return None, f"JSON error on line {e.lineno}: {e.msg}"
+    if not isinstance(obj, dict):
+        return None, "the response must be a JSON object { ... }"
+    return obj, None
+
+
+def live_state() -> dict:
+    """Re-read the file when it changed on disk; keep serving the last valid version if it is broken."""
+    if not LIVE_FILE.exists():
+        _write_live(live_default())
+    mtime = LIVE_FILE.stat().st_mtime_ns
+    if mtime != _live["mtime"]:
+        text = LIVE_FILE.read_text(encoding="utf-8")
+        obj, err = _parse(text)
+        _live.update(mtime=mtime, error=err, text=text)
+        if obj is not None:
+            _live["valid"] = obj
+        elif _live["valid"] is None:
+            _live["valid"] = json.loads(live_default())
+    return _live
 
 # Real-world cases shown on the demo page, each making one point. "result" is what the hybrid did in the
 # recorded evaluation (eval/results_realworld_gemini_hybrid_final.json); live runs can differ.
@@ -117,11 +164,40 @@ def geocode(place_id: str = Query("DXB-01")):
         return JSONResponse({"detail": "API key expired"}, status_code=401)
     if STATE["mode"] == "outage":
         return JSONResponse({"detail": "backend unavailable"}, status_code=503)
+    if STATE["mode"] == "live":
+        return live_state()["valid"]
     return render(place_id, STATE["mode"])
 
 
+@app.get("/admin/live")
+def get_live():
+    st = live_state()
+    return {"text": st["text"], "error": st["error"], "version": str(st["mtime"]), "mode": STATE["mode"]}
+
+
+@app.post("/admin/live")
+def set_live(body: dict):
+    """Save the edited response (the page's Send button) and switch the provider to live mode."""
+    text = body.get("text")
+    if not isinstance(text, str):
+        return JSONResponse({"detail": "text must be a string"}, status_code=400)
+    _, err = _parse(text)
+    if err:
+        return JSONResponse({"detail": err}, status_code=400)      # the file is left as it was
+    _write_live(text if text.endswith("\n") else text + "\n")
+    STATE["mode"] = "live"
+    return get_live()
+
+
+@app.post("/admin/live/reset")
+def reset_live():
+    _write_live(live_default())
+    STATE["mode"] = "live"
+    return get_live()
+
+
 MODES = ["none", "rename", "nest", "type", "unit", "combo", "remove", "ambiguous", "decoy", "silent_unit",
-         "relabel", "auth", "outage"]          # plus "custom", set from the page's "try your own" box
+         "relabel", "auth", "outage"]          # plus "custom" (the rename box) and "live" (the Edit JSON tab)
 
 
 @app.post("/admin/drift")
@@ -139,7 +215,7 @@ def set_drift(body: dict):
         STATE["custom"] = {"field": field, "name": name, "as_text": bool(body.get("as_text"))}
         STATE["mode"] = "custom"
         return {"mode": "custom", "custom": STATE["custom"]}
-    if mode not in MODES:
+    if mode not in MODES + ["live"]:
         return JSONResponse({"detail": f"unknown mode; use one of {MODES}"}, status_code=400)
     STATE["mode"] = mode
     return {"mode": mode}

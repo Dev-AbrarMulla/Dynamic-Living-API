@@ -81,6 +81,8 @@ $db = Join-Path $root "demo.db"
 if ($Fresh -and (Test-Path $db)) { Remove-Item $db; Write-Host "Removed demo.db (saved fixes forgotten)" }
 $patches = Join-Path $root "patches"
 if ($Fresh -and (Test-Path $patches)) { Remove-Item $patches -Recurse; Write-Host "Removed patches\ (generated fix files)" }
+$live = Join-Path $root "upstream\live_response.json"
+if ($Fresh -and (Test-Path $live)) { Remove-Item $live; Write-Host "Reset the Edit JSON response" }
 
 $upCmd = "Set-Location '$root'; & '$py' -m uvicorn upstream.mock_maps:app --port 9000"
 $pxCmd = "Set-Location '$root'; " +
