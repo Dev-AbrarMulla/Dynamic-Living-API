@@ -74,6 +74,8 @@
     padding:3px;font-size:13px}
   #moreModes:hover{border-color:var(--accent);color:var(--text)}
 
+  header .keys{font-size:12.5px;color:var(--muted);margin-right:10px}
+  @media (max-width:1300px){ header .keys{display:none} }
   /* panel 1 tabs and the real-API list */
   .tabs{display:flex;gap:6px;margin-bottom:8px}
   .tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 12px;
@@ -94,6 +96,7 @@
   .chip{font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
   .chip.rules{background:var(--green-bg);color:var(--green-fg)} .chip.model{background:#2a1f45;color:#d2b8ff}
   .chip.refuse{background:var(--amber-bg);color:var(--amber-fg)} .chip.miss{background:#2a1413;color:var(--red-fg)}
+  .chip.live:empty{display:none}
 
   /* try your own change */
   #custom{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
@@ -108,7 +111,7 @@
   #customMsg{font-size:13px;color:var(--red-fg)}
 
   /* how the proxy decided: a 5-step pipeline under the two cards */
-  #trace{display:grid;grid-template-columns:minmax(0,.8fr) 12px minmax(0,1.25fr) 12px minmax(0,1.25fr) 12px minmax(0,1.45fr) 12px minmax(0,.85fr);align-items:stretch;
+  #trace{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1.25fr) 12px minmax(0,1.25fr) 12px minmax(0,1.4fr) 12px minmax(0,.8fr);align-items:stretch;
     margin-top:8px;height:196px;flex:none}
   #trace .arr{align-self:center;text-align:center;color:var(--muted);font-size:16px}
   .step{border:2px solid var(--line);border-radius:9px;padding:5px 8px;background:var(--panel2);overflow:hidden;
@@ -117,7 +120,9 @@
     display:flex;justify-content:space-between;gap:4px}
   .step .sb{font-size:12.8px;line-height:1.28;margin-top:3px;overflow:hidden}
   .step .sb div{margin-bottom:2px;word-break:break-word}
-  .step code{background:#222b35;border-radius:4px;padding:0 3px;font-size:12.5px}
+  .step code{background:#222b35;border-radius:4px;padding:0 3px;font-size:12.5px;overflow-wrap:anywhere}
+  .step code.f{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    vertical-align:bottom}
   .step.idle{opacity:.45}
   .step.skip{opacity:.5;border-style:dashed}
   .step.ok{border-color:var(--green);background:var(--green-bg)} .step.ok .st{color:var(--green-fg)}
@@ -225,6 +230,7 @@
   <h1>Dynamic Living API</h1>
   <span class="sub">same app · same broken provider · one side survives</span>
   <span class="spacer"></span>
+  <span class="keys" title="Presenter keys">keys: 1–7 changes · A approve · X reject · B roll back</span>
   <span class="conn"><span id="dotP" class="dot"></span>provider :9000</span>
   <span class="conn"><span id="dotX" class="dot"></span>proxy :8000</span>
   <span id="tokenBox">
@@ -493,8 +499,11 @@ function refresh(){ return REPLAY ? replayAgain() : runBoth(); }
 /* ---------- panel 1, tab 2: replay a real API's version change ---------- */
 let REPLAY = null, REAL = null;
 const TITLE_DEFAULT = $("appTitle").innerHTML;
-const RESULT_CHIP = { rules: ["rules", "rules fixed it"], model: ["model", "needs the AI"],
-                      refuse: ["refuse", "must refuse"], miss: ["miss", "our known miss"] };
+/* after a run, each case shows what happened live (not the recorded evaluation) */
+function markLive(c, cls, text){
+  const el = document.getElementById("live-" + c.id);
+  if (el){ el.className = "chip live " + cls; el.textContent = text; }
+}
 function apiName(c){
   const [host, svc] = c.api.split(":");
   const known = { "googleapis.com:drive": "Google Drive", "netboxdemo.com": "NetBox",
@@ -531,15 +540,13 @@ async function loadReal(){
     const b = document.createElement("button"); b.className = "rc"; b.dataset.id = c.id;
     const top = document.createElement("div"); top.className = "top";
     const a = document.createElement("span"); a.className = "api"; a.textContent = apiName(c);
-    const [cc, ct] = RESULT_CHIP[c.result] || ["", ""];
-    const chip = document.createElement("span"); chip.className = "chip " + cc; chip.textContent = ct;
-    a.appendChild(chip);
+    const live = document.createElement("span"); live.className = "chip live"; live.id = "live-" + c.id;
+    a.appendChild(live);
     const v = document.createElement("span"); v.className = "ver"; v.textContent = `${c.versions[0]} → ${c.versions[1]}`;
     top.append(a, v);
-    const ch = document.createElement("div"); ch.className = "chg"; ch.textContent = `${leaf(c.old)} → ${c.new.includes(".") && leaf(c.old) === leaf(c.new) ? c.new : leaf(c.new)}`;
-    ch.title = `${c.old} → ${c.new}`;
-    const w = document.createElement("div"); w.className = "why"; w.textContent = c.story;
-    b.append(top, ch, w); b.onclick = () => runReplay(c); box.appendChild(b);
+    const ch = document.createElement("div"); ch.className = "chg";
+    ch.append("the app reads ", field(c.old));     // what changed stays hidden until it is replayed
+    b.append(top, ch); b.onclick = () => runReplay(c); box.appendChild(b);
   }
 }
 async function post(url, body, auth){
@@ -592,13 +599,14 @@ async function replayAgain(seq){
   traceFrom(R, t0, my);
 }
 function shown(v){ return v === undefined ? "missing" : JSON.stringify(v); }
+const ver = v => /^\d/.test(String(v)) ? `version ${v}` : String(v);      // "2" reads as "version 2"
 function renderReplayLeft(res, c){
   const el = $("cardL");
   if (res.netError) return setCard(el, "bad", [["d", "Provider unreachable", "mid"]]);
   const v = getPath(res.data, c.old);
   if (v === undefined)
     return setCard(el, "bad", [["d", "✗ App crashed", "big"], ["d", `KeyError: '${leaf(c.old)}'`, "mid"],
-      ["d", `The app still reads ${c.old}; ${c.versions[1]} calls it ${c.new}.`, "small"]]);
+      ["d", `The app still reads ${leaf(c.old)}; ${ver(c.versions[1])} no longer sends it.`, "small"]]);
   setCard(el, "good", [["d", "✓ App works", "big"], ["d", `${leaf(c.old)} = ${shown(v)}`, "mid"]]);
 }
 function renderReplayRight(res, c){
@@ -615,30 +623,35 @@ function renderReplayRight(res, c){
     if (c.expected === "safe_stop"){
       setCard(el, "bad", [["d", "✗ Wrong data served", "big"], ["d", `${leaf(c.old)} = ${shown(v)}`, "mid"],
         ["d", `${leaf(c.new)} means something else; the correct answer was to refuse.`, "small"]]);
+      markLive(c, "miss", "✗ wrong");
       return withFix();
     }
     const right = JSON.stringify(v) === JSON.stringify(c.truth);
     setCard(el, right ? "good" : "bad", [["d", right ? "✓ App works" : "✗ Wrong value", "big"],
       ["d", `${leaf(c.old)} = ${shown(v)}`, "mid"],
-      ["d", right ? `matches what ${c.versions[1]} really returns (placeholder value)`
-                  : `${c.versions[1]} really holds ${shown(c.truth)} there`, "small"]]);
+      ["d", right ? `matches what ${ver(c.versions[1])} really returns (placeholder value)`
+                  : `${ver(c.versions[1])} really holds ${shown(c.truth)} there`, "small"]]);
+    markLive(c, right ? "rules" : "miss", right ? "✓ fixed" : "✗ wrong");
     return withFix();
   }
   if (r.status === 502 && reason === "pending_approval"){
     setCard(el, "warn", [["d", "Waiting for a human", "big"],
       ["d", "Proposed fix: " + (data.detail.mappings || []).map(mapLabel).join(", "), "mid"],
       ["d", "Approve or reject it in panel 3.", "small"]]);
+    markLive(c, "refuse", "⏸ held");
     return badge(el, "Held for review", "warn");
   }
   if (r.status === 502){
     const why = refusalWhy(data.detail || {});
     if (c.expected === "safe_stop"){
       setCard(el, "good", [["d", "✓ Refused, correctly", "big"], ["d", "Why: " + why, "mid"],
-        ["d", `${c.versions[1]} has no field that means ${leaf(c.old)}; refusing is the right answer.`, "small"]]);
+        ["d", `${ver(c.versions[1])} has no field that means ${leaf(c.old)}; refusing is the right answer.`, "small"]]);
+      markLive(c, "rules", "✓ refused");
       return badge(el, "502 · no guess", "");
     }
     setCard(el, "warn", [["d", "Refused to guess", "big"], ["d", "Why: " + why, "mid"],
-      ["d", `The right fix was ${c.new}; the proxy was not sure enough. Safe, but not fixed.`, "small"]]);
+      ["d", `The right fix was ${leaf(c.new)}; the proxy was not sure enough. Safe, but not fixed.`, "small"]]);
+    markLive(c, "refuse", "– not fixed");
     return badge(el, "502", "warn");
   }
   setCard(el, "warn", [["d", `HTTP ${r.status}`, "mid"]]);
@@ -781,18 +794,22 @@ async function traceSteps(res, t0, my){
   if (r.status === 200 && !r.headers.get("X-Living-API-Healed"))
     return drawTrace([{ cls: "ok", lines: ["matches the contract and value rules"] }, skip("not needed"),
       skip("not needed"), skip("nothing to fix"), { cls: "ok", lines: ["served as it came"] }], true);
-  let g = null, groups = [];
-  for (let attempt = 0; attempt < 3 && !g; attempt++){
+  let g = null, groups = [], denied = false;
+  for (let attempt = 0; attempt < 3 && !g && !denied; attempt++){
     if (attempt) await new Promise(ok => setTimeout(ok, 300));
     let evs = [];
     try {
       const e = await fetch(`${PROXY}/admin/events?limit=250`, { headers: authHeaders(), cache: "no-store" });
       if (e.ok) evs = await e.json();
+      if (e.status === 401) denied = true;
     } catch(err){}
     if (my !== runSeq) return;
     groups = groupEvents(evs).filter(x => x.drift);
     g = groups.find(x => x.ts >= t0 - 2) || groups[0] || null;
   }
+  if (denied) return drawTrace([{ cls: "warn", lines: ["the response changed"] },
+    skip("admin token needed"), skip("to show how"), skip("the proxy decided"),
+    { cls: res.r && res.r.ok ? "ok" : "warn", lines: [res.r && res.r.ok ? "served ✓" : "refused"] }], true);
   if (!g) return traceFallback(res);
   const detect = { cls: "warn", lines: [line(changeText((g.drift.detail || {}).errors))] };
   const pick = k => g.evs.find(e => e.kind === k);
@@ -826,12 +843,12 @@ function traceDecision(g, e, note){
   // 2 · rules
   const rl = [], rm = ms.filter(m => who(m) === "rules"), mm = ms.filter(m => who(m) === "model"),
         cm = ms.filter(m => who(m) === "code");
-  for (const m of rm) rl.push(line(mark(m.source && m.confidence >= min), code(m.source ? mapLabel(m) : m.target),
+  for (const m of rm) rl.push(line(mark(m.source && m.confidence >= min), m.source ? mapNodes(m) : field(m.target),
                                    ` ${pct(m.confidence)}`));
-  for (const m of cm) rl.push(line(mark(false), code(m.target), ": a value rule broke, a human must decide"));
+  for (const m of cm) rl.push(line(mark(false), field(m.target), ": a value rule broke, a human must decide"));
   for (const m of mm){
     const v = m.rules_view;
-    rl.push(line(code(m.target), v && v.source ? `: best guess ${v.source} ${pct(v.confidence)}, not sure` : ": no idea",
+    rl.push(line(field(m.target), v && v.source ? `: best guess ${shortPath(v.source)} ${pct(v.confidence)}, not sure` : ": no idea",
                  ` → ask ${modelName()}`));
   }
   const rulesStep = !rm.length && !cm.length && !mm.some(m => m.rules_view)
@@ -845,9 +862,9 @@ function traceDecision(g, e, note){
     const ml = [];
     if (/-error$/.test(engine)) ml.push(line(mark(false), `${modelName()} unavailable: refuse`));
     for (const m of mm){
-      if (!m.votes){ ml.push(line(code(m.target), ": ", m.rationale || "no answer")); continue; }
-      const vs = m.votes.map(v => `${v.source || "data gone"} ×${v.n}`).join(", ");
-      ml.push(line(code(m.target), ` ← ${vs}`));
+      if (!m.votes){ ml.push(line(field(m.target), ": ", m.rationale || "no answer")); continue; }
+      const vs = m.votes.map(v => `${v.source ? shortPath(v.source) : "data gone"} ×${v.n}`).join(", ");
+      ml.push(line(field(m.target), ` ← ${vs}`));
       ml.push(line(`agree ${Math.round(m.agreement * m.samples)}/${m.samples} · says ${pct(m.model_confidence)}`
                    + ` → ${pct(m.confidence)}`));
     }
@@ -874,8 +891,9 @@ function traceDecision(g, e, note){
   const checkStep = { cls: e.kind === "healed" ? "ok" : "warn", lines: cl.length ? cl : ["—"] };
 
   // 5 · result
+  const took = d.ms == null ? "" : d.ms < 1000 ? `in ${Math.max(1, Math.round(d.ms))} ms` : `in ${(d.ms / 1000).toFixed(1)} s`;
   const resStep = e.kind === "healed"
-    ? { cls: "ok", lines: ["served ✓", `fix #${d.adapter}`, "by " + (byWho(engine) || engine)] }
+    ? { cls: "ok", lines: ["served ✓", `fix #${d.adapter} ${took}`, "by " + (byWho(engine) || engine)] }
     : e.kind === "held_for_review" ? { cls: "warn", lines: ["held for a human", "approve in panel 3"] }
     : { cls: "warn", lines: ["refused · 502", "no guess served"] };
   if (note) resStep.lines.push(note);
@@ -886,6 +904,29 @@ function traceDecision(g, e, note){
 function dot(id, ok){ const d = $(id); d.classList.toggle("ok", ok); d.classList.toggle("bad", !ok); }
 function hhmmss(ts){ return new Date(ts * 1000).toLocaleTimeString("en-GB"); }
 function code(t){ const c = document.createElement("code"); c.textContent = t; return c; }
+/* long JSON paths: show the part that matters, keep the whole path on hover */
+function shortPath(p, max = 26){
+  p = String(p ?? "");
+  if (p.length <= max) return p;
+  const segs = p.split(".");
+  let out = segs[segs.length - 1];
+  for (let i = segs.length - 2; i >= 0 && (segs[i] + "." + out).length <= max; i--) out = segs[i] + "." + out;
+  return "…" + out;
+}
+function trimPair(t, s){                        // drop the shared prefix: …KeyBase64 ← …CertBase64
+  const a = String(t ?? "").split("."), b = String(s ?? "").split(".");
+  let k = 0;
+  while (k < a.length - 1 && k < b.length - 1 && a[k] === b[k]) k++;
+  return [(k ? "…" : "") + a.slice(k).join("."), (k ? "…" : "") + b.slice(k).join(".")];
+}
+function field(p){ const c = code(shortPath(p)); c.title = p; c.className = "f"; return c; }
+/* a mapping as two names around the arrow, each cut cleanly if long (for the narrow step boxes) */
+function mapNodes(m){
+  const [t, src] = trimPair(m.target, m.source);
+  const a = field(t), b = field(src); a.title = m.target; b.title = m.source;
+  const extra = m.transform === "scale" ? ` ×${m.factor}` : TRANSFORM[m.transform] ? ` (${TRANSFORM[m.transform]})` : "";
+  return fragment(a, " ← ", b, extra);
+}
 function fragment(...xs){
   const f = document.createDocumentFragment();
   for (const x of xs) f.append(typeof x === "string" ? document.createTextNode(x) : x);
@@ -893,7 +934,8 @@ function fragment(...xs){
 }
 const TRANSFORM = { to_float: "as number", to_int: "as integer", to_str: "as text", to_bool: "as true/false" };
 function mapLabel(m){
-  let s = `${m.target} ← ${m.source}`;
+  const [t, src] = trimPair(m.target, m.source);
+  let s = `${shortPath(t, 34)} ← ${shortPath(src, 34)}`;
   if (m.transform === "scale") s += ` (×${m.factor})`;
   else if (TRANSFORM[m.transform]) s += ` (${TRANSFORM[m.transform]})`;
   return s;
@@ -905,8 +947,8 @@ function refusalWhy(detail){
   if (!ms.length) return (detail && detail.reason) || "not confident enough";
   const m = ms.reduce((a, b) => ((b.confidence ?? 1) < (a.confidence ?? 1) ? b : a));
   const r = String(m.rationale || "");
-  if (!m.source) return m.decided_by === "model" ? `${modelName()} found no field that carries ${m.target}`
-                                                 : `no field in the new response carries ${m.target}`;
+  if (!m.source) return m.decided_by === "model" ? `${modelName()} found no field that carries ${shortPath(m.target)}`
+                                                 : `no field in the new response carries ${shortPath(m.target)}`;
   if (/^ambiguous|two credible/.test(r)) return `two fields could be ${m.target}; it won't pick one`;
   if (/samples agree \(need/.test(r) || /^only \d/.test(r)) return `the AI's answers disagreed about ${m.target}`;
   if (/code rule/.test(r)) return r.replace(/\s*\(code rule\)/, "");
@@ -989,12 +1031,12 @@ function changeText(errors){
   const by = {};
   for (const e of errors || []) (by[e.kind] = by[e.kind] || []).push(e);
   const parts = [];
-  if (by.missing) parts.push(fragment(...by.missing.flatMap((e, i) => [i ? ", " : "", code(e.field)]), " missing"));
-  for (const e of by.type || [])      parts.push(fragment(code(e.field), " has a new type"));
-  for (const e of by.magnitude || []) parts.push(fragment(code(e.field), " jumped" + (e.factor ? ` ×${1 / e.factor}` : "")));
-  for (const e of by.sign || [])      parts.push(fragment(code(e.field), " flipped sign"));
-  for (const e of by.range || [])     parts.push(fragment(code(e.field), " outside its limits"));
-  for (const e of by.unstable || [])  parts.push(fragment(code(e.field), ` changed for the same request (${e.was} → ${e.value})`));
+  if (by.missing) parts.push(fragment(...by.missing.flatMap((e, i) => [i ? ", " : "", field(e.field)]), " missing"));
+  for (const e of by.type || [])      parts.push(fragment(field(e.field), " has a new type"));
+  for (const e of by.magnitude || []) parts.push(fragment(field(e.field), " jumped" + (e.factor ? ` ×${1 / e.factor}` : "")));
+  for (const e of by.sign || [])      parts.push(fragment(field(e.field), " flipped sign"));
+  for (const e of by.range || [])     parts.push(fragment(field(e.field), " outside its limits"));
+  for (const e of by.unstable || [])  parts.push(fragment(field(e.field), ` changed for the same request (${e.was} → ${e.value})`));
   const f = fragment();
   parts.forEach((p, i) => { if (i) f.append("; "); f.append(p); });
   return f;
@@ -1177,7 +1219,9 @@ async function pollHealer(){
     if (st.config){ const first = !CONFIG; CONFIG = st.config; if (first && !$("trace").children.length) drawTrace([{cls:"idle"},{cls:"idle"},{cls:"idle"},{cls:"idle"},{cls:"idle"}], false); }
     renderStats(st);
     renderEvents(await e.json());
-    renderFixes(await a.json(), p.ok ? await p.json() : []);
+    const here = REPLAY ? "GET " + REPLAY.path : ENDPOINT;          // only the API on screen
+    const mine = x => x.endpoint === here;
+    renderFixes((await a.json()).filter(mine), (p.ok ? await p.json() : []).filter(mine));
     const line = document.querySelector("#cardR .fixLine");          // fill it in if the first try missed
     if (line && !line.textContent) fillFixLine(line, Number(line.dataset.id));
   } catch(err){
@@ -1198,6 +1242,23 @@ $("rollback").onclick = async () => {
   setTimeout(() => { t.textContent = ""; }, 4000);
   pollHealer(); refresh();
 };
+
+/* ---------- presenter keys: drive the demo without hunting with the mouse ---------- */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+  const k = e.key.toLowerCase();
+  if (k >= "1" && k <= "7"){
+    const m = PRIMARY[Number(k) - 1];
+    if (m){ showPane(false); setMode(m); e.preventDefault(); }
+  } else if (k === "a" || k === "x"){
+    const b = document.querySelector(`#fixes button.btn.${k === "a" ? "ok" : "no"}`);
+    if (b){ b.click(); e.preventDefault(); }
+  } else if (k === "b"){
+    $("rollback").click(); e.preventDefault();
+  }
+});
 
 /* ---------- boot ---------- */
 (async function(){

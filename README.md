@@ -209,7 +209,9 @@ Panel 1 breaks the provider, either with a ready-made change or with **"Try your
 to a name the audience suggests). Its **"Real API changes"** tab replays 8 real version changes from the
 real-world set (Google Drive v2→v3 `fileSize → size`, NetBox `instance_count → device_count`, two that must be
 refused, and the one our rules get wrong): the proxy learns the old version, the API switches to the new one, and
-the page shows whether the result was right. Real field names, placeholder values; each run is a fresh decision. Panel 2 shows the same app with and without the proxy, and under it **how the
+the page shows whether the result was right. Real field names, placeholder values; each run is a fresh decision.
+The list only says which field the app reads, so the change is revealed live, and each case is then marked with
+what happened in this run. **Presenter keys:** 1–7 pick the changes, A approves, X rejects, B rolls back. Panel 2 shows the same app with and without the proxy, and under it **how the
 proxy decided**, in five steps: what was detected, what the rules concluded, what the model answered (its votes
 across samples, or "not needed" when the rules were sure), which code checks passed, and the result. Panel 3
 shows one line per change, the saved fixes, any fix waiting for review, and Roll back.
