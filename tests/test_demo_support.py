@@ -112,3 +112,20 @@ def test_decision_trace_is_recorded(monkeypatch):
     assert d["votes"] == [{"source": "route_length_km", "transform": "to_float", "factor": 1.0, "n": 3}]
     assert [c["rule"] for c in d["checks"]][:2] == ["answers agree", "rules don't object"]
     assert all(c["ok"] for c in d["checks"]) and d["confidence"] == 0.8
+
+
+def test_real_api_replays():
+    """The demo's 'Real API changes' tab: real cases, served before and after, judged against the case's truth."""
+    c = TestClient(mock_maps.app)
+    cases = c.get("/admin/replays").json()
+    assert len(cases) == 8 and {x["result"] for x in cases} == {"rules", "model", "refuse", "miss"}
+    drive = next(x for x in cases if x["old"] == "fileSize")
+    assert drive["api"] == "googleapis.com:drive" and drive["versions"] == ["v2", "v3"] and "v1" not in drive
+    c.post("/admin/replay", json={"id": drive["id"], "stage": "before"})
+    assert "fileSize" in c.get(f"/replay/{drive['id']}/run1").json()
+    c.post("/admin/replay", json={"id": drive["id"], "stage": "after"})
+    after = c.get(f"/replay/{drive['id']}/run1").json()
+    assert "fileSize" not in after and after["size"] == drive["truth"]
+    assert all(x["truth"] is None for x in cases if x["expected"] == "safe_stop")
+    assert c.post("/admin/replay", json={"id": "nope", "stage": "after"}).status_code == 400
+    assert c.get("/replay/nope/x").status_code == 404

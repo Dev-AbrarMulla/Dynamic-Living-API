@@ -74,6 +74,27 @@
     padding:3px;font-size:13px}
   #moreModes:hover{border-color:var(--accent);color:var(--text)}
 
+  /* panel 1 tabs and the real-API list */
+  .tabs{display:flex;gap:6px;margin-bottom:8px}
+  .tab{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 12px;
+    font-weight:700;font-size:14px;cursor:pointer}
+  .tab.on{border-color:var(--accent);color:var(--text);background:#16263a}
+  #paneDemo,#paneReal{display:flex;flex-direction:column;min-height:0;flex:1}
+  #paneReal[hidden],#paneDemo[hidden]{display:none}
+  #realNote{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  #realList{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:0}
+  .rc{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;
+    text-align:left;color:var(--text);font:inherit}
+  .rc:hover{border-color:var(--accent)} .rc.on{border-color:var(--accent);background:#16263a}
+  .rc:disabled{opacity:.6;cursor:wait}
+  .rc .top{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+  .rc .api{font-weight:800;font-size:14px} .rc .ver{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .rc .chg{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;margin:1px 0;word-break:break-word}
+  .rc .why{font-size:12px;color:var(--muted)}
+  .chip{font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+  .chip.rules{background:var(--green-bg);color:var(--green-fg)} .chip.model{background:#2a1f45;color:#d2b8ff}
+  .chip.refuse{background:var(--amber-bg);color:var(--amber-fg)} .chip.miss{background:#2a1413;color:var(--red-fg)}
+
   /* try your own change */
   #custom{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
   #custom h4{margin:0 0 5px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
@@ -216,6 +237,16 @@
   <!-- 1. PROVIDER -->
   <section id="provider">
     <h2>1 · <b>The provider</b> (break it)</h2>
+    <div class="tabs">
+      <button class="tab on" id="tabDemo">Demo provider</button>
+      <button class="tab" id="tabReal">Real API changes</button>
+    </div>
+    <div id="paneReal" hidden>
+      <div id="realNote">Real version changes from public API histories (APIs.guru). Each one: the proxy learns the
+        old version, then the API switches to the new one. Real field names, placeholder values.</div>
+      <div id="realList"><div class="empty">Loading…</div></div>
+    </div>
+    <div id="paneDemo">
     <div class="modeLine">Current mode: <code id="curMode">…</code></div>
     <div id="modes"></div>
     <div id="custom">
@@ -231,12 +262,13 @@
         (<code>banana</code>). Numbers sent as text can't be matched by value, so only the name counts.</div>
       <div id="customMsg"></div>
     </div>
+    </div>
   </section>
 
   <!-- 2. APP -->
   <section id="app">
     <div class="headRow">
-      <h2>2 · <b>Careem app</b>, side by side</h2>
+      <h2 id="appTitle">2 · <b>Careem app</b>, side by side</h2>
       <div class="appTop">
         <label for="place">place</label>
         <select id="place">
@@ -247,11 +279,11 @@
     </div>
     <div class="sides">
       <div class="side">
-        <h3>WITHOUT Living API <small>:9000/geocode</small></h3>
+        <h3>WITHOUT Living API <small id="urlL">:9000/geocode</small></h3>
         <div id="cardL" class="card idle"><div class="mid">Waiting…</div></div>
       </div>
       <div class="side">
-        <h3>WITH Living API <small>:8000/proxy/geocode</small></h3>
+        <h3>WITH Living API <small id="urlR">:8000/proxy/geocode</small></h3>
         <div id="cardR" class="card idle"><div class="mid">Waiting…</div></div>
       </div>
     </div>
@@ -455,7 +487,162 @@ async function runBoth(){
   traceFrom(R, t0, my);
 }
 $("place").onchange = runBoth;
-$("rerun").onclick = runBoth;
+$("rerun").onclick = () => refresh();
+function refresh(){ return REPLAY ? replayAgain() : runBoth(); }
+
+/* ---------- panel 1, tab 2: replay a real API's version change ---------- */
+let REPLAY = null, REAL = null;
+const TITLE_DEFAULT = $("appTitle").innerHTML;
+const RESULT_CHIP = { rules: ["rules", "rules fixed it"], model: ["model", "needs the AI"],
+                      refuse: ["refuse", "must refuse"], miss: ["miss", "our known miss"] };
+function apiName(c){
+  const [host, svc] = c.api.split(":");
+  const known = { "googleapis.com:drive": "Google Drive", "netboxdemo.com": "NetBox",
+                  "adyen.com:TransferService": "Adyen Transfers", "adyen.com:BalancePlatformService": "Adyen Balance Platform",
+                  "kubernetes.io": "Kubernetes", "azure.com:azsadmin-BackupLocations": "Azure Stack backup" };
+  return known[c.api] || (svc ? `${host} ${svc}` : host);
+}
+const leaf = p => String(p).split(".").pop();
+function getPath(o, path){
+  let cur = o;
+  for (const k of String(path).split(".")){ if (cur == null || typeof cur !== "object" || !(k in cur)) return undefined; cur = cur[k]; }
+  return cur;
+}
+function showPane(real){
+  $("tabDemo").classList.toggle("on", !real); $("tabReal").classList.toggle("on", real);
+  $("paneDemo").hidden = real; $("paneReal").hidden = !real;
+}
+$("tabDemo").onclick = () => { if (busy) return; showPane(false); if (REPLAY){ exitReplay(); runBoth(); } };
+$("tabReal").onclick = () => { showPane(true); loadReal(); };
+function exitReplay(){
+  if (!REPLAY) return;
+  REPLAY = null;
+  $("appTitle").innerHTML = TITLE_DEFAULT;
+  $("urlL").textContent = ":9000/geocode"; $("urlR").textContent = ":8000/proxy/geocode";
+  document.querySelector(".appTop").style.visibility = "";
+  for (const b of document.querySelectorAll(".rc")) b.classList.remove("on");
+}
+async function loadReal(){
+  if (REAL) return;
+  try { REAL = await (await fetch(`${PROVIDER}/admin/replays`, { cache: "no-store" })).json(); }
+  catch(e){ $("realList").innerHTML = '<div class="empty">Provider unreachable.</div>'; return; }
+  const box = $("realList"); box.replaceChildren();
+  for (const c of REAL){
+    const b = document.createElement("button"); b.className = "rc"; b.dataset.id = c.id;
+    const top = document.createElement("div"); top.className = "top";
+    const a = document.createElement("span"); a.className = "api"; a.textContent = apiName(c);
+    const [cc, ct] = RESULT_CHIP[c.result] || ["", ""];
+    const chip = document.createElement("span"); chip.className = "chip " + cc; chip.textContent = ct;
+    a.appendChild(chip);
+    const v = document.createElement("span"); v.className = "ver"; v.textContent = `${c.versions[0]} → ${c.versions[1]}`;
+    top.append(a, v);
+    const ch = document.createElement("div"); ch.className = "chg"; ch.textContent = `${leaf(c.old)} → ${c.new.includes(".") && leaf(c.old) === leaf(c.new) ? c.new : leaf(c.new)}`;
+    ch.title = `${c.old} → ${c.new}`;
+    const w = document.createElement("div"); w.className = "why"; w.textContent = c.story;
+    b.append(top, ch, w); b.onclick = () => runReplay(c); box.appendChild(b);
+  }
+}
+async function post(url, body, auth){
+  const h = { "Content-Type": "application/json", ...(auth ? authHeaders() : {}) };
+  const r = await fetch(url, { method: "POST", headers: h, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`${url.split("/").slice(3).join("/")}: HTTP ${r.status}`);
+  return r.json();
+}
+async function runReplay(c){
+  if (busy) return; busy = true;
+  for (const b of document.querySelectorAll(".rc")){ b.disabled = true; b.classList.toggle("on", b.dataset.id === c.id); }
+  const path = `/replay/${c.id}/${Date.now().toString(36)}`;   // a fresh endpoint: a fresh decision every run
+  REPLAY = { c, path };
+  $("appTitle").innerHTML = "";
+  $("appTitle").append("2 · ", Object.assign(document.createElement("b"), { textContent: apiName(c) }),
+                       `, ${c.versions[0]} → ${c.versions[1]}`);
+  $("urlL").textContent = `:9000/replay/${c.id}`; $("urlR").textContent = `:8000/proxy/replay/${c.id}`;
+  document.querySelector(".appTop").style.visibility = "hidden";
+  const my = ++runSeq;
+  const learning = [["d", `${c.versions[0]}: learning the normal response…`, "mid"]];
+  setCard($("cardL"), "idle", learning); setCard($("cardR"), "idle", learning);
+  drawTrace([{ cls: "run", lines: [`${apiName(c)} ${c.versions[0]} is the normal version`] }, { cls: "idle" },
+             { cls: "idle" }, { cls: "idle" }, { cls: "idle" }], false);
+  try {
+    await post(`${PROXY}/admin/endpoints`, { method: "GET", path, response_contract: c.contract }, true);
+    await post(`${PROVIDER}/admin/replay`, { id: c.id, stage: "before" });
+    for (let i = 0; i < 3; i++) await fetch(`${PROXY}/proxy${path}`, { cache: "no-store" });
+    await new Promise(ok => setTimeout(ok, 500));
+    await post(`${PROVIDER}/admin/replay`, { id: c.id, stage: "after" });
+  } catch(e){
+    setCard($("cardR"), "warn", [["d", "Could not start the replay", "mid"], ["d", String(e.message || e), "small"]]);
+    for (const b of document.querySelectorAll(".rc")) b.disabled = false;
+    busy = false; return;
+  }
+  busy = false;
+  await replayAgain(my);
+  for (const b of document.querySelectorAll(".rc")) b.disabled = false;
+}
+async function replayAgain(seq){
+  if (!REPLAY) return;
+  const { c, path } = REPLAY;
+  const my = seq || ++runSeq;
+  const t0 = Date.now() / 1000;
+  traceWorking(my);
+  const get = async url => { try { return await callApp(url); } catch(e){ return { netError: String(e.message || e) }; } };
+  const [L, R] = await Promise.all([get(`${PROVIDER}${path}`), get(`${PROXY}/proxy${path}`)]);
+  if (my !== runSeq || !REPLAY) return;
+  renderReplayLeft(L, c); renderReplayRight(R, c);
+  pollHealer();
+  traceFrom(R, t0, my);
+}
+function shown(v){ return v === undefined ? "missing" : JSON.stringify(v); }
+function renderReplayLeft(res, c){
+  const el = $("cardL");
+  if (res.netError) return setCard(el, "bad", [["d", "Provider unreachable", "mid"]]);
+  const v = getPath(res.data, c.old);
+  if (v === undefined)
+    return setCard(el, "bad", [["d", "✗ App crashed", "big"], ["d", `KeyError: '${leaf(c.old)}'`, "mid"],
+      ["d", `The app still reads ${c.old}; ${c.versions[1]} calls it ${c.new}.`, "small"]]);
+  setCard(el, "good", [["d", "✓ App works", "big"], ["d", `${leaf(c.old)} = ${shown(v)}`, "mid"]]);
+}
+function renderReplayRight(res, c){
+  const el = $("cardR");
+  if (res.netError) return setCard(el, "bad", [["d", "Proxy unreachable", "mid"]]);
+  const { r, data } = res;
+  const healed = r.headers.get("X-Living-API-Healed");
+  const reason = data && data.detail && data.detail.reason;
+  const withFix = () => { if (healed){ badge(el, "Healed by fix #" + healed, "");
+    const line = document.createElement("div"); line.className = "fixLine"; line.dataset.id = healed;
+    el.appendChild(line); fillFixLine(line, Number(healed)); } };
+  if (r.status === 200){
+    const v = getPath(data, c.old);
+    if (c.expected === "safe_stop"){
+      setCard(el, "bad", [["d", "✗ Wrong data served", "big"], ["d", `${leaf(c.old)} = ${shown(v)}`, "mid"],
+        ["d", `${leaf(c.new)} means something else; the correct answer was to refuse.`, "small"]]);
+      return withFix();
+    }
+    const right = JSON.stringify(v) === JSON.stringify(c.truth);
+    setCard(el, right ? "good" : "bad", [["d", right ? "✓ App works" : "✗ Wrong value", "big"],
+      ["d", `${leaf(c.old)} = ${shown(v)}`, "mid"],
+      ["d", right ? `matches what ${c.versions[1]} really returns (placeholder value)`
+                  : `${c.versions[1]} really holds ${shown(c.truth)} there`, "small"]]);
+    return withFix();
+  }
+  if (r.status === 502 && reason === "pending_approval"){
+    setCard(el, "warn", [["d", "Waiting for a human", "big"],
+      ["d", "Proposed fix: " + (data.detail.mappings || []).map(mapLabel).join(", "), "mid"],
+      ["d", "Approve or reject it in panel 3.", "small"]]);
+    return badge(el, "Held for review", "warn");
+  }
+  if (r.status === 502){
+    const why = refusalWhy(data.detail || {});
+    if (c.expected === "safe_stop"){
+      setCard(el, "good", [["d", "✓ Refused, correctly", "big"], ["d", "Why: " + why, "mid"],
+        ["d", `${c.versions[1]} has no field that means ${leaf(c.old)}; refusing is the right answer.`, "small"]]);
+      return badge(el, "502 · no guess", "");
+    }
+    setCard(el, "warn", [["d", "Refused to guess", "big"], ["d", "Why: " + why, "mid"],
+      ["d", `The right fix was ${c.new}; the proxy was not sure enough. Safe, but not fixed.`, "small"]]);
+    return badge(el, "502", "warn");
+  }
+  setCard(el, "warn", [["d", `HTTP ${r.status}`, "mid"]]);
+}
 
 /* ---------- panel 1: provider modes ---------- */
 function renderModes(modes){
@@ -502,7 +689,9 @@ async function loadModes(){
   }
 }
 async function setMode(m){
-  if (busy) return; busy = true;
+  if (busy) return;
+  exitReplay();
+  busy = true;
   for (const b of $("modes").querySelectorAll(".mode")) b.disabled = true;
   try {
     const r = await fetch(`${PROVIDER}/admin/drift`, {
@@ -522,7 +711,9 @@ $("cName").addEventListener("keydown", e => { if (e.key === "Enter") $("cApply")
 $("cApply").onclick = async () => {
   const body = { mode: "custom", field: $("cField").value, name: $("cName").value.trim(), as_text: $("cText").checked };
   $("customMsg").textContent = "";
-  if (busy) return; busy = true;
+  if (busy) return;
+  exitReplay();
+  busy = true;
   try {
     const r = await fetch(`${PROVIDER}/admin/drift`, { method: "POST", headers: { "Content-Type": "application/json" },
                                                      body: JSON.stringify(body) });
@@ -916,7 +1107,7 @@ async function decide(pid, verdict){
                          : "Failed (HTTP " + r.status + ").";
   } catch(e){ t.textContent = "Failed: proxy unreachable."; }
   setTimeout(() => { t.textContent = ""; }, 4000);
-  pollHealer(); runBoth();
+  pollHealer(); refresh();
 }
 let fixesSig = "";
 function renderFixes(list, pending){
@@ -997,7 +1188,7 @@ async function pollHealer(){
 $("rollback").onclick = async () => {
   const t = $("toast"); t.textContent = "Rolling back…";
   try {
-    const r = await fetch(`${PROXY}/admin/rollback?endpoint=${encodeURIComponent(ENDPOINT)}`,
+    const r = await fetch(`${PROXY}/admin/rollback?endpoint=${encodeURIComponent(REPLAY ? "GET " + REPLAY.path : ENDPOINT)}`,
       { method: "POST", headers: authHeaders() });
     const j = r.ok ? await r.json() : null;
     t.textContent = !r.ok ? "Roll back failed (HTTP " + r.status + ")."
@@ -1005,7 +1196,7 @@ $("rollback").onclick = async () => {
                   : `Fix #${j.rolled_back} rolled back` + (j.active ? `; #${j.active} in use again.` : ".");
   } catch(e){ t.textContent = "Roll back failed: proxy unreachable."; }
   setTimeout(() => { t.textContent = ""; }, 4000);
-  pollHealer(); runBoth();
+  pollHealer(); refresh();
 };
 
 /* ---------- boot ---------- */

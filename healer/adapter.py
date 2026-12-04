@@ -41,12 +41,50 @@ def apply(payload: dict, mappings: list[dict]) -> dict:
     return out
 
 
+class _Rows:
+    """Results fetched while the lock was held, so nothing touches the connection after it is released."""
+
+    def __init__(self, rows: list, rowcount: int, lastrowid: int | None):
+        self.rows, self.rowcount, self.lastrowid = rows, rowcount, lastrowid
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+    def fetchall(self) -> list:
+        return list(self.rows)
+
+    def __iter__(self):
+        return iter(self.rows)
+
+
+class _LockedDB:
+    """One SQLite connection shared by the server's threads (requests, background patch writer). sqlite3
+    connections are not safe for concurrent use, so EVERY call (reads too) runs under one re-entrant lock and
+    results are fetched before it is released. Without this, a read racing a write fails or returns garbage."""
+
+    def __init__(self, conn: sqlite3.Connection, lock):
+        self.conn, self.lock = conn, lock
+
+    def execute(self, sql: str, params=()) -> _Rows:
+        with self.lock:
+            cur = self.conn.execute(sql, params)
+            return _Rows(cur.fetchall(), cur.rowcount, cur.lastrowid)
+
+    def executescript(self, sql: str):
+        with self.lock:
+            return self.conn.executescript(sql)
+
+    def commit(self) -> None:
+        with self.lock:
+            self.conn.commit()
+
+
 class Registry:
     """Versioned adapters per upstream endpoint, persisted in SQLite, with an event log."""
 
     def __init__(self, path: str = "healer.db", min_confidence: float = 0.6):
-        self.db = sqlite3.connect(path, check_same_thread=False)
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()          # re-entrant: methods hold it around several db calls
+        self.db = _LockedDB(sqlite3.connect(path, check_same_thread=False), self.lock)
         self.min_confidence = min_confidence
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS adapters(id INTEGER PRIMARY KEY, endpoint TEXT, mappings TEXT,

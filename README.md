@@ -193,7 +193,7 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 145 passed
+python -m pytest -q                   # 147 passed
 .\scripts\start_demo.ps1 -Fresh       # starts provider (:9000), proxy (:8000), demo page (:5500), opens the browser
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
@@ -206,7 +206,10 @@ it sees, so the provider must be healthy when it starts.
 it. Without the script: `cd frontend; python -m http.server 5500`. The script refuses to start while old demo
 windows are still running.
 Panel 1 breaks the provider, either with a ready-made change or with **"Try your own change"** (rename any field
-to a name the audience suggests). Panel 2 shows the same app with and without the proxy, and under it **how the
+to a name the audience suggests). Its **"Real API changes"** tab replays 8 real version changes from the
+real-world set (Google Drive v2→v3 `fileSize → size`, NetBox `instance_count → device_count`, two that must be
+refused, and the one our rules get wrong): the proxy learns the old version, the API switches to the new one, and
+the page shows whether the result was right. Real field names, placeholder values; each run is a fresh decision. Panel 2 shows the same app with and without the proxy, and under it **how the
 proxy decided**, in five steps: what was detected, what the rules concluded, what the model answered (its votes
 across samples, or "not needed" when the rules were sure), which code checks passed, and the result. Panel 3
 shows one line per change, the saved fixes, any fix waiting for review, and Roll back.
@@ -405,11 +408,11 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 145 tests:
+`python -m pytest -q` runs 147 tests:
 
 | File | Covers |
 |---|---|
-| `test_healer.py` | detection, mapping, rollback, refusing unsafe fixes |
+| `test_healer.py` | detection, mapping, rollback, refusing unsafe fixes, the registry under concurrent threads |
 | `test_http_end_to_end.py` | the full proxy over real HTTP |
 | `test_request_repair.py` | request-side repair, single retry, read-back |
 | `test_security.py` | allow-list, path guard, tokens, redaction |
@@ -418,7 +421,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_value_rules.py` | bounds, same-request stability, swapped lat/lng and miles refused over HTTP |
 | `test_patcher.py` | the generated patch really fixes the payload, model text cannot become code, one adapter per PR (against a local git "GitHub" and a fake `gh`) |
 | `test_approval.py` | held fixes, approve, reject, decided only once, roll back steps back and is not undone automatically |
-| `test_demo_support.py` | CORS opt-in, demo drift modes and custom changes, the `relabel` change going to the model, the recorded decision trace |
+| `test_demo_support.py` | CORS opt-in, demo drift modes, custom changes and real-API replays, the `relabel` change going to the model, the recorded decision trace |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
 
 A `StarletteDeprecationWarning` about `httpx` may appear in the summary. It comes from the FastAPI/Starlette test

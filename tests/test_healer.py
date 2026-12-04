@@ -69,3 +69,38 @@ def test_silent_unit_change_detected_and_healed():
 def test_status_classification():
     from healer.contract import classify_status
     assert [classify_status(s) for s in (401, 429, 503, 404)] == ["auth", "rate_limited", "server_error", "not_found"]
+
+
+def test_registry_is_safe_under_concurrent_reads_and_writes(tmp_path):
+    """The server reads (event log polling) while other threads write (requests, background patch writer)."""
+    import threading
+    r = Registry(str(tmp_path / "c.db"))
+    errors = []
+
+    def writer(n):
+        try:
+            for i in range(150):
+                r.log(f"/w{n}", "drift", {"i": i})
+                r.remember_good(f"/w{n}", {"i": i})
+                if i % 25 == 0:
+                    r.activate(f"/w{n}", [{"target": "a", "source": "b"}], "h")
+        except Exception as e:  # noqa: BLE001
+            errors.append(repr(e))
+
+    def reader():
+        try:
+            for _ in range(150):
+                assert all(isinstance(e["detail"], dict) for e in r.events(200))
+                r.list()
+                r.history("/w0")
+        except Exception as e:  # noqa: BLE001
+            errors.append(repr(e))
+
+    threads = [threading.Thread(target=writer, args=(n,)) for n in range(4)] + \
+              [threading.Thread(target=reader) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert len(r.events(10000)) == 600

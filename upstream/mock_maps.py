@@ -16,6 +16,10 @@ Drift modes (POST /admin/drift {"mode": ...}):
   custom     rename ONE field to a name typed on the demo page, optionally sent as text:
              {"mode": "custom", "field": "distance_km", "name": "route_length_km", "as_text": true}
   auth       401 - a credential problem, NOT drift (must not be "healed")
+
+Real API replays (GET /replay/{case}/{run}): real version changes from APIs.guru (dataset/labelled.jsonl),
+served "before" or "after" the change, for the demo page's "Real API changes" tab. Same construction as the
+real-world evaluation (eval/realworld.py): real field names, placeholder values.
   outage     503 - a server problem, NOT drift
 """
 import os
@@ -29,7 +33,47 @@ app = FastAPI(title="Mock Maps upstream")
 # Demo-only fake provider: let a local demo page call it (and flip drift modes) from the browser.
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("MOCK_CORS_ORIGINS", "*").split(","),
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
-STATE = {"mode": "none", "custom": None}
+STATE = {"mode": "none", "custom": None, "replay": {}}
+
+# Real-world cases shown on the demo page, each making one point. "result" is what the hybrid did in the
+# recorded evaluation (eval/results_realworld_gemini_hybrid_final.json); live runs can differ.
+REPLAYS = [
+    ("rw-26d903894a", "rules", "Renamed with a similar name: the rules handle it."),
+    ("rw-289a2736aa", "model", "The rules can't link fileSize to size; the model has to."),
+    ("rw-921363595a", "model", "instance_count became device_count: a change of wording, same meaning."),
+    ("rw-c27a1cfcd1", "model", "refusalReason became reason."),
+    ("rw-a865cccf29", "rules", "The field moved to another place in the response."),
+    ("rw-a10845b2fe", "refuse", "maxTransactions is gone; score means something else. Correct answer: refuse."),
+    ("rw-27ec32631b", "refuse", "rpc_client is gone; description is a different field. Correct answer: refuse."),
+    ("rw-0faa4cea7d", "miss", "A key became a certificate. Correct answer: refuse. Our rules got this wrong."),
+]
+_REPLAY_CACHE: dict | None = None
+
+
+def _replays() -> dict:
+    """Load the cases once, lazily (only the demo page uses them)."""
+    global _REPLAY_CACHE
+    if _REPLAY_CACHE is None:
+        import json
+        import pathlib
+        from eval.realworld import LABELLED, to_case
+        meta = {}
+        for line in LABELLED.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            meta[r["id"]] = r
+        _REPLAY_CACHE = {}
+        for cid, result, story in REPLAYS:
+            r = meta.get(cid)
+            c = to_case(r) if r else None
+            if not c:
+                continue
+            ch = r["change"]
+            _REPLAY_CACHE[cid] = {
+                "id": cid, "api": r["api"], "versions": r["versions"], "endpoint": ch.get("sample_endpoint", ""),
+                "old": ch["old"], "new": ch["new"], "kind": ch["kind"], "contract": c["contract"],
+                "expected": c["expected"], "truth": None if c["expected"] == "safe_stop" else c["truth"][ch["old"]],
+                "result": result, "story": story, "v1": c["v1"], "v2": c["v2"]}
+    return _REPLAY_CACHE
 FIELDS = ("city", "lat", "lng", "distance_km")
 NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,39}$")
 CITIES = {"DXB-01": ("Dubai", 25.2048, 55.2708), "SHJ-07": ("Sharjah", 25.3463, 55.4209),
@@ -99,6 +143,29 @@ def set_drift(body: dict):
         return JSONResponse({"detail": f"unknown mode; use one of {MODES}"}, status_code=400)
     STATE["mode"] = mode
     return {"mode": mode}
+
+
+@app.get("/admin/replays")
+def list_replays():
+    return [{k: v for k, v in c.items() if k not in ("v1", "v2")} for c in _replays().values()]
+
+
+@app.post("/admin/replay")
+def set_replay(body: dict):
+    cid, stage = body.get("id"), body.get("stage")
+    if cid not in _replays() or stage not in ("before", "after"):
+        return JSONResponse({"detail": "id must be a listed replay and stage before or after"}, status_code=400)
+    STATE["replay"][cid] = stage
+    return {"id": cid, "stage": stage}
+
+
+@app.get("/replay/{cid}/{run}")
+def replay(cid: str, run: str):
+    """One real API, before or after its version change. `run` only makes each demo run a fresh endpoint."""
+    c = _replays().get(cid)
+    if not c:
+        return JSONResponse({"detail": "unknown replay"}, status_code=404)
+    return c["v2"] if STATE["replay"].get(cid) == "after" else c["v1"]
 
 
 @app.get("/admin/drift")
