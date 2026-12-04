@@ -1,10 +1,12 @@
 """Section 5 - Permanent developer adaptation: turn a runtime mapping into a reviewable code patch / PR."""
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
 import pathlib
+import shutil
 import subprocess
 import time
 
@@ -21,60 +23,127 @@ def normalize_{fn}(payload: dict) -> dict:
 '''
 
 
+def _comment(text) -> str:
+    """Model text (a rationale) may only ever become a one-line comment: no line breaks, no control characters.
+    Without this, a rationale holding a newline would become a line of CODE in a patch a developer may merge."""
+    t = re.sub(r"[\x00-\x1f\x7f\u2028\u2029\u0085]+", " ", str(text or ""))
+    return re.sub(r"\s+", " ", t).strip()[:140]
+
+
+def _label(endpoint: str) -> str:
+    return re.sub(r"[^\w /{}#.:-]", "", str(endpoint))[:120]
+
+
 def _expr(m: dict) -> str:
     src = "".join(f"[{p!r}]" for p in m["source"].split("."))
     v = f"payload{src}"
+    factor = float(m.get("factor", 1) or 1)          # a number, never text
     return {"identity": v, "to_float": f"float({v})", "to_int": f"int(float({v}))",
-            "to_str": f"str({v})", "to_bool": f"str({v}).lower() == 'true'", "scale": f"round(float({v}) * {m.get('factor', 1)}, 6)"}[m["transform"]]
+            "to_str": f"str({v})", "to_bool": f"str({v}).lower() == 'true'",
+            "scale": f"round(float({v}) * {factor!r}, 6)"}[m["transform"]]
+
+
+ALLOWED_CALLS = {"float", "int", "str", "round", "dict"}
+
+
+def check_generated(code: str) -> None:
+    """Second line of defence: the patch must parse, and may only assign to out[...], call float/int/str/round/
+    dict and str.lower, and return out. Anything else means something leaked into the code; refuse it."""
+    tree = ast.parse(code)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom, ast.Lambda, ast.Global, ast.Nonlocal, ast.With,
+                             ast.While, ast.For, ast.Try, ast.ClassDef, ast.AsyncFunctionDef, ast.Delete)):
+            raise ValueError(f"generated patch contains {type(node).__name__}")
+        if isinstance(node, ast.Call):
+            f = node.func
+            ok = (isinstance(f, ast.Name) and f.id in ALLOWED_CALLS) or \
+                 (isinstance(f, ast.Attribute) and f.attr in ("lower", "setdefault", "pop"))
+            if not ok:
+                raise ValueError("generated patch calls something it should not")
 
 
 def render(aid: int, endpoint: str, mappings: list[dict]) -> str:
     fn = re.sub(r"\W+", "_", endpoint.split("#")[0]).strip("_").lower() or "root"
-    lines = [f"    out[{m['target']!r}] = {_expr(m)}  # {m['rationale']} (conf {m['confidence']:.2f})"
-             for m in mappings]
-    return TEMPLATE.format(aid=aid, endpoint=endpoint, when=time.strftime("%Y-%m-%d %H:%M"),
-                           fn=fn, body="\n".join(lines))
+    lines = [f"    out[{m['target']!r}] = {_expr(m)}  # {_comment(m.get('rationale'))} "
+             f"(conf {float(m['confidence']):.2f})" for m in mappings if m.get("source")]
+    code = TEMPLATE.format(aid=int(aid), endpoint=_label(endpoint), when=time.strftime("%Y-%m-%d %H:%M"),
+                           fn=fn, body="\n".join(lines) or "    pass")
+    check_generated(code)
+    return code
 
 
-def write_patch(aid: int, endpoint: str, mappings: list[dict], outdir: str = "patches") -> dict:
-    p = pathlib.Path(outdir)
-    p.mkdir(exist_ok=True)
+def _outdir(outdir: str | None) -> pathlib.Path:
+    p = pathlib.Path(outdir or os.getenv("HEALER_PATCH_DIR", "patches"))
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _cell(text) -> str:
+    return _comment(text).replace("|", "\\|").replace("`", "'")
+
+
+def write_patch(aid: int, endpoint: str, mappings: list[dict], outdir: str | None = None) -> dict:
+    p = _outdir(outdir)
     code = render(aid, endpoint, mappings)
     f = p / f"adapter_{aid}.py"
     f.write_text(code, encoding="utf-8")
-    body = ("## Upstream schema drift on `%s`\n\nThe Living API proxy healed this at runtime with adapter "
-            "#%d. This PR makes the fix permanent.\n\n| target | new source | transform | confidence |\n"
-            "|---|---|---|---|\n" % (endpoint, aid)) + "\n".join(
-        f"| `{m['target']}` | `{m['source']}` | {m['transform']} | {m['confidence']:.2f} |" for m in mappings)
+    rows = "\n".join(f"| `{_cell(m['target'])}` | `{_cell(m['source'])}` | {_cell(m['transform'])}"
+                     + (f" ×{float(m.get('factor', 1))}" if m.get("transform") == "scale" else "")
+                     + f" | {float(m['confidence']):.2f} | {_cell(m.get('engine') or engine_of(m))} |"
+                     for m in mappings if m.get("source"))
+    body = (f"## Upstream schema drift on `{_label(endpoint)}`\n\n"
+            f"The Living API proxy healed this at runtime with adapter #{int(aid)}. This PR makes the fix permanent "
+            f"in the app, so the app no longer depends on the proxy for it.\n\n"
+            f"| field the app reads | now comes from | conversion | confidence | decided by |\n|---|---|---|---|---|\n"
+            f"{rows}\n\n**Review before merging.** The mapping was proposed automatically and passed the proxy's "
+            f"checks (contract, value ranges, value rules); it has not been reviewed by a person.\n")
     from .security import redact
     body = redact(body)
     (p / f"adapter_{aid}.md").write_text(body, encoding="utf-8")
     result = {"file": str(f), "pr": None}
     if os.getenv("HEALER_PR_REPO"):  # e.g. "your-org/careem-backend"; uses the gh CLI's auth
-        result["pr"] = open_pr(aid, f, body)
+        result.update(open_pr(aid, f, body))
     return result
 
 
-def open_pr(aid: int, file: pathlib.Path, body: str) -> str | None:
-    """Commit the patch to a branch in HEALER_PR_WORKDIR (a clone of HEALER_PR_REPO) and open a PR."""
-    wd = os.getenv("HEALER_PR_WORKDIR")
-    if not wd:
-        return None
-    branch = f"living-api/adapter-{aid}"
-    dest = pathlib.Path(wd) / "adapters" / file.name
-    dest.parent.mkdir(exist_ok=True)
-    dest.write_text(file.read_text(encoding="utf-8"), encoding="utf-8")
-    run = lambda *a: subprocess.run(a, cwd=wd, check=True, capture_output=True, text=True).stdout.strip()
+def engine_of(m: dict) -> str:
+    return {"rules": "rules", "model": "AI model", "code": "code"}.get(m.get("decided_by", ""), "")
+
+
+def open_pr(aid: int, file: pathlib.Path, body: str) -> dict:
+    """Commit the patch on a fresh branch in HEALER_PR_WORKDIR (a clone of HEALER_PR_REPO) and open a PR.
+    Every branch starts from the base branch, so each PR holds exactly one adapter."""
+    wd, repo = os.getenv("HEALER_PR_WORKDIR"), os.environ["HEALER_PR_REPO"]
+    base = os.getenv("HEALER_PR_BASE", "main")
+    if not wd or not (pathlib.Path(wd) / ".git").exists():
+        return {"pr_error": "HEALER_PR_WORKDIR is not a git clone of HEALER_PR_REPO"}
+    if not shutil.which("gh"):
+        return {"pr_error": "the GitHub CLI (gh) is not installed"}
+    branch = f"living-api/adapter-{int(aid)}"
+    who = ["-c", f"user.name={os.getenv('HEALER_PR_AUTHOR', 'Living API healer')}",
+           "-c", f"user.email={os.getenv('HEALER_PR_EMAIL', 'living-api@users.noreply.github.com')}"]
+
+    def run(*a):
+        return subprocess.run(a, cwd=wd, check=True, capture_output=True, text=True, timeout=60).stdout.strip()
     try:
-        run("git", "checkout", "-B", branch)
+        run("git", "fetch", "origin", base)
+        run("git", "checkout", "-B", branch, f"origin/{base}")
+        dest = pathlib.Path(wd) / "adapters" / file.name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(file.read_text(encoding="utf-8"), encoding="utf-8")
         run("git", "add", str(dest))
-        run("git", "commit", "-m", f"Living API: adapter #{aid} for upstream schema drift")
+        run("git", *who, "commit", "-m", f"Living API: adapter #{int(aid)} for upstream schema drift")
         run("git", "push", "-u", "origin", branch, "--force")
-        return run("gh", "pr", "create", "--repo", os.environ["HEALER_PR_REPO"], "--head", branch,
-                   "--title", f"Living API: heal schema drift (adapter #{aid})", "--body", body)
+        out = run("gh", "pr", "create", "--repo", repo, "--base", base, "--head", branch,
+                  "--title", f"Living API: heal schema drift (adapter #{int(aid)})", "--body", body)
+        url = next((w for w in out.split() if w.startswith("https://")), out)
+        return {"pr": url}
     except subprocess.CalledProcessError as e:
-        print(f"[patcher] PR failed: {e.stderr}")
-        return None
+        msg = _comment((e.stderr or e.stdout or str(e)))[:300]
+        print(f"[patcher] PR failed: {msg}")
+        return {"pr_error": msg}
+    except subprocess.TimeoutExpired:
+        return {"pr_error": "git or gh timed out"}
 
 
 REQUEST_TEMPLATE = '''"""Auto-generated by Living API healer - request adapter #{aid} for {endpoint}.
@@ -90,7 +159,7 @@ def build_{fn}_request(body: dict) -> dict:
 '''
 
 
-def write_request_patch(aid: int, endpoint: str, mappings: list[dict], outdir: str = "patches") -> dict:
+def write_request_patch(aid: int, endpoint: str, mappings: list[dict], outdir: str | None = None) -> dict:
     conv = {"identity": "{}", "to_int": "int(float({}))", "to_float": "float({})", "to_str": "str({})",
             "to_bool": "str({}).lower() in ('true', '1')"}
     lines = []
@@ -99,16 +168,17 @@ def write_request_patch(aid: int, endpoint: str, mappings: list[dict], outdir: s
         tgt = m["target"].split(".")
         expr = conv[m["transform"]].format(f"body{src}")
         if len(tgt) == 1:
-            lines.append(f"    out[{tgt[0]!r}] = {expr}  # {m['evidence']} (conf {m['confidence']:.2f})")
+            lines.append(f"    out[{tgt[0]!r}] = {expr}  # {_comment(m.get('evidence'))} "
+                         f"(conf {float(m['confidence']):.2f})")
         else:
-            lines.append(f"    out.setdefault({tgt[0]!r}, {{}})[{tgt[1]!r}] = {expr}  # {m['evidence']}")
+            lines.append(f"    out.setdefault({tgt[0]!r}, {{}})[{tgt[1]!r}] = {expr}  # {_comment(m.get('evidence'))}")
         if m["source"] != m["target"]:
             lines.append(f"    out.pop({m['source'].split('.')[0]!r}, None)")
     fn = re.sub(r"\W+", "_", endpoint.split("#")[0]).strip("_").lower()
-    code = REQUEST_TEMPLATE.format(aid=aid, endpoint=endpoint, when=time.strftime("%Y-%m-%d %H:%M"),
-                                   fn=fn, body="\n".join(lines))
-    p = pathlib.Path(outdir)
-    p.mkdir(exist_ok=True)
+    code = REQUEST_TEMPLATE.format(aid=int(aid), endpoint=_label(endpoint), when=time.strftime("%Y-%m-%d %H:%M"),
+                                   fn=fn, body="\n".join(lines) or "    pass")
+    check_generated(code)
+    p = _outdir(outdir)
     f = p / f"request_adapter_{aid}.py"
     f.write_text(code, encoding="utf-8")
     return {"file": str(f)}

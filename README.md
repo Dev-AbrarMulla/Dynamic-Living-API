@@ -101,7 +101,11 @@ versions until they are switched off.
    requests (no model call). A saved fix that later fails is rolled back to the previous version. Unfixable
    changes return 502, and the failed attempt is cached briefly so the model is not called again and again.
 8. **Patch** (`healer/patcher.py`). The fix is written as code for developers and, if configured, opened as a pull
-   request with the `gh` CLI.
+   request with the `gh` CLI. Each PR starts from the base branch and holds exactly one adapter. Model text can
+   only ever appear as a one-line comment, and the generated file is parsed and refused if it contains anything
+   but field assignments and the allowed conversions, so nothing the model writes can become code in a PR.
+   To try it: create a repo with a README (`gh repo create careem-backend-demo --private --add-readme`), then
+   `.\scripts\start_demo.ps1 -Fresh -PrRepo <you>/careem-backend-demo`; the event log links each PR.
 
 **Shadow mode** (`HEALER_MODE=shadow`) runs detection and proposals without ever serving a fix, for trying the
 system safely in front of a real API.
@@ -189,7 +193,7 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 135 passed
+python -m pytest -q                   # 145 passed
 .\scripts\start_demo.ps1 -Fresh       # starts provider (:9000), proxy (:8000), demo page (:5500), opens the browser
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
@@ -257,11 +261,19 @@ terminal still wins). `.env` is git-ignored, so the key never gets committed. Th
 | `HEALER_MODE` | `active` | `shadow` = detect and propose only |
 | `HEALER_APPROVAL_BELOW` | 0 (off) | hold fixes below this confidence until an admin approves them (e.g. 0.8) |
 | `HEALER_REJECT_TTL` | 60 | seconds an unfixable change is remembered |
-| `HEALER_PR_REPO`, `HEALER_PR_WORKDIR` | | enable pull requests via `gh` |
+| `HEALER_PR_REPO`, `HEALER_PR_WORKDIR` | | enable pull requests via `gh` (`owner/name`, and a local clone of it) |
+| `HEALER_PR_BASE` | `main` | branch every PR starts from |
+| `HEALER_PATCH_DIR` | `patches` | where patch files are written |
 | `HEALER_CORS_ORIGINS` | off | browser origins allowed to call the proxy (for a demo UI) |
 | `HEALER_ALLOW_HTTP`, `HEALER_ALLOW_PRIVATE` | off | local development only |
 
 ## 9. Evaluation and results
+**With confidence ranges:** [`eval/RESULTS_WITH_RANGES.md`](eval/RESULTS_WITH_RANGES.md) (`python -m eval.summarize`)
+gives every headline number with a 95% range and a breakdown by kind of change. In short: on the 37 real-world
+fixable changes the hybrid fixed 26 (70%, range 54–83%) against 22 for the rules alone (59%, 43–74%); the ranges
+overlap, so this set does not prove the hybrid better in general, but both model families fixed the same 4 renames
+the rules could not.
+
 ```bash
 python -m eval.corpus_eval --suite all                      # 178 cases over real HTTP, rule engine
 python -m eval.corpus_eval --suite realworld                # labelled real-world API changes
@@ -388,11 +400,12 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | Credential failover only to another configured key, only for expired or rate-limited keys | `CredentialVault.report` |
 | Secrets redacted from the event log, patches and PR bodies; the model sees redacted, PII-masked, truncated data marked untrusted; request repair sends field names and types only | `security.redact`, `for_llm`, `build_prompt` |
 | Look-alike (non-ASCII) field names never matched | `names.suspicious` |
+| Model text never becomes code in a patch or PR: one-line comments only, and the generated file is parsed and refused unless it only assigns fields | `patcher._comment`, `patcher.check_generated` |
 | Body size limit (413), upstream timeout, heal rate limit, negative cache for unfixable changes | proxy |
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 135 tests:
+`python -m pytest -q` runs 145 tests:
 
 | File | Covers |
 |---|---|
@@ -403,6 +416,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_llm.py` | provider layer, schema checks, rate limits, computed confidence, cross-check, no silent fallback |
 | `test_dataset.py`, `test_realworld.py` | dataset pipeline, labelling tool, real-world case loading |
 | `test_value_rules.py` | bounds, same-request stability, swapped lat/lng and miles refused over HTTP |
+| `test_patcher.py` | the generated patch really fixes the payload, model text cannot become code, one adapter per PR (against a local git "GitHub" and a fake `gh`) |
 | `test_approval.py` | held fixes, approve, reject, decided only once, roll back steps back and is not undone automatically |
 | `test_demo_support.py` | CORS opt-in, demo drift modes and custom changes, the `relabel` change going to the model, the recorded decision trace |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |

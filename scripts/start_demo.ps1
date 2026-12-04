@@ -11,6 +11,8 @@ Run from anywhere, after the .venv exists (see "Getting started" in README.md):
   .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db and patches\)
   .\scripts\start_demo.ps1 -ReviewBelow 0.8   # hold fixes under 0.8 confidence until you approve them
   .\scripts\start_demo.ps1 -NoPage         # servers only (no demo page, no browser)
+  .\scripts\start_demo.ps1 -PrRepo you/careem-backend-demo   # also open a GitHub pull request for every fix
+                                          # (needs the GitHub CLI: winget install GitHub.cli, then gh auth login)
 
 Close the three windows to stop everything.
 #>
@@ -22,6 +24,7 @@ param(
     [switch]$ModelOnly,
     [ValidateRange(0, 1)] [double]$ReviewBelow = 0,
     [switch]$NoPage,
+    [string]$PrRepo = "",
     [switch]$PrintOnly
 )
 $ErrorActionPreference = "Stop"
@@ -54,6 +57,26 @@ if (-not $PrintOnly) {
     }
 }
 
+$prDir = Join-Path $root ".pr-workdir"
+if ($PrRepo) {
+    if ($PrRepo -notmatch '^[\w.-]+/[\w.-]+$') { Write-Host "-PrRepo must look like owner/name"; exit 1 }
+    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+        Write-Host "Pull requests need the GitHub CLI: winget install GitHub.cli   then   gh auth login"; exit 1
+    }
+    $ErrorActionPreference = "Continue"      # git/gh write progress to stderr; Windows PowerShell 5.1 would throw
+    gh auth status *> $null
+    if ($LASTEXITCODE -ne 0) { Write-Host "Run  gh auth login  first."; exit 1 }
+    if (-not $PrintOnly) {
+        $remote = if (Test-Path (Join-Path $prDir ".git")) { git -C $prDir remote get-url origin 2> $null } else { "" }
+        if ($remote -and $remote -notmatch [regex]::Escape($PrRepo)) { Remove-Item $prDir -Recurse -Force; $remote = "" }
+        if (-not $remote) {
+            gh repo clone $PrRepo $prDir -- --quiet 2> $null
+            if ($LASTEXITCODE -ne 0) { Write-Host "Could not clone $PrRepo (does it exist, with a README on main?)"; exit 1 }
+        }
+    }
+    $ErrorActionPreference = "Stop"
+}
+
 $db = Join-Path $root "demo.db"
 if ($Fresh -and (Test-Path $db)) { Remove-Item $db; Write-Host "Removed demo.db (saved fixes forgotten)" }
 $patches = Join-Path $root "patches"
@@ -65,6 +88,7 @@ $pxCmd = "Set-Location '$root'; " +
          "`$env:HEALER_DB='$db'; `$env:HEALER_ENGINE='$Engine'; `$env:HEALER_CORS_ORIGINS='$Origins'; " +
          "`$env:HEALER_RULES_FIRST='$(if ($ModelOnly) { '0' } else { '1' })'; " +
          "`$env:HEALER_APPROVAL_BELOW='$($ReviewBelow.ToString([Globalization.CultureInfo]::InvariantCulture))'; " +
+         $(if ($PrRepo) { "`$env:HEALER_PR_REPO='$PrRepo'; `$env:HEALER_PR_WORKDIR='$prDir'; " } else { "" }) +
          "& '$py' -m uvicorn healer.proxy:app --port 8000"
 
 $uiCmd = "Set-Location '$(Join-Path $root 'frontend')'; & '$py' -m http.server 5500"
@@ -93,4 +117,4 @@ if ($ready -and -not $NoPage) {
 }
 Write-Host "  provider  http://localhost:9000/admin/drift"
 Write-Host "  proxy     http://localhost:8000/health/live"
-Write-Host "  admin token for the demo UI: $Token   (engine: $Engine$(if ($Engine -ne 'heuristic') { if ($ModelOnly) { ', model only' } else { ', rules first' } })$(if ($ReviewBelow -gt 0) { ", human review below $ReviewBelow" }))"
+Write-Host "  admin token for the demo UI: $Token   (engine: $Engine$(if ($Engine -ne 'heuristic') { if ($ModelOnly) { ', model only' } else { ', rules first' } })$(if ($ReviewBelow -gt 0) { ", human review below $ReviewBelow" })$(if ($PrRepo) { ", pull requests to $PrRepo" }))"

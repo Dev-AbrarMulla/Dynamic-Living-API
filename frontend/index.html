@@ -188,6 +188,7 @@
   .ev.fixed .k,.ev.approved .k{color:var(--green-fg)} .ev.refused .k,.ev.review .k,.ev.rejected .k{color:var(--amber-fg)}
   .ev.changed .k{color:var(--red-fg)} .ev.manual .k{color:var(--amber-fg)}
   .ev .arrow{color:var(--muted);margin:0 4px}
+  .prlink{color:#79c0ff;font-weight:700}
   details.old summary{padding:5px 8px;color:var(--muted);font-size:13.5px;cursor:pointer}
   details.old .fix{opacity:.7}
   .review{padding:6px 8px;border-bottom:1px solid #1d242c;background:var(--amber-bg)}
@@ -810,7 +811,15 @@ function changeText(errors){
 /* one row per provider change: what changed → what the proxy did */
 function outcome(evs){
   const pick = k => evs.find(e => e.kind === k);
-  const patch = pick("patch") ? " · patch written" : "";
+  const pe = pick("patch"), pd = (pe && pe.detail) || {};
+  const patch = fragment();
+  if (pe){
+    patch.append(" · patch written");
+    if (pd.pr && /^https:\/\/github\.com\//.test(pd.pr)){
+      const a = document.createElement("a"); a.href = pd.pr; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "PR opened ↗"; a.className = "prlink"; patch.append(" · ", a);
+    } else if (pd.pr_error) patch.append(" · PR failed: " + pd.pr_error);
+  }
   let e;
   if ((e = pick("healed"))){
     const d = e.detail || {}, ms = changedOnly(d.mappings);
