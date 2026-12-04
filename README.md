@@ -295,10 +295,21 @@ terminal still wins). `.env` is git-ignored, so the key never gets committed. Th
 
 ## 9. Evaluation and results
 **With confidence ranges:** [`eval/RESULTS_WITH_RANGES.md`](eval/RESULTS_WITH_RANGES.md) (`python -m eval.summarize`)
-gives every headline number with a 95% range and a breakdown by kind of change. In short: on the 37 real-world
-fixable changes the hybrid fixed 26 (70%, range 54–83%) against 22 for the rules alone (59%, 43–74%); the ranges
-overlap, so this set does not prove the hybrid better in general, but both model families fixed the same 4 renames
-the rules could not.
+gives every headline number with a 95% range and a breakdown by kind of change.
+
+**Current results (Dec 5, hybrid = rules first, Gemini for the rest):**
+
+| Set | Fixed | Correctly refused | Wrong data served |
+|---|---|---|---|
+| 178 planned and adversarial cases | 83 of 84 | 52 of 53 | **0** |
+| 45 real API changes (APIs.guru) | **32 of 37** (86%, range 72–94%) | 7 of 8 | 1 |
+
+Without the proxy the client survives 1 of 84 and 0 of 37. On the real changes the rules alone fix 26 (70%, range
+54–83%): Gemini adds 6 that need meaning (`instance_count → device_count`, `refusalReason → reason`, `fileSize →
+size`, `contentFormat → format`, and two `isAuthenticatedUser → me`). The ranges still overlap slightly, so 37
+cases do not prove the gain in general. The one wrong answer is a rules answer (an encryption key read as a
+certificate); with review at 0.85 it is held for a person. The real-world set was used during development, so it
+is a development set.
 
 **After two evidence fixes (Dec 5).** Studying the 11 real-world misses showed that 7 were blocked by our own
 "two similar fields" cap because the rule engine was fooled into seeing a second candidate: "last" was a synonym
@@ -306,7 +317,9 @@ of "family" (so `osFamily` looked like `lastUpdateTime`), and true/false fields 
 they match by chance. Ambiguous words now count as synonyms only when every word matches, and booleans, empty
 values and 0/1 no longer count as value evidence. The safety cap itself is unchanged. Rules alone now fix
 **26 of 37** real-world changes (was 22), still 1 wrong; the 178 cases are unchanged. These flaws were found on
-this set, so it is a development-set result. The hybrid rows below predate the fix.
+this set, so it is a development-set result. A new Gemini run with the fixes (`results_*_gemini_hybrid_dec5.json`)
+took the hybrid from 26 to **32 of 37** real changes and to **0 wrong data** on the 178 cases. The tables below are
+the earlier runs, kept as recorded.
 
 ```bash
 python -m eval.corpus_eval --suite all                      # 178 cases over real HTTP, rule engine
@@ -370,7 +383,8 @@ development set.
 | Setup (real-world set) | Fixed (of 37) | Wrong data | Median first fix |
 |---|---|---|---|
 | rule engine only (before the evidence fixes) | 22 | 1 | 1.2 ms |
-| **rule engine only (current)** | **26** | 1 | |
+| rule engine only (current) | 26 | 1 | |
+| **rules + Gemini (current, Dec 5)** | **32** | 1 | 13 s (paced eval run) |
 | Gemini only | 23 | 1 | 8.9 s |
 | rules + Gemini 3.5 Flash-Lite | **26** | 1 | 2.1 ms |
 | rules + gpt-oss-120b (OpenAI, via Groq) | **26** | 2 | 1.6 ms |

@@ -17,15 +17,17 @@ HERE = pathlib.Path(__file__).parent
 RUNS_178 = [  # label, file, note
     ("Rule engine, with value rules", "results_all_heuristic.json", "current code"),
     ("Gemini only, first run", "results_all_gemini_gemini-final.json", "before the two code rules; 2 timeouts"),
-    ("Hybrid: rules + Gemini", "results_all_gemini_hybrid_final.json",
-     "before value rules and the same-value second opinion (5 fields would now also ask Gemini)"),
+    ("Hybrid: rules + Gemini, earlier", "results_all_gemini_hybrid_final.json",
+     "before value rules and the Dec 5 fixes"),
+    ("**Hybrid: rules + Gemini (current)**", "results_all_gemini_hybrid_dec5.json", "Dec 5, current code"),
 ]
 RUNS_REAL = [
     ("Rule engine", "results_realworld_heuristic.json",
      "current code; 22 before the two evidence fixes found on this set"),
     ("Gemini only (run C)", "results_realworld_gemini_gemini-fixed.json", ""),
     ("Gemini only, 1 sample", "results_realworld_gemini_k1.json", "no agreement check possible"),
-    ("Hybrid: rules + Gemini", "results_realworld_gemini_hybrid_final.json", "before the evidence fixes; to re-run"),
+    ("Hybrid: rules + Gemini, earlier", "results_realworld_gemini_hybrid_final.json", "before the evidence fixes"),
+    ("**Hybrid: rules + Gemini (current)**", "results_realworld_gemini_hybrid_dec5.json", "Dec 5, current code"),
     ("Hybrid: rules + gpt-oss-120b", "results_realworld_openai_hybrid_gptoss.json", "before the evidence fixes"),
 ]
 
@@ -128,9 +130,10 @@ def main() -> None:
             "- On the 178 cases every setup is at or near the top and the ranges overlap: these cases were written "
             "by the team alongside the rules, so they show the safety design works, not which engine is better.",
             "- After the two evidence fixes (an ambiguous synonym, booleans matching by chance), the rules alone "
-            "fix 26 of 37 real-world changes, up from 22, with no new wrong data. They were found by studying this "
-            "set's failures, so this is a development-set result, not an independent one. The hybrid rows predate "
-            "the fixes.\n"
+            "fix 26 of 37 real-world changes (was 22) and the hybrid with Gemini 32 of 37 (was 26), each still with "
+            "1 wrong (the encryption key read as a certificate, a rules answer). On the 178 cases the current hybrid "
+            "serves no wrong data. The fixes were found by studying this set's failures, so these are "
+            "development-set results, not independent ones.\n"
             "- Before the fixes, on the 37 real-world fixable changes the hybrid fixed 26 and the rules alone 22. The ranges overlap, "
             "so 37 cases cannot prove the hybrid is better in general. What they do show is concrete: the model "
             "fixed 4 renames the rules could not (`instance_count → device_count`, `refusalReason → reason`, "
