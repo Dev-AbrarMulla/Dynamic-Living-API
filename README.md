@@ -176,7 +176,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `fixtures/adversarial.json` | 30 adversarial cases |
 | `dataset/` | real-world change mining from APIs.guru, labelling tool and labels |
 | `docs/RESPONSIBLE_AI_REPORT.pdf` | Responsible AI report |
-| `scripts/start_demo.ps1` | Windows one-click start of the demo provider and proxy |
+| `scripts/start_demo.ps1` | Windows one-command start of the demo provider, proxy and demo page |
 | `tests/` | 111 tests (see [Tests](#13-tests)) |
 
 ## 7. Getting started
@@ -190,7 +190,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
 python -m pytest -q                   # 135 passed
-.\scripts\start_demo.ps1 -Fresh       # opens the demo provider (:9000) and the proxy (:8000)
+.\scripts\start_demo.ps1 -Fresh       # starts provider (:9000), proxy (:8000), demo page (:5500), opens the browser
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
 default; `-Engine gemini` runs the hybrid with Gemini, reading `GEMINI_API_KEY` from `.env`; `-ReviewBelow 0.8`
@@ -198,7 +198,9 @@ turns on human review. The demo admin token is `dev`. Check `http://localhost:80
 `{"ok":true}`. Close any old server windows before `-Fresh`: the proxy learns "normal" from the first responses
 it sees, so the provider must be healthy when it starts.
 
-**Demo page:** `cd frontend; python -m http.server 5500`, then open `http://localhost:5500` (token `dev`).
+**Demo page:** `start_demo.ps1` serves it on `http://localhost:5500` and opens it (token `dev`); `-NoPage` skips
+it. Without the script: `cd frontend; python -m http.server 5500`. The script refuses to start while old demo
+windows are still running.
 Panel 1 breaks the provider, either with a ready-made change or with **"Try your own change"** (rename any field
 to a name the audience suggests). Panel 2 shows the same app with and without the proxy, and under it **how the
 proxy decided**, in five steps: what was detected, what the rules concluded, what the model answered (its votes

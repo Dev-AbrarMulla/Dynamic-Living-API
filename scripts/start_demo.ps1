@@ -1,7 +1,8 @@
 <#
-Starts the demo backend in two new windows:
+Starts the whole demo in three new windows, then opens the demo page in your browser:
   - the fake maps provider ("Google Maps")  on http://localhost:9000
   - the Living API proxy                     on http://localhost:8000
+  - the demo page (frontend\)                on http://localhost:5500
 Run from anywhere, after the .venv exists (see "Getting started" in README.md):
 
   .\scripts\start_demo.ps1                 # rule engine: no key, instant, never rate-limited
@@ -9,8 +10,9 @@ Run from anywhere, after the .venv exists (see "Getting started" in README.md):
   .\scripts\start_demo.ps1 -Engine gemini -ModelOnly    # Gemini for every change (default: rules first)
   .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db and patches\)
   .\scripts\start_demo.ps1 -ReviewBelow 0.8   # hold fixes under 0.8 confidence until you approve them
+  .\scripts\start_demo.ps1 -NoPage         # servers only (no demo page, no browser)
 
-Close the two windows to stop the servers.
+Close the three windows to stop everything.
 #>
 param(
     [ValidateSet("heuristic", "gemini")] [string]$Engine = "heuristic",
@@ -19,6 +21,7 @@ param(
     [switch]$Fresh,
     [switch]$ModelOnly,
     [ValidateRange(0, 1)] [double]$ReviewBelow = 0,
+    [switch]$NoPage,
     [switch]$PrintOnly
 )
 $ErrorActionPreference = "Stop"
@@ -36,6 +39,21 @@ if ($Engine -eq "gemini" -and -not $env:GEMINI_API_KEY -and -not $keyInFile) {
     Write-Host "Engine gemini needs GEMINI_API_KEY in the .env file (or in this window: `$env:GEMINI_API_KEY = `"...`")"
     exit 1
 }
+function Test-Up([string]$url) {
+    try { Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 1 | Out-Null; return $true } catch { return $false }
+}
+if (-not $PrintOnly) {
+    # Old windows still open: their servers hold the ports, and a "fresh" proxy would learn from a broken provider.
+    $busy = @()
+    if (Test-Up "http://localhost:9000/admin/drift") { $busy += "provider (9000)" }
+    if (Test-Up "http://localhost:8000/health/live") { $busy += "proxy (8000)" }
+    if (-not $NoPage -and (Test-Up "http://localhost:5500/")) { $busy += "demo page (5500)" }
+    if ($busy.Count) {
+        Write-Host "Already running: $($busy -join ', '). Close those windows first, then run this again."
+        exit 1
+    }
+}
+
 $db = Join-Path $root "demo.db"
 if ($Fresh -and (Test-Path $db)) { Remove-Item $db; Write-Host "Removed demo.db (saved fixes forgotten)" }
 $patches = Join-Path $root "patches"
@@ -49,16 +67,30 @@ $pxCmd = "Set-Location '$root'; " +
          "`$env:HEALER_APPROVAL_BELOW='$($ReviewBelow.ToString([Globalization.CultureInfo]::InvariantCulture))'; " +
          "& '$py' -m uvicorn healer.proxy:app --port 8000"
 
-if ($PrintOnly) { $upCmd; $pxCmd; exit 0 }
+$uiCmd = "Set-Location '$(Join-Path $root 'frontend')'; & '$py' -m http.server 5500"
+
+if ($PrintOnly) { $upCmd; $pxCmd; if (-not $NoPage) { $uiCmd }; exit 0 }
 
 $shell = "powershell"
 if ($IsLinux -or $IsMacOS) { $shell = "pwsh" }
 # The key comes from .env (read by the proxy) or this window's environment; never from a command line.
 Start-Process $shell -ArgumentList "-NoExit", "-Command", $upCmd
 Start-Process $shell -ArgumentList "-NoExit", "-Command", $pxCmd
+if (-not $NoPage) { Start-Process $shell -ArgumentList "-NoExit", "-Command", $uiCmd }
 
 Write-Host ""
-Write-Host "Starting... give it 5 seconds, then check:"
+Write-Host "Starting..."
+$ready = $false
+for ($i = 0; $i -lt 30 -and -not $ready; $i++) {          # wait up to ~15 s for the proxy
+    Start-Sleep -Milliseconds 500
+    $ready = (Test-Up "http://localhost:8000/health/live") -and (Test-Up "http://localhost:9000/admin/drift")
+}
+if (-not $ready) { Write-Host "The servers are slow to start: check the new windows for an error." }
+if ($ready -and -not $NoPage) {
+    Start-Sleep -Milliseconds 500
+    Start-Process "http://localhost:5500"                 # opens your default browser
+    Write-Host "  demo page http://localhost:5500   (opened in your browser)"
+}
 Write-Host "  provider  http://localhost:9000/admin/drift"
 Write-Host "  proxy     http://localhost:8000/health/live"
 Write-Host "  admin token for the demo UI: $Token   (engine: $Engine$(if ($Engine -ne 'heuristic') { if ($ModelOnly) { ', model only' } else { ', rules first' } })$(if ($ReviewBelow -gt 0) { ", human review below $ReviewBelow" }))"
