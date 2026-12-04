@@ -225,6 +225,15 @@
   .ev.changed .k{color:var(--red-fg)} .ev.manual .k{color:var(--amber-fg)}
   .ev .arrow{color:var(--muted);margin:0 4px}
   .prlink{color:#79c0ff;font-weight:700}
+  #patchBox{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;
+    z-index:50}
+  #patchBox[hidden]{display:none}
+  #patchBox .inner{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(900px,92vw);
+    max-height:86vh;display:flex;flex-direction:column;padding:14px 16px}
+  #patchBox .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  #patchBox h3{margin:0;font-size:16px} #patchBox .sub{color:var(--muted);font-size:13px;margin-bottom:8px}
+  #patchBox pre{margin:0;overflow:auto;background:#0b0f14;border:1px solid var(--line);border-radius:8px;
+    padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace;color:#e6edf3}
   details.old summary{padding:5px 8px;color:var(--muted);font-size:13.5px;cursor:pointer}
   details.old .fix{opacity:.7}
   .review{padding:6px 8px;border-bottom:1px solid #1d242c;background:var(--amber-bg)}
@@ -248,6 +257,14 @@
     <button class="btn" id="tokenSave">Set</button>
   </span>
 </header>
+
+<div id="patchBox" hidden role="dialog" aria-label="Generated patch">
+  <div class="inner">
+    <div class="top"><h3 id="patchTitle">Patch</h3><button class="btn" id="patchClose">Close (Esc)</button></div>
+    <div class="sub">The permanent fix the developers get, as code (also opened as a pull request with <code>-PrRepo</code>).</div>
+    <pre id="patchCode"></pre>
+  </div>
+</div>
 
 <main>
   <!-- 1. PROVIDER -->
@@ -1145,6 +1162,12 @@ function outcome(evs){
   const patch = fragment();
   if (pe){
     patch.append(" · patch written");
+    const he = pick("healed");
+    if (he && he.detail && he.detail.adapter != null){
+      const v = document.createElement("a"); v.href = "#"; v.className = "prlink"; v.textContent = "view patch";
+      v.onclick = ev => { ev.preventDefault(); showPatch(he.detail.adapter); };
+      patch.append(" (", v, ")");
+    }
     if (pd.pr && /^https:\/\/github\.com\//.test(pd.pr)){
       const a = document.createElement("a"); a.href = pd.pr; a.target = "_blank"; a.rel = "noopener";
       a.textContent = "PR opened ↗"; a.className = "prlink"; patch.append(" · ", a);
@@ -1340,9 +1363,25 @@ $("rollback").onclick = async () => {
   pollHealer(); refresh();
 };
 
+/* ---------- the generated patch, shown in an overlay ---------- */
+async function showPatch(aid){
+  $("patchTitle").textContent = `Patch for fix #${aid}`; $("patchCode").textContent = "Loading…";
+  $("patchBox").hidden = false;
+  try {
+    const r = await fetch(`${PROXY}/admin/patches/${aid}`, { headers: authHeaders(), cache: "no-store" });
+    const d = await r.json();
+    $("patchCode").textContent = r.ok ? d.code : (d.detail || ("HTTP " + r.status));
+    if (r.ok) $("patchTitle").textContent = `Patch for fix #${aid} · ${d.file}`;
+  } catch(e){ $("patchCode").textContent = "Proxy unreachable."; }
+}
+$("patchClose").onclick = () => { $("patchBox").hidden = true; };
+$("patchBox").onclick = e => { if (e.target === $("patchBox")) $("patchBox").hidden = true; };
+
 /* ---------- presenter keys: drive the demo without hunting with the mouse ---------- */
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape" && !$("patchBox").hidden){ $("patchBox").hidden = true; return; }
+  if (!$("patchBox").hidden) return;
   const t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
   const k = e.key.toLowerCase();

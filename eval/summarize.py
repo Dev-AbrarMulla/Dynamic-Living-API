@@ -21,11 +21,12 @@ RUNS_178 = [  # label, file, note
      "before value rules and the same-value second opinion (5 fields would now also ask Gemini)"),
 ]
 RUNS_REAL = [
-    ("Rule engine", "results_realworld_heuristic.json", ""),
+    ("Rule engine", "results_realworld_heuristic.json",
+     "current code; 22 before the two evidence fixes found on this set"),
     ("Gemini only (run C)", "results_realworld_gemini_gemini-fixed.json", ""),
     ("Gemini only, 1 sample", "results_realworld_gemini_k1.json", "no agreement check possible"),
-    ("Hybrid: rules + Gemini", "results_realworld_gemini_hybrid_final.json", ""),
-    ("Hybrid: rules + gpt-oss-120b", "results_realworld_openai_hybrid_gptoss.json", ""),
+    ("Hybrid: rules + Gemini", "results_realworld_gemini_hybrid_final.json", "before the evidence fixes; to re-run"),
+    ("Hybrid: rules + gpt-oss-120b", "results_realworld_openai_hybrid_gptoss.json", "before the evidence fixes"),
 ]
 
 
@@ -126,7 +127,11 @@ def main() -> None:
     out += ["## How to read these", "",
             "- On the 178 cases every setup is at or near the top and the ranges overlap: these cases were written "
             "by the team alongside the rules, so they show the safety design works, not which engine is better.",
-            "- On the 37 real-world fixable changes the hybrid fixed 26 and the rules alone 22. The ranges overlap, "
+            "- After the two evidence fixes (an ambiguous synonym, booleans matching by chance), the rules alone "
+            "fix 26 of 37 real-world changes, up from 22, with no new wrong data. They were found by studying this "
+            "set's failures, so this is a development-set result, not an independent one. The hybrid rows predate "
+            "the fixes.\n"
+            "- Before the fixes, on the 37 real-world fixable changes the hybrid fixed 26 and the rules alone 22. The ranges overlap, "
             "so 37 cases cannot prove the hybrid is better in general. What they do show is concrete: the model "
             "fixed 4 renames the rules could not (`instance_count → device_count`, `refusalReason → reason`, "
             "`fileSize → size`, `contentFormat → format`), and two different model families (Gemini and "

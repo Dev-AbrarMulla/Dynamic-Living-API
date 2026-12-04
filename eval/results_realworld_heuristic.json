@@ -1,12 +1,12 @@
 {
   "summary": {
     "cases": 45,
-    "as expected": "29/45",
-    "recovered (repairable)": "22/37",
+    "as expected": "33/45",
+    "recovered (repairable)": "26/37",
     "baseline: client worked on repairable drift": "0/37",
     "incorrect data served or written": 1,
     "false-positive repairs (not drift)": 0,
-    "median repair time (ms)": 1.2,
+    "median repair time (ms)": 1.1,
     "lowest confidence among accepted repairs": 0.667,
     "engine used for heals": {
       "heuristic": 45
@@ -149,7 +149,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.3,
+      "heal_ms": 0.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -239,7 +239,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.9,
+      "heal_ms": 1.0,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -269,7 +269,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 2.2,
+      "heal_ms": 1.7,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -349,27 +349,27 @@
       "domain": "realworld",
       "drift": "move",
       "expected": "recover",
-      "outcome": "safe_stop",
-      "as_expected": false,
+      "outcome": "recover",
+      "as_expected": true,
       "baseline": "fail",
       "views": [
-        "fail",
-        "fail",
-        "fail"
+        "ok",
+        "ok",
+        "ok"
       ],
-      "heal_accepted": false,
-      "min_conf": 0.4,
-      "heal_ms": null,
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 1.6,
       "engine": "heuristic",
-      "reject_reason": "low_confidence",
+      "reject_reason": null,
       "why": [
         {
           "target": "Enabled",
           "source": "properties.Enabled",
-          "confidence": 0.4,
+          "confidence": 0.95,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "ambiguous: runner-up candidate scored 0.85"
+          "rationale": "heuristic name/type/value match"
         }
       ]
     },
@@ -389,7 +389,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 1.2,
+      "heal_ms": 0.7,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -419,7 +419,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.707,
-      "heal_ms": 1.3,
+      "heal_ms": 1.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -499,27 +499,27 @@
       "domain": "realworld",
       "drift": "rename",
       "expected": "recover",
-      "outcome": "safe_stop",
-      "as_expected": false,
+      "outcome": "recover",
+      "as_expected": true,
       "baseline": "fail",
       "views": [
-        "fail",
-        "fail",
-        "fail"
+        "ok",
+        "ok",
+        "ok"
       ],
-      "heal_accepted": false,
-      "min_conf": 0.4,
-      "heal_ms": null,
+      "heal_accepted": true,
+      "min_conf": 0.77,
+      "heal_ms": 4.6,
       "engine": "heuristic",
-      "reject_reason": "low_confidence",
+      "reject_reason": null,
       "why": [
         {
           "target": "properties.overProvision",
           "source": "properties.overprovision",
-          "confidence": 0.4,
+          "confidence": 0.77,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "ambiguous: runner-up candidate scored 0.85"
+          "rationale": "heuristic name/type/value match"
         }
       ]
     },
@@ -539,7 +539,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 1.2,
+      "heal_ms": 0.8,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -599,7 +599,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.787,
-      "heal_ms": 16.5,
+      "heal_ms": 7.6,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -629,7 +629,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.9,
+      "heal_ms": 0.5,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -658,18 +658,18 @@
         "fail"
       ],
       "heal_accepted": false,
-      "min_conf": 0.4,
+      "min_conf": 0.12,
       "heal_ms": null,
       "engine": "heuristic",
       "reject_reason": "low_confidence",
       "why": [
         {
           "target": "hidden",
-          "source": "attributionEnabled",
-          "confidence": 0.4,
+          "source": "advertiserIdDimensionValue.id",
+          "confidence": 0.12,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "ambiguous: runner-up candidate scored 0.85"
+          "rationale": "heuristic name/type/value match"
         }
       ]
     },
@@ -719,7 +719,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.686,
-      "heal_ms": 16.2,
+      "heal_ms": 12.4,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -749,7 +749,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.667,
-      "heal_ms": 6.6,
+      "heal_ms": 5.5,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -779,7 +779,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.686,
-      "heal_ms": 16.2,
+      "heal_ms": 9.7,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -838,18 +838,18 @@
         "fail"
       ],
       "heal_accepted": false,
-      "min_conf": 0.4,
+      "min_conf": 0.12,
       "heal_ms": null,
       "engine": "heuristic",
       "reject_reason": "low_confidence",
       "why": [
         {
           "target": "lastModifyingUser.isAuthenticatedUser",
-          "source": "keepForever",
-          "confidence": 0.4,
+          "source": "publishedOutsideDomain",
+          "confidence": 0.12,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "ambiguous: runner-up candidate scored 0.85"
+          "rationale": "heuristic name/type/value match"
         }
       ]
     },
@@ -868,18 +868,18 @@
         "fail"
       ],
       "heal_accepted": false,
-      "min_conf": 0.4,
+      "min_conf": 0.086,
       "heal_ms": null,
       "engine": "heuristic",
       "reject_reason": "low_confidence",
       "why": [
         {
           "target": "author.isAuthenticatedUser",
-          "source": "author.me",
-          "confidence": 0.4,
+          "source": "deleted",
+          "confidence": 0.086,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "ambiguous: runner-up candidate scored 0.85"
+          "rationale": "heuristic name/type/value match"
         }
       ]
     },
@@ -899,7 +899,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.677,
-      "heal_ms": 1.8,
+      "heal_ms": 2.3,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -959,7 +959,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 1.1,
+      "heal_ms": 0.8,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1019,7 +1019,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.5,
+      "heal_ms": 0.4,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1229,7 +1229,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 10.3,
+      "heal_ms": 6.3,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1249,27 +1249,27 @@
       "domain": "realworld",
       "drift": "move",
       "expected": "recover",
-      "outcome": "safe_stop",
-      "as_expected": false,
+      "outcome": "recover",
+      "as_expected": true,
       "baseline": "fail",
       "views": [
-        "fail",
-        "fail",
-        "fail"
+        "ok",
+        "ok",
+        "ok"
       ],
-      "heal_accepted": false,
-      "min_conf": 0.4,
-      "heal_ms": null,
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 5.0,
       "engine": "heuristic",
-      "reject_reason": "low_confidence",
+      "reject_reason": null,
       "why": [
         {
           "target": "osFamily",
           "source": "cloudServiceConfiguration.osFamily",
-          "confidence": 0.4,
+          "confidence": 0.95,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "ambiguous: runner-up candidate scored 0.85"
+          "rationale": "heuristic name/type/value match"
         }
       ]
     },
@@ -1289,7 +1289,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 6.5,
+      "heal_ms": 6.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1309,27 +1309,27 @@
       "domain": "realworld",
       "drift": "move",
       "expected": "recover",
-      "outcome": "safe_stop",
-      "as_expected": false,
+      "outcome": "recover",
+      "as_expected": true,
       "baseline": "fail",
       "views": [
-        "fail",
-        "fail",
-        "fail"
+        "ok",
+        "ok",
+        "ok"
       ],
-      "heal_accepted": false,
-      "min_conf": 0.4,
-      "heal_ms": null,
+      "heal_accepted": true,
+      "min_conf": 0.95,
+      "heal_ms": 8.5,
       "engine": "heuristic",
-      "reject_reason": "low_confidence",
+      "reject_reason": null,
       "why": [
         {
           "target": "poolInfo.autoPoolSpecification.pool.osFamily",
           "source": "poolInfo.autoPoolSpecification.pool.cloudServiceConfiguration.osFamily",
-          "confidence": 0.4,
+          "confidence": 0.95,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "ambiguous: runner-up candidate scored 0.85"
+          "rationale": "heuristic name/type/value match"
         }
       ]
     },
@@ -1349,7 +1349,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 11.7,
+      "heal_ms": 11.0,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [

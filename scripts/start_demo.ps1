@@ -89,6 +89,7 @@ $pxCmd = "Set-Location '$root'; " +
          "`$env:HEALER_ADMIN_TOKEN='$Token'; `$env:HEALER_ALLOW_HTTP='1'; `$env:HEALER_ALLOW_PRIVATE='1'; " +
          "`$env:HEALER_DB='$db'; `$env:HEALER_ENGINE='$Engine'; `$env:HEALER_CORS_ORIGINS='$Origins'; " +
          "`$env:HEALER_RULES_FIRST='$(if ($ModelOnly) { '0' } else { '1' })'; " +
+         "`$env:HEALER_LLM_MIN_INTERVAL='0'; " +
          "`$env:HEALER_APPROVAL_BELOW='$($ReviewBelow.ToString([Globalization.CultureInfo]::InvariantCulture))'; " +
          $(if ($PrRepo) { "`$env:HEALER_PR_REPO='$PrRepo'; `$env:HEALER_PR_WORKDIR='$prDir'; " } else { "" }) +
          "& '$py' -m uvicorn healer.proxy:app --port 8000"

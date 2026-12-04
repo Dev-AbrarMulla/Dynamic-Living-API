@@ -1,5 +1,8 @@
 # First real-model results on real-world API changes (1 Dec 2026)
 
+> **Update, 5 Dec 2026:** two flaws in the rule engine's evidence were fixed after studying this set's misses ("last" as a synonym of "family"; booleans counted as matching values). Rules alone now fix 26 of 37 (was 22); the runs below predate the fix and are kept as recorded.
+
+
 Suite: `python -m eval.corpus_eval --suite realworld` (labelled APIs.guru changes; first-pass labels: 47 cases,
 36 should be fixed and 11 refused; after label review: 45 cases, 37 and 8). Gemini via the free tier, 3 samples per fix, 4 s between calls. Run on Abrar's laptop.
 

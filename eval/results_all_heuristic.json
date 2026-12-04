@@ -6,8 +6,8 @@
     "baseline: client worked on repairable drift": "1/84",
     "incorrect data served or written": 0,
     "false-positive repairs (not drift)": 0,
-    "median repair time (ms)": 0.2,
-    "lowest confidence among accepted repairs": 0.75,
+    "median repair time (ms)": 0.1,
+    "lowest confidence among accepted repairs": 0.7,
     "engine used for heals": {
       "heuristic": 94,
       "rules": 22
@@ -30,7 +30,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.9,
+      "heal_ms": 1.0,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -111,7 +111,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 1.2,
+      "heal_ms": 1.0,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -165,7 +165,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.3,
+      "heal_ms": 0.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -263,7 +263,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
+      "heal_ms": 0.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -353,7 +353,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -443,7 +443,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.8,
+      "heal_ms": 0.6,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -704,7 +704,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.7,
+      "heal_ms": 0.8,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -796,7 +796,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.0,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -946,7 +946,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1036,7 +1036,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.5,
+      "heal_ms": 0.7,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1305,7 +1305,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.7,
+      "heal_ms": 0.8,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1359,7 +1359,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.4,
+      "heal_ms": 0.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1397,7 +1397,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.0,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1547,7 +1547,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1898,7 +1898,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 1.0,
+      "heal_ms": 0.9,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1952,7 +1952,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.3,
+      "heal_ms": 0.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -1990,7 +1990,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.0,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2050,7 +2050,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.75,
-      "heal_ms": 0.1,
+      "heal_ms": 0.0,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2170,7 +2170,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2260,7 +2260,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.7,
+      "heal_ms": 0.8,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2430,7 +2430,7 @@
         "ok"
       ],
       "heal_accepted": true,
-      "min_conf": 0.85,
+      "min_conf": 0.7,
       "heal_ms": 0.2,
       "engine": "heuristic",
       "reject_reason": null,
@@ -2438,10 +2438,10 @@
         {
           "target": "gate",
           "source": "boarding_gate",
-          "confidence": 0.85,
+          "confidence": 0.7,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "heuristic name/type/value match"
+          "rationale": "same value as before, but the names are unrelated"
         }
       ]
     },
@@ -2521,7 +2521,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 1.2,
+      "heal_ms": 0.7,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2613,7 +2613,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.1,
+      "heal_ms": 0.0,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2643,7 +2643,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.0,
+      "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2792,7 +2792,7 @@
         "ok"
       ],
       "heal_accepted": true,
-      "min_conf": 0.85,
+      "min_conf": 0.7,
       "heal_ms": 0.3,
       "engine": "heuristic",
       "reject_reason": null,
@@ -2800,10 +2800,10 @@
         {
           "target": "gate",
           "source": "boarding_gate",
-          "confidence": 0.85,
+          "confidence": 0.7,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "heuristic name/type/value match"
+          "rationale": "same value as before, but the names are unrelated"
         }
       ]
     },
@@ -2882,8 +2882,8 @@
         "ok"
       ],
       "heal_accepted": true,
-      "min_conf": 0.85,
-      "heal_ms": 0.6,
+      "min_conf": 0.7,
+      "heal_ms": 0.8,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -2898,10 +2898,10 @@
         {
           "target": "gate",
           "source": "result.boarding_gate",
-          "confidence": 0.85,
+          "confidence": 0.7,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "heuristic name/type/value match"
+          "rationale": "same value as before, but the names are unrelated"
         },
         {
           "target": "duration_min",
@@ -3053,7 +3053,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 1.5,
+      "heal_ms": 0.5,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -3378,7 +3378,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.5,
+      "heal_ms": 0.4,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -3407,7 +3407,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -3436,7 +3436,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.1,
+      "heal_ms": 0.2,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -3465,7 +3465,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.97,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -3703,7 +3703,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
+      "heal_ms": 0.3,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -3790,7 +3790,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.97,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -4048,7 +4048,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.4,
+      "heal_ms": 0.5,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -4345,7 +4345,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
+      "heal_ms": 1.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -4532,7 +4532,7 @@
         "ok"
       ],
       "heal_accepted": true,
-      "min_conf": 0.85,
+      "min_conf": 0.7,
       "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
@@ -4540,10 +4540,10 @@
         {
           "target": "city",
           "source": "city_name",
-          "confidence": 0.85,
+          "confidence": 0.7,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "heuristic name/type/value match"
+          "rationale": "same value as before, but the names are unrelated"
         }
       ]
     },
@@ -4617,7 +4617,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.95,
-      "heal_ms": 0.7,
+      "heal_ms": 0.5,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -4671,7 +4671,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
+      "heal_ms": 0.4,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -4743,7 +4743,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 9.3,
+      "heal_ms": 13.0,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -4833,7 +4833,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.3,
+      "heal_ms": 0.2,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -4892,7 +4892,7 @@
         "ok"
       ],
       "heal_accepted": true,
-      "min_conf": 0.85,
+      "min_conf": 0.7,
       "heal_ms": 0.1,
       "engine": "heuristic",
       "reject_reason": null,
@@ -4900,10 +4900,10 @@
         {
           "target": "city",
           "source": "c",
-          "confidence": 0.85,
+          "confidence": 0.7,
           "agreement": null,
           "model_confidence": null,
-          "rationale": "heuristic name/type/value match"
+          "rationale": "same value as before, but the names are unrelated"
         }
       ]
     },
@@ -4923,7 +4923,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.7,
+      "heal_ms": 0.5,
       "engine": "heuristic",
       "reject_reason": null,
       "why": [
@@ -5006,7 +5006,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.2,
+      "heal_ms": 0.1,
       "engine": "rules",
       "reject_reason": null,
       "why": [
@@ -5055,7 +5055,7 @@
       ],
       "heal_accepted": true,
       "min_conf": 0.9,
-      "heal_ms": 0.8,
+      "heal_ms": 0.5,
       "engine": "rules",
       "reject_reason": null,
       "why": [

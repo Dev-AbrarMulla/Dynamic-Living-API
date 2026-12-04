@@ -476,6 +476,17 @@ def adapters():
     return reg.list()
 
 
+@app.get("/admin/patches/{aid}", dependencies=admin)
+def patch_file(aid: int):
+    """The generated developer patch for adapter `aid` (the code a pull request would carry)."""
+    d = patcher._outdir(None)
+    code, md = d / f"adapter_{int(aid)}.py", d / f"adapter_{int(aid)}.md"
+    if not code.exists():
+        raise HTTPException(404, "no patch for this fix (yet)")
+    return {"adapter": aid, "file": code.name, "code": code.read_text(encoding="utf-8"),
+            "description": md.read_text(encoding="utf-8") if md.exists() else ""}
+
+
 @app.get("/admin/proposals", dependencies=admin)
 def proposals(status: str | None = None):
     """Fixes held for review. ?status=pending|approved|rejected"""

@@ -20,6 +20,18 @@ from .security import for_llm
 
 TRANSFORMS = {"identity", "to_float", "to_int", "to_str", "to_bool", "scale"}
 
+def informative(v) -> bool:
+    """Can an identical value count as evidence that two fields are the same? Not for true/false, empty values
+    or tiny numbers: any two such fields agree by chance (half of all booleans match)."""
+    if v is None or isinstance(v, bool):
+        return False
+    if isinstance(v, (int, float)):
+        return abs(v) not in (0, 1)
+    if isinstance(v, str):
+        return len(v.strip()) >= 2
+    return False
+
+
 def _name_score(target: str, source: str) -> float:
     return names.score(target, source)
 
@@ -113,7 +125,7 @@ def heuristic_mapping(contract: dict[str, str], broken: list[dict], payload: dic
             name = _name_score(target, src)
             score = name * (1.0 if ok else 0.3)
             value_only = False
-            if old_flat.get(target) is not None and val == old_flat.get(target):
+            if informative(old_flat.get(target)) and val == old_flat.get(target):
                 # identical value to the last good response: strong enough to compare candidates and to veto
                 # a model that picks another field. On its own (unrelated name) it is weak evidence for
                 # APPROVING a fix; see the cap after the ambiguity check below.
@@ -270,12 +282,30 @@ def llm_mapping(contract, broken, payload, last_good, model: str | None = None, 
         os.environ.setdefault("HEALER_MODEL", model)
     prompt = build_prompt(contract, broken, payload, last_good)
     runs, errors = [], []
-    for _ in range(k):
+
+    def one_sample():
         try:
             out = llm.complete_json(prompt, MAPPING_SCHEMA, temperature=0.0 if k == 1 else 0.7, eng=eng)
-            runs.append({m["target"]: m for m in out["mappings"]})
+            return {m["target"]: m for m in out["mappings"]}, None
         except Exception as e:  # noqa: BLE001 - one bad sample is a vote against, not a crash
-            errors.append(str(e))
+            return None, str(e)
+
+    # The K samples are independent, so they are asked at the same time (a fix takes one model round trip
+    # instead of K). With HEALER_LLM_MIN_INTERVAL set (pacing a free tier for long evaluation runs), or
+    # HEALER_LLM_PARALLEL=0, they are asked one after another as before. Same answers either way.
+    parallel = (k > 1 and os.getenv("HEALER_LLM_PARALLEL", "1") != "0"
+                and float(os.getenv("HEALER_LLM_MIN_INTERVAL", "0") or 0) == 0)
+    if parallel:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=k) as pool:
+            results = list(pool.map(lambda _: one_sample(), range(k)))
+    else:
+        results = [one_sample() for _ in range(k)]
+    for run, err in results:
+        if run is not None:
+            runs.append(run)
+        else:
+            errors.append(err)
     if not runs:
         raise llm.LLMError(f"all {k} samples failed: {errors[-1] if errors else '?'}")
 

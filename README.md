@@ -196,7 +196,7 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 151 passed
+python -m pytest -q                   # 153 passed
 .\scripts\start_demo.ps1 -Fresh       # starts provider (:9000), proxy (:8000), demo page (:5500), opens the browser
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. The demo admin token is `dev`.
@@ -300,6 +300,14 @@ fixable changes the hybrid fixed 26 (70%, range 54–83%) against 22 for the rul
 overlap, so this set does not prove the hybrid better in general, but both model families fixed the same 4 renames
 the rules could not.
 
+**After two evidence fixes (Dec 5).** Studying the 11 real-world misses showed that 7 were blocked by our own
+"two similar fields" cap because the rule engine was fooled into seeing a second candidate: "last" was a synonym
+of "family" (so `osFamily` looked like `lastUpdateTime`), and true/false fields counted as "same value" although
+they match by chance. Ambiguous words now count as synonyms only when every word matches, and booleans, empty
+values and 0/1 no longer count as value evidence. The safety cap itself is unchanged. Rules alone now fix
+**26 of 37** real-world changes (was 22), still 1 wrong; the 178 cases are unchanged. These flaws were found on
+this set, so it is a development-set result. The hybrid rows below predate the fix.
+
 ```bash
 python -m eval.corpus_eval --suite all                      # 178 cases over real HTTP, rule engine
 python -m eval.corpus_eval --suite realworld                # labelled real-world API changes
@@ -361,7 +369,8 @@ development set.
 
 | Setup (real-world set) | Fixed (of 37) | Wrong data | Median first fix |
 |---|---|---|---|
-| rule engine only | 22 | 1 | 1.2 ms |
+| rule engine only (before the evidence fixes) | 22 | 1 | 1.2 ms |
+| **rule engine only (current)** | **26** | 1 | |
 | Gemini only | 23 | 1 | 8.9 s |
 | rules + Gemini 3.5 Flash-Lite | **26** | 1 | 2.1 ms |
 | rules + gpt-oss-120b (OpenAI, via Groq) | **26** | 2 | 1.6 ms |
@@ -431,7 +440,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 151 tests:
+`python -m pytest -q` runs 153 tests:
 
 | File | Covers |
 |---|---|

@@ -437,3 +437,49 @@ def test_hybrid_accepts_when_the_model_agrees(monkeypatch):
     scripted(monkeypatch, [{"mappings": [m("state", 0.8)]}] * 3)
     out, eng = reasoner._rules_first(C, ERRS, STATE, GOOD, "openai")
     assert eng == "openai" and out[0]["source"] == "state" and out[0]["confidence"] == 0.8
+
+
+# ----------------------------------------------------------------------------- samples run in parallel
+def _slow_model(monkeypatch, delay=0.3):
+    def fake(prompt, schema, temperature=0.0, eng=None, retries=1):
+        import time as _t
+        _t.sleep(delay)
+        return {"mappings": [m("city_name", 0.9)]}
+    monkeypatch.setattr(llm, "complete_json", fake)
+
+
+def test_samples_are_asked_at_the_same_time(monkeypatch):
+    import time as _t
+    _slow_model(monkeypatch)
+    t0 = _t.perf_counter()
+    out = reasoner.llm_mapping(C, ERRS, {"city_name": "Dubai", "lat": 25.2, "lng": 55.3, "distance_km": 12.4},
+                               GOOD, k=3, eng="openai")
+    assert _t.perf_counter() - t0 < 0.75 and out[0]["agreement"] == 1.0     # 3 x 0.3 s sequentially = 0.9 s
+
+
+def test_paced_calls_stay_one_after_another(monkeypatch):
+    import time as _t
+    monkeypatch.setenv("HEALER_LLM_MIN_INTERVAL", "0.01")
+    _slow_model(monkeypatch, 0.2)
+    t0 = _t.perf_counter()
+    reasoner.llm_mapping(C, ERRS, {"city_name": "Dubai", "lat": 25.2, "lng": 55.3, "distance_km": 12.4},
+                         GOOD, k=3, eng="openai")
+    assert _t.perf_counter() - t0 >= 0.6
+
+
+# ----------------------------------------------------------------------------- evidence quality
+def test_ambiguous_words_are_not_partial_synonyms():
+    from healer import names
+    assert names.score("osFamily", "stats.lastUpdateTime") < 0.6      # "last" updated is not a family name
+    assert names.score("last_name", "surname") >= 0.85                 # but the full match still works
+
+
+def test_booleans_are_not_value_evidence():
+    assert not reasoner.informative(True) and not reasoner.informative(None) and not reasoner.informative(0)
+    assert reasoner.informative("Dubai") and reasoner.informative(12.4)
+    from healer.contract import violations
+    contract = {"isAuthenticatedUser": "bool", "id": "str"}
+    good = {"isAuthenticatedUser": True, "id": "u1"}
+    bad = {"keepForever": True, "id": "u1"}             # the flag is gone; an unrelated flag happens to be True
+    out = reasoner.heuristic_mapping(contract, violations(bad, contract), bad, good)
+    assert out[0]["confidence"] < 0.6                   # before the fix: 0.85 on the matching True alone

@@ -32,6 +32,10 @@ SYNONYMS = [
     {"last", "family", "surname"},
     {"description", "desc", "summary"},
 ]
+# Words with more than one everyday meaning ("last" name vs "last" updated, "long"itude vs "long" text). They count
+# as synonyms only when EVERY word of both names matches (last_name <-> surname), never as one word among several
+# (osFamily is not lastUpdateTime).
+AMBIGUOUS = {"last", "first", "from", "to", "end", "start", "long", "given", "count", "amount", "units", "area"}
 UNITS = {"km", "cm", "m", "meters", "metres", "mi", "miles", "c", "f", "celsius", "fahrenheit", "ms", "s", "sec",
          "seconds", "min", "minutes", "cents", "fils", "aed", "usd", "kg", "g", "lb"}
 
@@ -101,7 +105,7 @@ def score(target: str, source: str, target_doc: str = "") -> float:
         return 0.5
     if se and te and all(any(_syn(a, b) for b in se) for a in te) and all(any(_syn(a, b) for b in te) for a in se):
         return 0.9
-    if any(_syn(a, b) and a != b for a in se for b in te):
+    if any(_syn(a, b) and a != b and a not in AMBIGUOUS and b not in AMBIGUOUS for a in se for b in te):
         return 0.85
     return difflib.SequenceMatcher(None, normalise(target), normalise(source)).ratio() * 0.8
 
