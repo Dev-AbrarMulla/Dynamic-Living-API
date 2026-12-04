@@ -112,12 +112,14 @@ def test_each_pr_holds_exactly_one_adapter(github):
     r1 = patcher.write_patch(1, "GET /geocode", COMBO[:1])
     r2 = patcher.write_patch(2, "GET /geocode", COMBO)
     assert r1["pr"] == r2["pr"] == "https://github.com/acme/careem-backend/pull/7", (r1, r2)
-    files = git(origin, "ls-tree", "-r", "--name-only", "living-api/adapter-2").split()
+    branches = git(origin, "branch", "--format=%(refname:short)").split()
+    b2 = next(b for b in branches if b.startswith("living-api/adapter-2-"))
+    files = git(origin, "ls-tree", "-r", "--name-only", b2).split()
     assert sorted(files) == ["adapters/adapter_2.py", "app.py"]            # not adapter_1: based on main
     assert "adapter_1" not in git(origin, "ls-tree", "-r", "--name-only", "main")
     args = json.loads((tmp / "gh.json").read_text(encoding="utf-8"))
     assert args[:2] == ["pr", "create"] and args[args.index("--base") + 1] == "main"
-    assert args[args.index("--head") + 1] == "living-api/adapter-2"
+    assert args[args.index("--head") + 1] == b2
     assert "Review before merging" in args[args.index("--body") + 1]
 
 

@@ -119,7 +119,8 @@ def open_pr(aid: int, file: pathlib.Path, body: str) -> dict:
         return {"pr_error": "HEALER_PR_WORKDIR is not a git clone of HEALER_PR_REPO"}
     if not shutil.which("gh"):
         return {"pr_error": "the GitHub CLI (gh) is not installed"}
-    branch = f"living-api/adapter-{int(aid)}"
+    # unique per run: a fresh demo database numbers fixes from #1 again, and GitHub allows one open PR per branch
+    branch = f"living-api/adapter-{int(aid)}-{time.strftime('%Y%m%d-%H%M%S')}"
     who = ["-c", f"user.name={os.getenv('HEALER_PR_AUTHOR', 'Living API healer')}",
            "-c", f"user.email={os.getenv('HEALER_PR_EMAIL', 'living-api@users.noreply.github.com')}"]
 
