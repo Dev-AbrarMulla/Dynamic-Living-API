@@ -131,7 +131,8 @@ The language model proposes; plain code decides.
 - **No silent fallback.** If the model call fails, the proxy refuses (502) rather than quietly switching engines,
   unless `HEALER_FALLBACK=heuristic` is set. Every heal records which engine produced it.
 - **Rate limits are waited out, not counted as refusals.** HTTP 429/5xx from the model are retried with backoff.
-- **Reversible.** Every fix is versioned; rollback is one API call.
+- **Reversible.** Every fix is versioned; rollback is one API call and steps back one version per call. A fix a
+  person rolled back is never re-created automatically: if the same change returns, the fix waits for approval.
 - **Human in the loop where it matters.** Value-rule breaks always go to a human; with `HEALER_APPROVAL_BELOW`
   set, any fix below that confidence waits for an admin's approval before a single response is served.
 
@@ -188,7 +189,7 @@ cd Dynamic-Living-API
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install -r requirements.txt
-python -m pytest -q                   # 131 passed
+python -m pytest -q                   # 133 passed
 .\scripts\start_demo.ps1 -Fresh       # opens the demo provider (:9000) and the proxy (:8000)
 ```
 VS Code activates `.venv` by itself in new terminals once it exists. `start_demo.ps1` uses the rule engine by
@@ -363,7 +364,7 @@ All admin endpoints need `Authorization: Bearer <HEALER_ADMIN_TOKEN>`.
 | `GET /admin/stats` | counters: requests, passed, healed, refused, not drift |
 | `GET /admin/events?limit=N` | event log, newest first (`drift`, `healed`, `heal_rejected`, `not_drift`, `rollback`, `patch`, ...) |
 | `GET /admin/adapters` | saved fixes per endpoint, with the active version |
-| `POST /admin/rollback?endpoint=GET%20/geocode` | roll back to the previous version |
+| `POST /admin/rollback?endpoint=GET%20/geocode` | step back one version; the rolled-back fix is not re-created automatically (the same fix needs approval again) |
 | `GET /admin/proposals?status=pending` | fixes held for human review (`HEALER_APPROVAL_BELOW`) |
 | `POST /admin/proposals/{id}/approve`, `.../reject` | approve (activate) or reject a held fix; each can be decided once |
 | `GET/POST /admin/endpoints` | contracts and value rules per endpoint |
@@ -387,7 +388,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 131 tests:
+`python -m pytest -q` runs 133 tests:
 
 | File | Covers |
 |---|---|
@@ -398,7 +399,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_llm.py` | provider layer, schema checks, rate limits, computed confidence, cross-check, no silent fallback |
 | `test_dataset.py`, `test_realworld.py` | dataset pipeline, labelling tool, real-world case loading |
 | `test_value_rules.py` | bounds, same-request stability, swapped lat/lng and miles refused over HTTP |
-| `test_approval.py` | held fixes, approve, reject, decided only once, token required |
+| `test_approval.py` | held fixes, approve, reject, decided only once, roll back steps back and is not undone automatically |
 | `test_demo_support.py` | CORS opt-in, demo drift modes, the `relabel` change going to the model |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
 

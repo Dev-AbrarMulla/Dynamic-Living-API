@@ -16,13 +16,12 @@ H = {"Authorization": f"Bearer {TOKEN}"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-@pytest.fixture(scope="module")
-def servers():
+def _run(threshold: str):
     up, px = _port(), _port()
     with tempfile.TemporaryDirectory() as wd:
         env = {**os.environ, "HEALER_DB": f"{wd}/h.db", "HEALER_ADMIN_TOKEN": TOKEN, "HEALER_ALLOW_HTTP": "1",
                "HEALER_ALLOW_PRIVATE": "1", "HEALER_ENGINE": "heuristic", "HEALER_PATCH_DIR": f"{wd}/p",
-               "UPSTREAM_URL": f"http://127.0.0.1:{up}", "HEALER_APPROVAL_BELOW": "0.92",
+               "UPSTREAM_URL": f"http://127.0.0.1:{up}", "HEALER_APPROVAL_BELOW": threshold,
                "HEALER_REJECT_TTL": "0", "PYTHONPATH": ROOT}
         log = open(f"{wd}/s.log", "w", encoding="utf-8")
         procs = [subprocess.Popen([sys.executable, "-m", "uvicorn", "upstream.mock_maps:app", "--port", str(up),
@@ -39,6 +38,16 @@ def servers():
         yield f"http://127.0.0.1:{up}", f"http://127.0.0.1:{px}"
         for p in procs:
             p.terminate()
+
+
+@pytest.fixture(scope="module")
+def servers():
+    yield from _run("0.92")
+
+
+@pytest.fixture(scope="module")
+def plain():
+    yield from _run("0")          # review off: the default
 
 
 def drift(up, mode):
@@ -99,3 +108,32 @@ def test_review_endpoints_need_the_token_and_valid_ids(servers):
     assert httpx.post(f"{px}/admin/proposals/1/approve").status_code == 401
     assert httpx.post(f"{px}/admin/proposals/99999/approve", headers=H).status_code == 404
     assert httpx.get(f"{px}/admin/proposals?status=bogus", headers=H).status_code == 400
+
+
+def test_roll_back_steps_back_and_is_not_undone_by_the_next_request(plain):
+    up, px = plain
+    drift(up, "none")
+    for _ in range(3):
+        geo(px)
+    drift(up, "rename")
+    r1 = geo(px)
+    assert r1.status_code == 200
+    first = int(r1.headers["x-living-api-healed"])
+    drift(up, "nest")
+    second = int(geo(px).headers["x-living-api-healed"])
+    assert second > first
+
+    rb = httpx.post(f"{px}/admin/rollback", params={"endpoint": "GET /geocode"}, headers=H).json()
+    assert rb == {"rolled_back": second, "active": first}
+    # the same change comes back: the rolled-back fix is NOT re-created, a human must approve it again
+    r = geo(px)
+    assert r.status_code == 502
+    assert r.json()["detail"]["reason"] == "pending_approval" and r.json()["detail"]["why"] == "rolled_back"
+    pid = r.json()["detail"]["proposal"]
+    assert httpx.post(f"{px}/admin/proposals/{pid}/approve", headers=H).status_code == 200
+    assert geo(px).status_code == 200
+
+    # stepping back twice goes further back each time
+    rb1 = httpx.post(f"{px}/admin/rollback", params={"endpoint": "GET /geocode"}, headers=H).json()
+    rb2 = httpx.post(f"{px}/admin/rollback", params={"endpoint": "GET /geocode"}, headers=H).json()
+    assert rb2["rolled_back"] == rb1["active"] and (rb2["active"] or 0) < rb1["active"]

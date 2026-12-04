@@ -27,6 +27,15 @@ def test_removed_field_is_low_confidence():
     assert min(x["confidence"] for x in m) < 0.6
 
 
+def test_registry_rollback_keeps_stepping_back(tmp_path):
+    r = Registry(str(tmp_path / "s.db"))
+    ids = [r.activate("/g", [{"target": str(i)}], "h") for i in range(3)]
+    assert r.rollback("/g") == ids[1] and r.active("/g")["id"] == ids[1]
+    assert r.rollback("/g") == ids[0] and r.active("/g")["id"] == ids[0]
+    assert r.rollback("/g") is None and r.active("/g") is None
+    assert r.rollback("/g") is None                       # nothing in use: nothing to roll back
+
+
 def test_registry_rollback(tmp_path):
     r = Registry(str(tmp_path / "t.db"))
     a = r.activate("/g", [{"target": "city"}], "h")

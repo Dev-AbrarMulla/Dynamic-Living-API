@@ -107,11 +107,11 @@ def _heal(endpoint: str, payload: dict, contract: dict, errs: list, rules: dict 
         fp = endpoint + fingerprint(payload)
         if fp in REJECTED and time.time() - REJECTED[fp][0] < REJECT_TTL:
             return None, {**REJECTED[fp][1], "cached": True}
-        if APPROVAL_BELOW > 0:       # this exact change is already waiting for (or was refused by) a reviewer
-            prior = reg.proposal_for(endpoint, fp)
-            if prior and prior["status"] in ("pending", "rejected"):
-                why = "pending_approval" if prior["status"] == "pending" else "rejected_by_reviewer"
-                return None, {"reason": why, "proposal": prior["id"], "mappings": prior["mappings"], "cached": True}
+        prior = reg.proposal_for(endpoint, fp)   # this exact change already waits for (or was refused by) a human
+        if prior and prior["status"] in ("pending", "rejected"):
+            reason = "pending_approval" if prior["status"] == "pending" else "rejected_by_reviewer"
+            return None, {"reason": reason, "proposal": prior["id"], "mappings": prior["mappings"], "cached": True,
+                          "why": "rolled_back" if reg.is_blocked(endpoint, prior["mappings"]) else "low_confidence"}
         if not heal_limiter.allow():
             reg.log(endpoint, "heal_rejected", {"reason": "heal rate limit"})
             return None, {"reason": "heal_rate_limited"}
@@ -133,12 +133,15 @@ def _heal(endpoint: str, payload: dict, contract: dict, errs: list, rules: dict 
             reg.log(endpoint, "shadow_proposal", {"engine": engine, "mappings": mappings})
             return None, {"reason": "shadow_mode", "mappings": mappings}
         weakest = min(m["confidence"] for m in mappings) if mappings else 1.0
-        if APPROVAL_BELOW > 0 and weakest < APPROVAL_BELOW:
+        rolled_back = reg.is_blocked(endpoint, mappings)
+        if rolled_back or (APPROVAL_BELOW > 0 and weakest < APPROVAL_BELOW):
             pid = reg.add_proposal(endpoint, fp, mappings, engine)
             STATS["held_for_review"] += 1
             reg.log(endpoint, "held_for_review", {"proposal": pid, "engine": engine, "weakest_confidence": weakest,
-                                                  "needs": APPROVAL_BELOW, "mappings": mappings})
-            return None, {"reason": "pending_approval", "proposal": pid, "mappings": mappings}
+                                                  "needs": APPROVAL_BELOW, "mappings": mappings,
+                                                  "why": "rolled_back" if rolled_back else "low_confidence"})
+            return None, {"reason": "pending_approval", "proposal": pid, "mappings": mappings,
+                          "why": "rolled_back" if rolled_back else "low_confidence"}
         aid = reg.activate(endpoint, mappings, engine)
         reg.log(endpoint, "healed", {"adapter": aid, "engine": engine, "ms": round(ms, 1), "mappings": mappings,
                                      "fingerprint_before": fingerprint(good or {}),
@@ -486,6 +489,7 @@ def _decide(pid: int, status: str) -> dict:
 def approve(pid: int):
     """Activate a held fix. It is still re-validated on every response it touches, like any other adapter."""
     prop = _decide(pid, "approved")
+    reg.set_blocked(prop["endpoint"], prop["mappings"], False)       # a human has now vouched for it
     aid = reg.activate(prop["endpoint"], prop["mappings"], prop["engine"])
     reg.log(prop["endpoint"], "approved", {"proposal": pid, "adapter": aid, "engine": prop["engine"],
                                            "mappings": prop["mappings"], "approved_by": "admin"})
@@ -504,7 +508,12 @@ def reject(pid: int):
 
 @app.post("/admin/rollback", dependencies=admin)
 def rollback(endpoint: str):
-    return {"active": reg.rollback(endpoint)}
+    """Step back one version. The fix that was in use is not re-created automatically: if the same change
+    comes back, the same fix is held until a human approves it (GET /admin/proposals)."""
+    cur = reg.active(endpoint)
+    if cur:
+        reg.set_blocked(endpoint, cur["mappings"], True)
+    return {"rolled_back": cur["id"] if cur else None, "active": reg.rollback(endpoint)}
 
 
 @app.get("/health/live")

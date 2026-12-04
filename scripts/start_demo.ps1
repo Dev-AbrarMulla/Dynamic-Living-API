@@ -7,7 +7,7 @@ Run from anywhere, after the .venv exists (see "Getting started" in README.md):
   .\scripts\start_demo.ps1                 # rule engine: no key, instant, never rate-limited
   .\scripts\start_demo.ps1 -Engine gemini  # hybrid with Gemini: key from .env (or $env:GEMINI_API_KEY)
   .\scripts\start_demo.ps1 -Engine gemini -ModelOnly    # Gemini for every change (default: rules first)
-  .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db)
+  .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db and patches\)
   .\scripts\start_demo.ps1 -ReviewBelow 0.8   # hold fixes under 0.8 confidence until you approve them
 
 Close the two windows to stop the servers.
@@ -38,6 +38,8 @@ if ($Engine -eq "gemini" -and -not $env:GEMINI_API_KEY -and -not $keyInFile) {
 }
 $db = Join-Path $root "demo.db"
 if ($Fresh -and (Test-Path $db)) { Remove-Item $db; Write-Host "Removed demo.db (saved fixes forgotten)" }
+$patches = Join-Path $root "patches"
+if ($Fresh -and (Test-Path $patches)) { Remove-Item $patches -Recurse; Write-Host "Removed patches\ (generated fix files)" }
 
 $upCmd = "Set-Location '$root'; & '$py' -m uvicorn upstream.mock_maps:app --port 9000"
 $pxCmd = "Set-Location '$root'; " +

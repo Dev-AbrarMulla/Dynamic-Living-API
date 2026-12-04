@@ -140,17 +140,42 @@ class Registry:
             return cur.lastrowid
 
     def rollback(self, endpoint: str) -> int | None:
-        """Deactivate the current adapter and re-activate the previous one (if any)."""
+        """Step back one version: deactivate the adapter in use and re-activate the one created before it.
+        Repeated calls keep stepping back; with nothing in use there is nothing to roll back."""
         with self.lock:
-            rows = self.db.execute("SELECT id FROM adapters WHERE endpoint=? ORDER BY id DESC LIMIT 2",
-                                   (endpoint,)).fetchall()
+            cur = self.db.execute("SELECT id FROM adapters WHERE endpoint=? AND active=1 ORDER BY id DESC LIMIT 1",
+                                  (endpoint,)).fetchone()
+            prev = None
+            if cur:
+                r = self.db.execute("SELECT id FROM adapters WHERE endpoint=? AND id<? ORDER BY id DESC LIMIT 1",
+                                    (endpoint, cur[0])).fetchone()
+                prev = r[0] if r else None
             self.db.execute("UPDATE adapters SET active=0 WHERE endpoint=?", (endpoint,))
-            prev = rows[1][0] if len(rows) > 1 else None
             if prev:
                 self.db.execute("UPDATE adapters SET active=1 WHERE id=?", (prev,))
             self.db.commit()
-        self.log(endpoint, "rollback", {"to": prev})
+        self.log(endpoint, "rollback", {"from": cur[0] if cur else None, "to": prev})
         return prev
+
+    # -- fixes a human rolled back: never re-created automatically, a human must approve them again ----------
+    @staticmethod
+    def _sig(mappings: list[dict]) -> str:
+        return json.dumps(sorted((m.get("target"), m.get("source"), m.get("transform"),
+                                  round(float(m.get("factor", 1) or 1), 9)) for m in mappings))
+
+    def blocked(self, endpoint: str) -> list[str]:
+        r = self.db.execute("SELECT payload FROM samples WHERE endpoint=?", (endpoint + "#blocked",)).fetchone()
+        return json.loads(r[0]) if r else []
+
+    def is_blocked(self, endpoint: str, mappings: list[dict]) -> bool:
+        return self._sig(mappings) in self.blocked(endpoint)
+
+    def set_blocked(self, endpoint: str, mappings: list[dict], on: bool) -> None:
+        sig, cur = self._sig(mappings), self.blocked(endpoint)
+        new = (cur + [sig] if sig not in cur else cur) if on else [x for x in cur if x != sig]
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO samples VALUES(?,?)", (endpoint + "#blocked", json.dumps(new[-200:])))
+            self.db.commit()
 
     # -- proposals held for human review (HEALER_APPROVAL_BELOW) -----------
     def add_proposal(self, endpoint: str, fingerprint: str, mappings: list[dict], engine: str) -> int:

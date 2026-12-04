@@ -329,7 +329,10 @@ function renderRight(res){
   if (r.status === 502 && data && data.error === "upstream_schema_drift" && reason === "pending_approval"){
     setCard(el, "warn", [["d","Waiting for a human","big"],
       ["d","Proposed fix: " + (data.detail.mappings || []).map(mapLabel).join(", "),"mid"],
-      ["d","Confidence is below the review threshold, so nothing is served until someone approves it (panel 3).","small"]]);
+      ["d", data.detail.why === "rolled_back"
+              ? "Someone rolled this fix back, so it is not re-created automatically. Approve it again in panel 3."
+              : "Confidence is below the review threshold, so nothing is served until someone approves it (panel 3).",
+       "small"]]);
     return badge(el, "Held for review", "warn");
   }
   if (r.status === 502 && data && data.error === "upstream_schema_drift"){
@@ -544,8 +547,8 @@ function describeEvent(ev){
     case "adapter_failed":
       return fragment("A saved fix", d.adapter != null ? " (#" + d.adapter + ")" : "", " stopped working");
     case "rollback":
-      return d.to == null ? fragment("Rolled back: no earlier fix, so this change gets a fresh decision")
-                          : fragment("Rolled back to fix #", String(d.to));
+      if (d.from == null) return fragment("Roll back: no fix was in use");
+      return fragment(`Fix #${d.from} rolled back` + (d.to == null ? "; no earlier version" : `; fix #${d.to} is in use again`));
     case "patch":
       return fragment("Permanent fix written for developers", d.file ? " (" + d.file + ")" : "");
     default:
@@ -586,7 +589,8 @@ function outcome(evs){
     const d = e.detail || {};
     const f = fragment("held for a human: ");
     changedOnly(d.mappings).forEach((m, i) => { if (i) f.append(", "); f.append(code(mapLabel(m))); });
-    f.append(` (confidence ${Number(d.weakest_confidence).toFixed(2)}, needs ${d.needs})`);
+    f.append(d.why === "rolled_back" ? " (this fix was rolled back, so it needs approval again)"
+                                     : ` (confidence ${Number(d.weakest_confidence).toFixed(2)}, needs ${d.needs})`);
     const w = whoTag(d.engine); if (w) f.append(" ", w);
     return ["review", "review", f];
   }
@@ -747,7 +751,10 @@ $("rollback").onclick = async () => {
   try {
     const r = await fetch(`${PROXY}/admin/rollback?endpoint=${encodeURIComponent(ENDPOINT)}`,
       { method: "POST", headers: authHeaders() });
-    t.textContent = r.ok ? "Rolled back to the previous fix." : "Roll back failed (HTTP " + r.status + ").";
+    const j = r.ok ? await r.json() : null;
+    t.textContent = !r.ok ? "Roll back failed (HTTP " + r.status + ")."
+                  : j.rolled_back == null ? "No fix is in use: earlier fixes don't fit the current change."
+                  : `Fix #${j.rolled_back} rolled back` + (j.active ? `; #${j.active} in use again.` : ".");
   } catch(e){ t.textContent = "Roll back failed: proxy unreachable."; }
   setTimeout(() => { t.textContent = ""; }, 4000);
   pollHealer(); runBoth();
