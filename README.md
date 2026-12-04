@@ -209,7 +209,8 @@ it sees, so the provider must be healthy when it starts.
 it. Without the script: `cd frontend; python -m http.server 5500`. The script refuses to start while old demo
 windows are still running.
 Panel 1 breaks the provider, either with a ready-made change or with **"Try your own change"** (rename any field
-to a name the audience suggests). Its **"Edit JSON"** tab shows the provider's response as editable JSON: change
+to a name the audience suggests). Its **"Edit JSON"** tab shows a fuller, realistic provider response (address, country, ETA, rating: fields the
+app ignores, which also act as distractors) as editable JSON: change
 anything (rename, nest, delete, change a value, several at once) and Send (Ctrl+Enter), or edit
 `upstream/live_response.json` in VS Code and save; broken JSON keeps the last valid version and reports the line.
 Its **"Real APIs"** tab replays 8 real version changes from the

@@ -46,7 +46,16 @@ _live = {"valid": None, "error": None, "mtime": None}
 
 
 def live_default() -> str:
-    return json.dumps(render("DXB-01", "none"), indent=2) + "\n"
+    """A realistic, fuller response for the Edit JSON tab. The four fields the app reads keep exactly the values
+    of the normal response, so switching to this tab is not itself a change; the rest are things a real maps
+    API sends and the app ignores (and distractors for the audience's edits)."""
+    v1 = render("DXB-01", "none")
+    doc = {"place_id": v1["place_id"], "name": "Dubai Mall",
+           "formatted_address": "Downtown Dubai, UAE",
+           "city": v1["city"], "country": "United Arab Emirates", "country_code": "AE",
+           "lat": v1["lat"], "lng": v1["lng"], "distance_km": v1["distance_km"], "eta_minutes": 18,
+           "open_now": True, "rating": 4.7}
+    return json.dumps(doc, indent=2) + "\n"
 
 
 def _write_live(text: str) -> None:
