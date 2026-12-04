@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Living API demo</title>
+<title>Dynamic Living API</title>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel2:#1c232c; --line:#30363d;
@@ -159,7 +159,7 @@
 </head>
 <body>
 <header>
-  <h1>Living API</h1>
+  <h1>Dynamic Living API</h1>
   <span class="sub">same app · same broken provider · one side survives</span>
   <span class="spacer"></span>
   <span class="conn"><span id="dotP" class="dot"></span>provider :9000</span>
@@ -765,7 +765,7 @@ $("rollback").onclick = async () => {
   renderTokenBox();
   if (!getToken()){
     // ask once; the token only ever lives in sessionStorage
-    const v = (typeof prompt === "function") ? prompt("Admin token for the Living API demo:") : "";
+    const v = (typeof prompt === "function") ? prompt("Admin token for the Dynamic Living API demo:") : "";
     if (v && v.trim()){ setToken(v.trim()); renderTokenBox(); }
   }
   await loadModes();
