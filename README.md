@@ -220,17 +220,17 @@ responses it sees, so start it while the provider is healthy. Without the launch
 
 - **Panel 1, the provider.** Three tabs:
   - **Changes**: ready-made changes (rename, combo, silent unit change, `relabel` that needs the model, removal,
-    expired key; more behind "More changes") and **Try your own change**, which renames one field to a name the
-    audience suggests.
+    expired key; more behind "More changes"). Keys 1–7 pick them; press `?` for all presenter keys.
   - **Edit JSON**: a realistic provider response (address, country, ETA, rating: fields the app ignores, which
-    also act as distractors). Change anything and Send (Ctrl+Enter), or edit `upstream/live_response.json` in
-    VS Code and save. Broken JSON keeps the last valid version and reports the line; Reset restores the original.
+    also act as distractors). One-click quick changes (rename city or distance, metres, text, nest or swap
+    lat/lng, delete city) edit the JSON and send it; or change anything and Send (Ctrl+Enter), or edit
+    `upstream/live_response.json` in VS Code and save. Broken JSON keeps the last valid version and reports the line; Reset restores the original.
   - **Real APIs**: 8 real version changes from the real-world set (Google Drive v2→v3 `fileSize → size`, NetBox
     `instance_count → device_count`, two that must be refused, and the one our rules get wrong). The proxy learns
     the old version, the API switches to the new one, and the page judges the result against the known answer.
     The list only names the field the app reads, so the change is revealed live; real field names, placeholder
     values; every run is a fresh decision.
-- **Panel 2, the app with and without the proxy**, and under it **how the proxy decided** in five steps: what was
+- **Panel 2, the app with and without the proxy** (each card shows the fare sum, e.g. `5 + 1.75 × 12.93 km`), and under it **how the proxy decided** in five steps: what was
   detected, what the rules concluded, what the model answered (its votes, or "not needed"), which code checks
   passed, and the result, with how long the fix took.
 - **Panel 3, what the healer did**: one line per change, the fixes waiting for review (Approve / Reject), the
