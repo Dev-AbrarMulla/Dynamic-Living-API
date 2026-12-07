@@ -28,8 +28,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from . import patcher, reasoner, request_repair
 from .adapter import Registry
-from .contract import (DEFAULT_CONTRACT, DEFAULT_VALUE_RULES, check_value_rules, classify_status, flatten,
-                       get_path, rule_violations, semantic_violations, violations)
+from .contract import (DEFAULT_CONTRACT, DEFAULT_VALUE_RULES, change_key, check_value_rules, classify_status,
+                       fingerprint, flatten, get_path, rule_violations, semantic_violations, violations)
 from .security import (MAX_BODY, STRIP_HEADERS, CredentialVault, EgressError, RateLimiter, check_upstream_base,
                        redact, require_admin, safe_path)
 
@@ -72,12 +72,6 @@ elif "value_rules" not in _default and _default.get("response_contract") == DEFA
     reg.save_endpoint("GET /geocode", {**_default, "value_rules": DEFAULT_VALUE_RULES})   # older database
 
 
-def fingerprint(payload: Any) -> str:
-    """Hash of a payload's *shape* (paths + types), so evidence shows exactly when the schema changed."""
-    shape = sorted((k, type(v).__name__) for k, v in flatten(payload).items()) if isinstance(payload, dict) else []
-    return hashlib.sha256(json.dumps(shape).encode()).hexdigest()[:12]
-
-
 # ============================================================================ response-side healing
 def _req_id(r: httpx.Response) -> str:
     """Identity of the exact request (its sorted query string): 'same request' for the stable-value rule."""
@@ -104,7 +98,7 @@ def _heal(endpoint: str, payload: dict, contract: dict, errs: list, rules: dict 
                 healed, e3 = reg.try_adapter(payload, prev["mappings"], contract, hist, rules, previous)
                 if healed is not None and not e3:
                     return healed, {"adapter": prev["id"], "rolled_back": True}
-        fp = endpoint + fingerprint(payload)
+        fp = endpoint + change_key(payload, errs)
         if fp in REJECTED and time.time() - REJECTED[fp][0] < REJECT_TTL:
             return None, {**REJECTED[fp][1], "cached": True}
         prior = reg.proposal_for(endpoint, fp)   # this exact change already waits for (or was refused by) a human

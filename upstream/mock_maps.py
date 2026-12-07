@@ -174,8 +174,18 @@ def geocode(place_id: str = Query("DXB-01")):
     if STATE["mode"] == "outage":
         return JSONResponse({"detail": "backend unavailable"}, status_code=503)
     if STATE["mode"] == "live":
-        return live_state()["valid"]
+        v = live_state()["valid"]
+        if place_id == v.get("place_id", "DXB-01"):   # the edited response is one place's; others stay normal
+            return v
+        return render(place_id, "none")
     return render(place_id, STATE["mode"])
+
+
+@app.get("/admin/truth")
+def truth(place_id: str = Query("DXB-01")):
+    """The place's real, unchanged values: the demo page uses them to show when an app is silently given
+    wrong data (swapped coordinates, metres or miles under the km name) instead of a green tick."""
+    return render(place_id, "none")
 
 
 @app.get("/admin/live")

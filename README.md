@@ -90,7 +90,7 @@ versions until they are switched off.
    count as the same answer.
 4. **Check** (code). A rules answer that rests only on "same value as before" with an unrelated name (`city` →
    `state`, both "Dubai") is weak evidence: the value can agree by coincidence and a saved fix is reused on every
-   later request. It scores 0.70, the hybrid asks the model for a second opinion, and review at 0.85 holds it.
+   later request. It scores 0.70, the hybrid asks the model for a second opinion, and review at 0.80 holds it.
    All samples must agree by default. An independent rule engine can veto a mapping it is
    confident is wrong. Hard rules: a source may feed only one field, sign flips and value-rule breaks go to a
    human, and "the data is gone" means stop.
@@ -207,7 +207,7 @@ VS Code activates `.venv` by itself in new terminals once it exists. The demo ad
 |---|---|
 | `.\scripts\start_demo.ps1 -Fresh` | rules only: no key, no internet, instant |
 | `.\scripts\start_demo.ps1 -Fresh -Engine gemini` | the hybrid: rules first, Gemini for the rest (`GEMINI_API_KEY` in `.env`) |
-| add `-ReviewBelow 0.85` | fixes below 0.85 confidence wait for a person (Approve / Reject) |
+| add `-ReviewBelow 0.8` | fixes below 0.80 confidence wait for a person (Approve / Reject). 0.80 serves every fix Gemini made in the real-world run (lowest 0.80) and still holds the silent unit change (0.75) and the rules' one wrong answer (0.67) |
 | add `-ModelOnly` | Gemini for every change, for comparison |
 | add `-PrRepo owner/name` | a GitHub pull request for every fix (needs the `gh` CLI, logged in) |
 | add `-NoPage` | servers only, without the demo page |
@@ -221,16 +221,18 @@ responses it sees, so start it while the provider is healthy. Without the launch
 - **Panel 1, the provider.** Three tabs:
   - **Changes**: ready-made changes (rename, combo, silent unit change, `relabel` that needs the model, removal,
     expired key; more behind "More changes"). Keys 1–7 pick them; press `?` for all presenter keys.
-  - **Edit JSON**: a realistic provider response (address, country, ETA, rating: fields the app ignores, which
-    also act as distractors). One-click quick changes (rename city or distance, metres, text, nest or swap
-    lat/lng, delete city) edit the JSON and send it; or change anything and Send (Ctrl+Enter), or edit
-    `upstream/live_response.json` in VS Code and save. Broken JSON keeps the last valid version and reports the line; Reset restores the original.
+  - **Edit JSON**: "try to fool it". A realistic provider response (address, country, ETA, rating: fields the
+    app ignores, which also act as distractors) and one-click tricks, each starting from the original response:
+    city renamed to state (same value), distance 50, miles under the km name, swapped lat/lng, latitude 95, a
+    look-alike (Cyrillic) name, two candidates for city, city as a number, and one legitimate rename
+    (latitude/longitude) that should be fixed. Or change anything and Send (Ctrl+Enter), or edit
+    `upstream/live_response.json` in VS Code and save. The edited response is Dubai Mall's (DXB-01). Broken JSON keeps the last valid version and reports the line; Reset restores the original.
   - **Real APIs**: 8 real version changes from the real-world set (Google Drive v2→v3 `fileSize → size`, NetBox
     `instance_count → device_count`, two that must be refused, and the one our rules get wrong). The proxy learns
     the old version, the API switches to the new one, and the page judges the result against the known answer.
     The list only names the field the app reads, so the change is revealed live; real field names, placeholder
     values; every run is a fresh decision.
-- **Panel 2, the app with and without the proxy** (each card shows the fare sum, e.g. `5 + 1.75 × 12.93 km`), and under it **how the proxy decided** in five steps: what was
+- **Panel 2, the app with and without the proxy** (each card shows the fare sum, e.g. `5 + 1.75 × 12.93 km`; a card turns "Silently wrong" when the app got data that breaks the value rules' limits against the place's real values, such as swapped coordinates or metres under the km name, even though nothing crashed), and under it **how the proxy decided** in five steps: what was
   detected, what the rules concluded, what the model answered (its votes, or "not needed"), which code checks
   passed, and the result, with how long the fix took.
 - **Panel 3, what the healer did**: one line per change, the fixes waiting for review (Approve / Reject), the
@@ -308,7 +310,7 @@ Without the proxy the client survives 1 of 84 and 0 of 37. On the real changes t
 54–83%): Gemini adds 6 that need meaning (`instance_count → device_count`, `refusalReason → reason`, `fileSize →
 size`, `contentFormat → format`, and two `isAuthenticatedUser → me`). The ranges still overlap slightly, so 37
 cases do not prove the gain in general. The one wrong answer is a rules answer (an encryption key read as a
-certificate); with review at 0.85 it is held for a person. The real-world set was used during development, so it
+certificate); with review at 0.80 it is held for a person. The real-world set was used during development, so it
 is a development set.
 
 **After two evidence fixes (Dec 5).** Studying the 11 real-world misses showed that 7 were blocked by our own
@@ -469,6 +471,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_approval.py` | held fixes, approve, reject, decided only once, roll back steps back and is not undone automatically |
 | `test_demo_support.py` | CORS opt-in, demo drift modes, custom changes, the Edit JSON mode and real-API replays, the `relabel` change going to the model, the recorded decision trace |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
+| `test_demo_regressions.py` | two bugs found in the demo: a decision is keyed on the change, not just the response's shape (so a value-only change never replays another's decision), and a number never stands in for text such as a city |
 
 A `StarletteDeprecationWarning` about `httpx` may appear in the summary. It comes from the FastAPI/Starlette test
 client, not from this project, and does not affect the results.

@@ -82,9 +82,27 @@ def _guess_transform(target_type: str, target: str, source: str, value: Any, old
     return "identity", 1, True
 
 
+def _numeric_text(v: Any) -> bool:
+    if not isinstance(v, str):
+        return False
+    try:
+        float(v)
+    except ValueError:
+        return False
+    return True
+
+
+def _number_may_become_text(value: Any, old_value: Any) -> bool:
+    """A number may fill a text field only when that field held numeric text before ("12345" -> 12345, a
+    postcode or an id). A city that arrives as 123 is not a type change; its meaning changed: refuse."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return old_value is None or _numeric_text(old_value)
+
+
 # A field whose only evidence is "same value as before" (its name is unrelated) is weak evidence.
 VALUE_NEEDS_NAME = 0.6        # name similarity needed before an identical value counts as strong evidence
-VALUE_ONLY_CONFIDENCE = 0.7   # otherwise: passes the 0.6 floor alone, is held by review at 0.85, goes to the model
+VALUE_ONLY_CONFIDENCE = 0.7   # otherwise: passes the 0.6 floor alone, is held by review (0.80), goes to the model
 
 # Violations whose cause cannot be a rename or a recognised unit change: no engine may propose a fix.
 HUMAN_ONLY = {
@@ -114,6 +132,8 @@ def heuristic_mapping(contract: dict[str, str], broken: list[dict], payload: dic
             continue
         if err["kind"] == "type" and target in flat:  # same field, wrong type -> coerce in place
             tr, f, ok = _guess_transform(contract[target], target, target, flat.get(target), old_flat.get(target))
+            if tr == "to_str" and not _number_may_become_text(flat.get(target), old_flat.get(target)):
+                ok = False                    # "Dubai" -> 123 is a change of meaning, not of type
             out.append({"target": target, "source": target, "transform": tr, "factor": f,
                         "confidence": 0.9 if ok else 0.2, "rationale": "type changed; coerce"})
             continue
@@ -147,7 +167,7 @@ def heuristic_mapping(contract: dict[str, str], broken: list[dict], payload: dic
         elif best and best.get("evidence") == "value_only":
             # Same value, unrelated name ("city" -> "state" holding "Dubai"): the value may agree by
             # coincidence, and a saved fix is reused on every later request, where it may not. Enough for
-            # rules-only mode; the hybrid asks the model for a second opinion; review at 0.85 holds it.
+            # rules-only mode; the hybrid asks the model for a second opinion; review (0.80) holds it.
             best["confidence"] = VALUE_ONLY_CONFIDENCE
         if best:
             claimed.add(best["source"])
@@ -374,11 +394,30 @@ def llm_mapping(contract, broken, payload, last_good, model: str | None = None, 
             m.update(confidence=0.0, rationale=f"unit conversion x{m.get('factor')} is not a known linear "
                                                "conversion or an observed scale change; needs a human (code rule)")
             checks.append({"rule": "unit conversion is known", "ok": False, "note": f"x{m.get('factor')}"})
+        elif m.get("confidence", 0) > 0 and not _text_allowed(m, payload, last_good):
+            m.update(confidence=0.0, rationale="a number cannot stand in for text that was not a number before "
+                                               "(code rule)")
+            checks.append({"rule": "text stays text", "ok": False, "note": "number for text"})
         else:
             checks.append({"rule": "one field per source", "ok": True, "note": ""})
             if m.get("transform") == "scale":
                 checks.append({"rule": "unit conversion is known", "ok": True, "note": f"x{m.get('factor')}"})
     return result
+
+
+def _text_allowed(m: dict, payload: dict, last_good: dict | None) -> bool:
+    """The model's to_str passes the same test as the rules': numeric text before, or no history to compare."""
+    if m.get("transform") != "to_str":
+        return True
+    try:
+        value = get_path(payload, m["source"])
+    except KeyError:
+        return False
+    try:
+        old = get_path(last_good or {}, m["target"])
+    except KeyError:
+        old = None
+    return _number_may_become_text(value, old)
 
 
 def _scale_allowed(m: dict, contract: dict, broken: list[dict], payload: dict, last_good: dict | None) -> bool:

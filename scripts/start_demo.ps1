@@ -9,7 +9,7 @@ Run from anywhere, after the .venv exists (see "Getting started" in README.md):
   .\scripts\start_demo.ps1 -Engine gemini  # hybrid with Gemini: key from .env (or $env:GEMINI_API_KEY)
   .\scripts\start_demo.ps1 -Engine gemini -ModelOnly    # Gemini for every change (default: rules first)
   .\scripts\start_demo.ps1 -Fresh          # forget fixes saved by earlier runs (deletes demo.db and patches\)
-  .\scripts\start_demo.ps1 -ReviewBelow 0.85  # hold fixes under 0.85 confidence until you approve them
+  .\scripts\start_demo.ps1 -ReviewBelow 0.8   # hold fixes under 0.80 confidence until you approve them
   .\scripts\start_demo.ps1 -NoPage         # servers only (no demo page, no browser)
   .\scripts\start_demo.ps1 -PrRepo you/careem-backend-demo   # also open a GitHub pull request for every fix
                                           # (needs the GitHub CLI: winget install GitHub.cli, then gh auth login)

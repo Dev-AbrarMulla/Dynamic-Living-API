@@ -117,6 +117,8 @@
   .qc{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);
     color:#d7dce5;transition:background .15s,border-color .15s}
   .qc:hover{background:var(--blue-bg);border-color:rgba(56,189,248,.5);color:var(--blue-fg)}
+  .qc.on{background:var(--blue-bg);border-color:rgba(56,189,248,.7);color:var(--blue-fg)}
+  .qc.good{border-style:dashed}
   #liveText{flex:1;min-height:120px;resize:none;background:rgba(0,0,0,.4);color:#e6ebf2;border:1px solid var(--line);
     border-radius:12px;padding:10px 12px;font:13.5px/1.5 var(--mono);tab-size:2;white-space:pre}
   #liveText:focus{outline:none;border-color:rgba(56,189,248,.55);box-shadow:0 0 0 3px rgba(56,189,248,.12)}
@@ -338,16 +340,18 @@
       <button class="tab" id="tabReal">Real APIs</button>
     </div>
     <div id="paneLive" hidden>
-      <div id="liveNote">What the provider sends. Click a quick change, or edit anything and press <b>Send</b>
-        (Ctrl+Enter). Saving <code>upstream/live_response.json</code> in VS Code works too.</div>
-      <div class="qchips" id="qchips" aria-label="Quick changes">
-        <button class="qc" data-q="renameCity">Rename city</button>
-        <button class="qc" data-q="renameDist">Rename distance</button>
-        <button class="qc" data-q="metres">Distance in metres</button>
-        <button class="qc" data-q="text">Distance as text</button>
-        <button class="qc" data-q="nest">Nest lat/lng</button>
-        <button class="qc" data-q="swap">Swap lat/lng</button>
-        <button class="qc" data-q="delCity">Delete city</button>
+      <div id="liveNote"><b>Try to fool it.</b> Each trick starts from the original response; or edit anything
+        yourself and press <b>Send</b> (Ctrl+Enter).</div>
+      <div class="qchips" id="qchips" aria-label="Tricks">
+        <button class="qc" data-q="state" title="city renamed to state, same value 'Dubai'">City → state</button>
+        <button class="qc" data-q="far" title="same place, distance jumps from 12.93 to 50">Distance 50</button>
+        <button class="qc" data-q="miles" title="miles sent under the km name">Miles as km</button>
+        <button class="qc" data-q="swap" title="lat and lng swapped, same names and types">Swap lat/lng</button>
+        <button class="qc" data-q="lat95" title="a latitude that cannot exist">Latitude 95</button>
+        <button class="qc" data-q="lookalike" title="'city' spelt with a Cyrillic і">Look-alike name</button>
+        <button class="qc" data-q="two" title="city replaced by province AND locality, both 'Dubai'">Two candidates</button>
+        <button class="qc" data-q="number" title="city sent as the number 123">City as a number</button>
+        <button class="qc good" data-q="longnames" title="lat/lng renamed to latitude/longitude">latitude/longitude</button>
       </div>
       <textarea id="liveText" spellcheck="false" autocomplete="off" aria-label="Provider response JSON"></textarea>
       <div class="liveBar">
@@ -466,7 +470,36 @@ function careemApp(response, data) {
   for (const k of ["lat", "lng"])  if (typeof data[k] !== "number") throw new Error(`KeyError: '${k}'`);
   if (typeof data.distance_km !== "number")
     throw new Error(`TypeError: distance_km is ${JSON.stringify(data.distance_km)}`);
-  return { city: data.city, km: data.distance_km, fee: (5 + 1.75 * data.distance_km).toFixed(2) };
+  return { city: data.city, lat: data.lat, lng: data.lng, km: data.distance_km,
+           fee: (5 + 1.75 * data.distance_km).toFixed(2) };
+}
+/* No crash does not mean correct data. Compare what the app got with the place's real values, using the
+   same limits as the proxy's value rules (coordinates within 2%, distance within 25%): beyond them the app
+   is silently working with wrong data. */
+let TRUTH = {};
+async function truthFor(place){
+  if (!TRUTH[place]){
+    try { TRUTH[place] = await (await fetch(`${PROVIDER}/admin/truth?place_id=${encodeURIComponent(place)}`)).json(); }
+    catch(e){ return null; }
+  }
+  return TRUTH[place];
+}
+function whatIsWrong(out, t){
+  if (!t) return [];
+  const off = (a, b, tol) => Math.abs(a - b) > tol * Math.max(Math.abs(b), 1);
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const w = [];
+  if (near(out.lat, t.lng) && near(out.lng, t.lat)) w.push("lat and lng are swapped");
+  else if (Math.abs(out.lat) > 90 || Math.abs(out.lng) > 180) w.push(`a latitude of ${out.lat} cannot exist`);
+  else if (off(out.lat, t.lat, 0.02) || off(out.lng, t.lng, 0.02)) w.push("the coordinates point somewhere else");
+  if (off(out.km, t.distance_km, 0.25)){
+    const r = out.km / t.distance_km;
+    w.push(Math.abs(r - 1000) < 50 ? "the distance arrived in metres"
+         : Math.abs(r - 0.621) < 0.02 ? "the distance arrived in miles"
+         : out.km < 0 ? "a distance cannot be negative"
+         : `the trip is really ${t.distance_km} km, not ${out.km} km`);
+  }
+  return w;
 }
 
 async function callApp(url){
@@ -522,10 +555,10 @@ function renderLeft(res){
   }
   try {
     const out = careemApp(res.r, res.data);
-    const absurd = Number(out.fee) > 1000;       // silent_unit: no crash, but nonsense
-    if (absurd){
+    const wrong = whatIsWrong(out, res.truth);
+    if (wrong.length){
       setCard(el, "wrong", [["d","⚠ " + out.city,"mid"],["d","Fee: AED " + out.fee,"big"], calcLine(out),
-        ["d","No crash, but the fee is WRONG: the distance arrived in metres.","small"]]);
+        ["d","No crash, but the data is WRONG: " + wrong.join("; ") + ".","small"]]);
       badge(el, "Silently wrong", "bad");
     } else {
       setCard(el, "ok", [["d","✓ " + out.city,"mid"],["d","Fee: AED " + out.fee,"big"], calcLine(out)]);
@@ -570,8 +603,9 @@ function renderRight(res){
   }
   try {
     const out = careemApp(r, data);
-    const absurd = Number(out.fee) > 1000;
-    setCard(el, absurd ? "wrong" : "ok", [["d","✓ " + out.city,"mid"],["d","Fee: AED " + out.fee,"big"], calcLine(out)]);
+    const wrong = whatIsWrong(out, res.truth);
+    setCard(el, wrong.length ? "wrong" : "ok", [["d",(wrong.length ? "⚠ " : "✓ ") + out.city,"mid"],
+      ["d","Fee: AED " + out.fee,"big"], calcLine(out)].concat(wrong.length ? [["d","WRONG: " + wrong.join("; ") + ".","small"]] : []));
     if (healed){
       badge(el, "Healed by fix #" + healed, "");
       const line = document.createElement("div"); line.className = "fixLine"; line.dataset.id = healed;
@@ -609,11 +643,13 @@ async function runBoth(){
   traceWorking(my);
   const place = encodeURIComponent($("place").value);
   const get = async url => { try { return await callApp(url); } catch(e){ return { netError: String(e.message || e) }; } };
-  const [L, R] = await Promise.all([
+  const [L, R, truth] = await Promise.all([
     get(`${PROVIDER}/geocode?place_id=${place}`),
-    get(`${PROXY}/proxy/geocode?place_id=${place}`)
+    get(`${PROXY}/proxy/geocode?place_id=${place}`),
+    truthFor($("place").value)
   ]);
   if (my !== runSeq) return;               // a newer run superseded this one
+  L.truth = truth; R.truth = truth;
   renderLeft(L); renderRight(R);
   pollHealer();                            // show the effect in panel 3 straight away
   traceFrom(R, t0, my);
@@ -822,39 +858,38 @@ async function liveSend(){
   await runBoth();
 }
 $("liveSend").onclick = liveSend;
-/* quick changes: edit the JSON for you (keeping the field order), then send it */
+/* tricks: each starts from the ORIGINAL response (not the last edit), changes it, shows it and sends it */
 function renameKey(o, from, to){
   if (!(from in o)) return null;
   const out = {};
   for (const [k, v] of Object.entries(o)) out[k === from ? to : k] = v;
   return out;
 }
+function replaceKey(o, from, entries){           // swap one key for one or more new ones, keeping the order
+  const out = {};
+  for (const [k, v] of Object.entries(o)){ if (k === from) Object.assign(out, entries); else out[k] = v; }
+  return out;
+}
 const QUICK = {
-  renameCity: o => renameKey(o, "city", "town"),
-  renameDist: o => renameKey(o, "distance_km", "trip_length"),
-  metres:     o => typeof o.distance_km === "number" ? { ...o, distance_km: Math.round(o.distance_km * 1000) } : null,
-  text:       o => typeof o.distance_km === "number" ? { ...o, distance_km: String(o.distance_km) } : null,
-  nest:       o => {
-    if (!("lat" in o) || !("lng" in o)) return null;
-    const out = {};
-    for (const [k, v] of Object.entries(o)){
-      if (k === "lat") out.location = { lat: o.lat, lng: o.lng };
-      else if (k !== "lng") out[k] = v;
-    }
-    return out;
-  },
-  swap:       o => ("lat" in o && "lng" in o) ? { ...o, lat: o.lng, lng: o.lat } : null,
-  delCity:    o => { if (!("city" in o)) return null; const { city, ...rest } = o; return rest; }
+  state:     o => renameKey(o, "city", "state"),
+  far:       o => ({ ...o, distance_km: 50.0 }),
+  miles:     o => ({ ...o, distance_km: Math.round(o.distance_km * 0.621371 * 100) / 100 }),
+  swap:      o => ({ ...o, lat: o.lng, lng: o.lat }),
+  lat95:     o => ({ ...o, lat: 95.0 }),
+  lookalike: o => renameKey(o, "city", "c\u0456ty"),
+  two:       o => replaceKey(o, "city", { province: o.city, locality: o.city }),
+  number:    o => ({ ...o, city: 123 }),
+  longnames: o => replaceKey(replaceKey(o, "lat", { latitude: o.lat }), "lng", { longitude: o.lng })
 };
 for (const b of document.querySelectorAll("#qchips .qc")){
-  b.onclick = () => {
+  b.onclick = async () => {
     if (busy) return;
-    let o;
-    try { o = JSON.parse($("liveText").value); } catch(e){ return liveMsg("The JSON has a mistake; fix it or press Reset.", "err"); }
-    const out = QUICK[b.dataset.q](o);
-    if (!out) return liveMsg("That field isn't in the response any more. Press Reset to start over.", "err");
-    $("liveText").value = JSON.stringify(out, null, 2); liveDirty = true;
-    liveSend();
+    let base;
+    try { base = JSON.parse((await (await fetch(`${PROVIDER}/admin/live/reset`, { method: "POST" })).json()).text); }
+    catch(e){ return liveMsg("Provider unreachable.", "err"); }
+    $("liveText").value = JSON.stringify(QUICK[b.dataset.q](base), null, 2); liveDirty = true;
+    for (const x of document.querySelectorAll("#qchips .qc")) x.classList.toggle("on", x === b);
+    await liveSend();
   };
 }
 $("liveReset").onclick = async () => {
@@ -862,11 +897,12 @@ $("liveReset").onclick = async () => {
   try {
     const d = await (await fetch(`${PROVIDER}/admin/live/reset`, { method: "POST" })).json();
     $("liveText").value = d.text; liveVersion = d.version; liveDirty = false; currentMode = "live"; markMode();
-    liveMsg("Back to the original response.", "ok");
+    clearTrick(); liveMsg("Back to the original response.", "ok");
   } catch(e){ return liveMsg("Provider unreachable.", "err"); }
   await runBoth();
 };
-$("liveText").addEventListener("input", () => { liveDirty = true; liveMsg("Not sent yet.", ""); });
+const clearTrick = () => { for (const x of document.querySelectorAll("#qchips .qc")) x.classList.remove("on"); };
+$("liveText").addEventListener("input", () => { liveDirty = true; clearTrick(); liveMsg("Not sent yet.", ""); });
 $("liveText").addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); liveSend(); }
   else if (e.key === "Tab"){                              // indent instead of leaving the box

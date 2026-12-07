@@ -1,4 +1,6 @@
 """Section 1 - Consumer contract: the shape the client app expects, plus validation and flattening."""
+import hashlib
+import json
 from typing import Any
 
 # What the client (Careem) depends on. Dotted path -> python type name.
@@ -167,3 +169,17 @@ def classify_status(status: int) -> str:
         return "ok"
     return {401: "auth", 403: "auth", 404: "not_found", 429: "rate_limited"}.get(
         status, "server_error" if status >= 500 else "client_error")
+
+
+def fingerprint(payload: Any) -> str:
+    """Hash of a payload's *shape* (paths + types), so evidence shows exactly when the schema changed."""
+    shape = sorted((k, type(v).__name__) for k, v in flatten(payload).items()) if isinstance(payload, dict) else []
+    return hashlib.sha256(json.dumps(shape).encode()).hexdigest()[:12]
+
+
+def change_key(payload: Any, errs: list[dict]) -> str:
+    """Identity of a CHANGE: the payload's shape plus what is wrong with it (field, kind, factor). A value-only
+    change (swapped lat/lng, a latitude of 95, metres under a km name) keeps the shape, so the shape alone would
+    give two different changes the same key and replay one decision (or one held proposal) for the other."""
+    wrong = sorted((str(e.get("field")), str(e.get("kind")), str(e.get("factor"))) for e in errs)
+    return fingerprint(payload) + hashlib.sha256(json.dumps(wrong).encode()).hexdigest()[:8]
