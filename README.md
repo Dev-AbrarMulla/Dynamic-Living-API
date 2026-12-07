@@ -285,8 +285,9 @@ Run the hosted version locally:
 uvicorn deploy.app:app --port 10000        # then open http://localhost:10000/?hosted
 ```
 Notes: on Render's free plan the service sleeps after 15 minutes without visitors, so the first visit takes about
-a minute. Its disk is wiped on every restart, so each wake-up starts a fresh demo (no saved fixes), and visitors
-at the same time share one demo.
+a minute. Each time the page is opened the demo starts over (no change at the provider, no saved fixes, empty
+history), the same as `start_demo.ps1 -Fresh`; add `?keep` to the address to carry on where it was left. Visitors
+at the same time share one demo, so opening the page also resets it for anyone else using it.
 
 ## 8. Configuration
 All settings are environment variables; `.env.example` lists them with comments. Copy it to `.env` and fill

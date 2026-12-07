@@ -24,15 +24,39 @@ for key, value in {
 }.items():
     os.environ.setdefault(key, value)
 
-from fastapi import FastAPI                      # noqa: E402  (settings above must come first)
+import shutil                                    # noqa: E402
+
+from fastapi import Depends, FastAPI             # noqa: E402  (settings above must come first)
 from fastapi.staticfiles import StaticFiles      # noqa: E402
 
+from healer import proxy                         # noqa: E402
 from healer.proxy import app as healer_app       # noqa: E402
+from upstream import mock_maps                   # noqa: E402
 from upstream.mock_maps import app as provider_app  # noqa: E402
 
 FRONTEND = pathlib.Path(__file__).resolve().parent.parent / "frontend"
 
 app = FastAPI(title="Dynamic Living API (hosted demo)", docs_url=None, redoc_url=None)
+
+
+@app.post("/reset-demo", dependencies=[Depends(proxy.require_admin)])
+def reset_demo():
+    """Start the demo over, like start_demo.ps1 -Fresh: no change at the provider, no saved fixes, no history.
+    The page calls this when it opens, so every visit starts clean while the service stays awake."""
+    mock_maps.STATE.update(mode="none", custom=None, replay={})
+    mock_maps.LIVE_FILE.unlink(missing_ok=True)                      # the Edit JSON response goes back to default
+    mock_maps._live.update(valid=None, error=None, mtime=None)
+    with proxy.reg.lock:
+        for table in ("adapters", "events", "samples", "proposals"):  # endpoint settings are kept
+            proxy.reg.db.execute(f"DELETE FROM {table}")
+        proxy.reg.db.commit()
+    proxy.REJECTED.clear()
+    for k in proxy.STATS:
+        proxy.STATS[k] = [] if isinstance(proxy.STATS[k], list) else 0
+    shutil.rmtree(os.environ["HEALER_PATCH_DIR"], ignore_errors=True)
+    return {"ok": True}
+
+
 app.mount("/provider", provider_app)
 app.mount("/healer", healer_app)
 app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="page")

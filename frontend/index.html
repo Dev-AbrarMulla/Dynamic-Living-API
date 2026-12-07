@@ -1579,6 +1579,9 @@ document.addEventListener("keydown", e => {
       ? prompt("Admin token for the Dynamic Living API demo" + (HOSTED ? " (the hosted demo uses: dev):" : ":")) : "";
     if (v && v.trim()){ setToken(v.trim()); renderTokenBox(); }
   }
+  // Hosted: each visit starts a fresh demo (add ?keep to the address to carry on where it was left)
+  if (HOSTED && !new URLSearchParams(location.search).has("keep"))
+    await fetch(`${location.origin}/reset-demo`, {method: "POST", headers: {Authorization: `Bearer ${getToken()}`}}).catch(() => {});
   await loadModes();
   await pollHealer();                      // learn the engine first, so step 3 is named correctly
   await runBoth();
