@@ -185,7 +185,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `docs/RESPONSIBLE_AI_REPORT.pdf` | Responsible AI report |
 | `scripts/start_demo.ps1` | Windows one-command start of the demo provider, proxy and demo page |
 | `deploy/app.py`, `render.yaml` | hosted demo: page, provider and proxy as one web service (Render) |
-| `tests/` | 161 tests (see [Tests](#13-tests)) |
+| `tests/` | 163 tests (see [Tests](#13-tests)) |
 
 ## 7. Getting started
 Requires Python 3.10+ and Git. No API key is needed to run the tests or the demo.
@@ -285,9 +285,9 @@ Run the hosted version locally:
 uvicorn deploy.app:app --port 10000        # then open http://localhost:10000/?hosted
 ```
 Notes: on Render's free plan the service sleeps after 15 minutes without visitors, so the first visit takes about
-a minute. Each time the page is opened the demo starts over (no change at the provider, no saved fixes, empty
-history), the same as `start_demo.ps1 -Fresh`; add `?keep` to the address to carry on where it was left. Visitors
-at the same time share one demo, so opening the page also resets it for anyone else using it.
+a minute. Each browser tab gets its own private demo (its own provider, fixes, reviews and history), so visitors
+never affect each other: refreshing keeps your progress and a new tab starts fresh. A demo is removed about 30
+minutes after its tab is closed, and at most 25 run at once (the least recently used goes first).
 
 ## 8. Configuration
 All settings are environment variables; `.env.example` lists them with comments. Copy it to `.env` and fill
@@ -477,7 +477,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 161 tests:
+`python -m pytest -q` runs 163 tests:
 
 | File | Covers |
 |---|---|
@@ -492,6 +492,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | `test_approval.py` | held fixes, approve, reject, decided only once, roll back steps back and is not undone automatically |
 | `test_demo_support.py` | CORS opt-in, demo drift modes, custom changes, the Edit JSON mode and real-API replays, the `relabel` change going to the model, the recorded decision trace |
 | `test_encoding.py` | every text file read and written as UTF-8 (Windows) |
+| `test_hosted_sessions.py` | the hosted demo: each browser tab has its own provider and proxy, the oldest demo goes when full |
 | `test_demo_regressions.py` | two bugs found in the demo: a decision is keyed on the change, not just the response's shape (so a value-only change never replays another's decision), and a number never stands in for text such as a city |
 
 A `StarletteDeprecationWarning` about `httpx` may appear in the summary. It comes from the FastAPI/Starlette test
