@@ -413,8 +413,12 @@
 
 <script>
 "use strict";
-const PROVIDER = "http://localhost:9000";
-const PROXY    = "http://localhost:8000";
+/* Local: three servers on 9000 / 8000 / 5500 (scripts/start_demo.ps1). Hosted: one server, same origin
+   (deploy/app.py mounts the provider at /provider and the proxy at /healer). */
+const HOSTED   = !["localhost", "127.0.0.1", ""].includes(location.hostname) || new URLSearchParams(location.search).has("hosted");
+const PROVIDER = HOSTED ? location.origin + "/provider" : "http://localhost:9000";
+const PROXY    = HOSTED ? location.origin + "/healer"   : "http://localhost:8000";
+const AT_P = HOSTED ? "/provider" : ":9000", AT_X = HOSTED ? "/healer" : ":8000";
 const ENDPOINT = "GET /geocode";
 
 /* The changes used in the presentation come first; the rest sit behind "More changes". */
@@ -703,7 +707,7 @@ function exitReplay(){
   if (!REPLAY) return;
   REPLAY = null;
   $("appTitle").innerHTML = TITLE_DEFAULT;
-  $("urlL").textContent = ":9000/geocode"; $("urlR").textContent = ":8000/proxy/geocode";
+  $("urlL").textContent = `${AT_P}/geocode`; $("urlR").textContent = `${AT_X}/proxy/geocode`;
   document.querySelector(".appTop").style.visibility = "";
   for (const b of document.querySelectorAll(".rc")) b.classList.remove("on");
 }
@@ -739,7 +743,7 @@ async function runReplay(c){
   $("appTitle").innerHTML = '<span class="num">2</span>';
   $("appTitle").append(Object.assign(document.createElement("b"), { textContent: apiName(c) }), " ",
                        Object.assign(document.createElement("span"), { className: "h2sub", textContent: `${c.versions[0]} → ${c.versions[1]}` }));
-  $("urlL").textContent = `:9000/replay/${c.id}`; $("urlR").textContent = `:8000/proxy/replay/${c.id}`;
+  $("urlL").textContent = `${AT_P}/replay/${c.id}`; $("urlR").textContent = `${AT_X}/proxy/replay/${c.id}`;
   document.querySelector(".appTop").style.visibility = "hidden";
   const my = ++runSeq;
   const learning = [["d", `${c.versions[0]}: learning the normal response…`, "mid"]];
@@ -1567,10 +1571,12 @@ document.addEventListener("keydown", e => {
 
 /* ---------- boot ---------- */
 (async function(){
+  $("urlL").textContent = `${AT_P}/geocode`; $("urlR").textContent = `${AT_X}/proxy/geocode`;
   renderTokenBox();
   if (!getToken()){
     // ask once; the token only ever lives in sessionStorage
-    const v = (typeof prompt === "function") ? prompt("Admin token for the Dynamic Living API demo:") : "";
+    const v = (typeof prompt === "function")
+      ? prompt("Admin token for the Dynamic Living API demo" + (HOSTED ? " (the hosted demo uses: dev):" : ":")) : "";
     if (v && v.trim()){ setToken(v.trim()); renderTokenBox(); }
   }
   await loadModes();

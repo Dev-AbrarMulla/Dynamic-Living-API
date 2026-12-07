@@ -184,6 +184,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `dataset/` | real-world change mining from APIs.guru, labelling tool and labels |
 | `docs/RESPONSIBLE_AI_REPORT.pdf` | Responsible AI report |
 | `scripts/start_demo.ps1` | Windows one-command start of the demo provider, proxy and demo page |
+| `deploy/app.py`, `render.yaml` | hosted demo: page, provider and proxy as one web service (Render) |
 | `tests/` | 111 tests (see [Tests](#13-tests)) |
 
 ## 7. Getting started
@@ -267,6 +268,25 @@ Drift modes: `none rename nest type unit combo remove ambiguous decoy silent_uni
 (`GET localhost:9000/admin/drift` lists them). `relabel` (`distance_km` renamed `route_length_km` and sent as
 text) is the one the rule engine cannot link, so with `-Engine gemini` it is the change the model has to work
 out; with the rule engine alone it is refused.
+
+### Hosted demo (Render)
+The same demo also runs as one web service, so it can be used from a browser with nothing installed.
+[`deploy/app.py`](deploy/app.py) puts the three parts on one port: the demo page at `/`, the demo provider at
+`/provider` and the proxy at `/healer`. The proxy still calls the provider over HTTP, exactly as it would call a
+real API. The page notices it is not on `localhost` and talks to `/provider` and `/healer` on the same address.
+
+Deploy your own copy: sign in to [Render](https://render.com) with GitHub, choose **New > Blueprint**, pick this
+repository ([`render.yaml`](render.yaml) describes the service) and press **Apply**. Optionally paste a
+`GEMINI_API_KEY` when asked: with it the service runs the hybrid (rules first, Gemini for the rest); without it,
+the rule engine alone. The admin token is `dev`.
+
+Run the hosted version locally:
+```bash
+uvicorn deploy.app:app --port 10000        # then open http://localhost:10000/?hosted
+```
+Notes: on Render's free plan the service sleeps after 15 minutes without visitors, so the first visit takes about
+a minute. Its disk is wiped on every restart, so each wake-up starts a fresh demo (no saved fixes), and visitors
+at the same time share one demo.
 
 ## 8. Configuration
 All settings are environment variables; `.env.example` lists them with comments. Copy it to `.env` and fill
