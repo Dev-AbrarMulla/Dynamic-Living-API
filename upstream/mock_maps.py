@@ -92,7 +92,7 @@ def live_state() -> dict:
     return _live
 
 # Real-world cases shown on the demo page, each making one point. "result" is what the hybrid did in the
-# recorded evaluation (eval/results_realworld_gemini_hybrid_final.json); live runs can differ.
+# recorded evaluation (eval/results_realworld_gemini_hybrid_dec5.json); live runs can differ.
 REPLAYS = [
     ("rw-26d903894a", "rules", "Renamed with a similar name: the rules handle it."),
     ("rw-289a2736aa", "model", "The rules can't link fileSize to size; the model has to."),

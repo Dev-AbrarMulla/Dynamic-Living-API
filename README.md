@@ -185,7 +185,7 @@ HEALER_ENGINE=openai HEALER_OPENAI_BASE=http://localhost:11434/v1 HEALER_MODEL=l
 | `docs/RESPONSIBLE_AI_REPORT.pdf` | Responsible AI report |
 | `scripts/start_demo.ps1` | Windows one-command start of the demo provider, proxy and demo page |
 | `deploy/app.py`, `render.yaml` | hosted demo: page, provider and proxy as one web service (Render) |
-| `tests/` | 111 tests (see [Tests](#13-tests)) |
+| `tests/` | 161 tests (see [Tests](#13-tests)) |
 
 ## 7. Getting started
 Requires Python 3.10+ and Git. No API key is needed to run the tests or the demo.
@@ -208,7 +208,7 @@ VS Code activates `.venv` by itself in new terminals once it exists. The demo ad
 |---|---|
 | `.\scripts\start_demo.ps1 -Fresh` | rules only: no key, no internet, instant |
 | `.\scripts\start_demo.ps1 -Fresh -Engine gemini` | the hybrid: rules first, Gemini for the rest (`GEMINI_API_KEY` in `.env`) |
-| add `-ReviewBelow 0.8` | fixes below 0.80 confidence wait for a person (Approve / Reject). 0.80 serves every fix Gemini made in the real-world run (lowest 0.80) and still holds the silent unit change (0.75) and the rules' one wrong answer (0.67) |
+| add `-ReviewBelow 0.8` | fixes below 0.80 confidence wait for a person (Approve / Reject). 0.80 serves every fix Gemini made in the real-world run (lowest 0.80) and still holds the silent unit change (0.75) and the rules' one wrong answer (0.71) |
 | add `-ModelOnly` | Gemini for every change, for comparison |
 | add `-PrRepo owner/name` | a GitHub pull request for every fix (needs the `gh` CLI, logged in) |
 | add `-NoPage` | servers only, without the demo page |
@@ -477,7 +477,7 @@ Healed responses carry `X-Living-API-Healed: <adapter id>`; passed-through provi
 | CORS off unless `HEALER_CORS_ORIGINS` lists exact origins | proxy |
 
 ## 13. Tests
-`python -m pytest -q` runs 153 tests:
+`python -m pytest -q` runs 161 tests:
 
 | File | Covers |
 |---|---|

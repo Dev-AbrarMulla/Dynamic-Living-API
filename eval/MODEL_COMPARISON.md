@@ -1,6 +1,6 @@
 # Hybrid mode and a second model family (real-world set)
 
-> **Update, 5 Dec 2026:** two flaws in the rule engine's evidence were fixed after studying this set's misses ("last" as a synonym of "family"; booleans counted as matching values). Rules alone now fix 26 of 37 (was 22); the runs below predate the fix and are kept as recorded.
+> **Update, 5 Dec 2026:** two flaws in the rule engine's evidence were fixed after studying this set's misses ("last" as a synonym of "family"; booleans counted as matching values). Rules alone now fix 26 of 37 (was 22); the runs below predate the fix and are kept as recorded. The hybrid with Gemini, rerun after the fix, fixes **32 of 37** (`results_realworld_gemini_hybrid_dec5.json`; see `RESULTS_WITH_RANGES.md`).
 
 
 On the 178 planned and adversarial cases the hybrid with Gemini fixed all 84 repairable changes (175 / 178 as
