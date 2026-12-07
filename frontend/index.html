@@ -416,8 +416,15 @@
 /* Local: three servers on 9000 / 8000 / 5500 (scripts/start_demo.ps1). Hosted: one server, same origin
    (deploy/app.py mounts the provider at /provider and the proxy at /healer). */
 const HOSTED   = !["localhost", "127.0.0.1", ""].includes(location.hostname) || new URLSearchParams(location.search).has("hosted");
-const PROVIDER = HOSTED ? location.origin + "/provider" : "http://localhost:9000";
-const PROXY    = HOSTED ? location.origin + "/healer"   : "http://localhost:8000";
+/* Hosted: each browser tab gets its own private demo (kept across refreshes; a new tab starts fresh). */
+const SID = HOSTED ? (() => {
+  const make = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "")
+                      : Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 24);
+  try { let s = sessionStorage.getItem("livingApiDemo"); if (!s){ s = make(); sessionStorage.setItem("livingApiDemo", s); } return s; }
+  catch(e){ return make(); }
+})() : "";
+const PROVIDER = HOSTED ? `${location.origin}/s/${SID}/provider` : "http://localhost:9000";
+const PROXY    = HOSTED ? `${location.origin}/s/${SID}/healer`   : "http://localhost:8000";
 const AT_P = HOSTED ? "/provider" : ":9000", AT_X = HOSTED ? "/healer" : ":8000";
 const ENDPOINT = "GET /geocode";
 
@@ -1579,9 +1586,6 @@ document.addEventListener("keydown", e => {
       ? prompt("Admin token for the Dynamic Living API demo" + (HOSTED ? " (the hosted demo uses: dev):" : ":")) : "";
     if (v && v.trim()){ setToken(v.trim()); renderTokenBox(); }
   }
-  // Hosted: each visit starts a fresh demo (add ?keep to the address to carry on where it was left)
-  if (HOSTED && !new URLSearchParams(location.search).has("keep"))
-    await fetch(`${location.origin}/reset-demo`, {method: "POST", headers: {Authorization: `Bearer ${getToken()}`}}).catch(() => {});
   await loadModes();
   await pollHealer();                      // learn the engine first, so step 3 is named correctly
   await runBoth();
