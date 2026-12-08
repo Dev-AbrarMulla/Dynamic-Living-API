@@ -8,6 +8,9 @@ developers can make it permanent.
 
 GenAI course project, BITS Pilani Dubai Campus.
 
+**Live demo:** https://dynamic-living-api.onrender.com (admin token `dev`; the first visit can take about a minute
+while the free server wakes up). Each browser tab gets its own private demo.
+
 **Responsible AI report:** [`docs/RESPONSIBLE_AI_REPORT.pdf`](docs/RESPONSIBLE_AI_REPORT.pdf) (risks, controls, test evidence, open issues).
 
 Team: Abrar Akbar Mulla, Divyansh Gupta, Sherwin Gummadi, Aditya Chandrajith.
